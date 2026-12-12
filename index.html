@@ -412,15 +412,21 @@ VIEWS.auth = async (el, p) => {
   let body = '';
   if (tab === 'login') {
     body = `<form data-submit="login" autocomplete="off" novalidate>
-      <label for="lid">รหัสประจำตัวนักเรียน</label>
+      <label for="lid">เลขประจำตัวนักเรียน</label>
       <input id="lid" name="studentId" inputmode="text" maxlength="20" required placeholder="เช่น 12345" autocapitalize="off" autocomplete="username">
+      <label for="lpw">รหัสผ่าน</label>
+      <input id="lpw" name="password" type="password" maxlength="64" required autocomplete="current-password">
       <div class="err" id="lerr"></div>
       <button class="btn lg mt" type="submit" style="width:100%">${ic('user')} เข้าสู่ระบบ</button>
       <p class="muted small center mt">ยังไม่เคยสมัคร? <a href="#" data-act="authTab" data-tab="register">สมัครสมาชิก</a></p></form>`;
   } else if (tab === 'register') {
     body = cfg.registrationOpen === false ? `<div class="notice">ขณะนี้ปิดรับสมัครสมาชิกใหม่ กรุณาติดต่อครูผู้สอน</div>` : `<form data-submit="register" autocomplete="off" novalidate>
-      <label for="rid">รหัสประจำตัวนักเรียน</label>
-      <input id="rid" name="studentId" maxlength="20" required placeholder="ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว">
+      <label for="rid">เลขประจำตัวนักเรียน</label>
+      <input id="rid" name="studentId" maxlength="20" required placeholder="ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว" autocomplete="username">
+      <div class="field-row">
+        <div><label for="rpw">ตั้งรหัสผ่าน</label><input id="rpw" name="password" type="password" maxlength="64" required placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password"></div>
+        <div><label for="rpw2">ยืนยันรหัสผ่าน</label><input id="rpw2" name="password2" type="password" maxlength="64" required autocomplete="new-password"></div>
+      </div>
       <div class="field-row">
         <div><label for="rpre">คำนำหน้าชื่อ</label><select id="rpre" name="prefix" required>${opt(cfg.prefixes || ['เด็กชาย', 'เด็กหญิง', 'นาย', 'นางสาว'], 'เลือก...')}</select></div>
         <div><label for="rfn">ชื่อ</label><input id="rfn" name="firstName" maxlength="60" required></div>
@@ -462,15 +468,19 @@ function enterApp(d) {
 }
 FORMS.login = async f => {
   showErr('lerr');
-  const id = f.studentId.value.trim();
-  if (!/^[A-Za-z0-9]{3,20}$/.test(id)) { showErr('lerr', 'กรุณากรอกรหัสประจำตัวให้ถูกต้อง (ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว)'); return; }
-  try { enterApp(await call('loginStudent', [id], { text: 'กำลังเข้าสู่ระบบ...', quiet: true })); }
+  const id = f.studentId.value.trim(), pw = f.password.value;
+  if (!/^[A-Za-z0-9]{3,20}$/.test(id)) { showErr('lerr', 'กรุณากรอกเลขประจำตัวให้ถูกต้อง (ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว)'); return; }
+  if (!pw) { showErr('lerr', 'กรุณากรอกรหัสผ่าน'); return; }
+  try { enterApp(await call('loginStudent', [id, pw], { text: 'กำลังเข้าสู่ระบบ...', quiet: true })); }
   catch (e) { showErr('lerr', e.message); }
+  if (f.password) f.password.value = '';
 };
 FORMS.register = async f => {
   showErr('rerr');
-  const d = { studentId: f.studentId.value.trim(), prefix: f.prefix.value, firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), grade: f.grade.value, room: f.room.value.trim() };
-  if (!/^[A-Za-z0-9]{3,20}$/.test(d.studentId)) return showErr('rerr', 'รหัสประจำตัวต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว');
+  const d = { studentId: f.studentId.value.trim(), password: f.password.value, prefix: f.prefix.value, firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), grade: f.grade.value, room: f.room.value.trim() };
+  if (!/^[A-Za-z0-9]{3,20}$/.test(d.studentId)) return showErr('rerr', 'เลขประจำตัวต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว');
+  if (d.password.length < 6) return showErr('rerr', 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร');
+  if (d.password !== f.password2.value) return showErr('rerr', 'รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน');
   if (!d.prefix) return showErr('rerr', 'กรุณาเลือกคำนำหน้าชื่อ');
   if (!d.firstName || !d.lastName) return showErr('rerr', 'กรุณากรอกชื่อและนามสกุล');
   if (!d.grade) return showErr('rerr', 'กรุณาเลือกระดับชั้น');
