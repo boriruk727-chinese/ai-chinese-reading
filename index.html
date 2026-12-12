@@ -196,6 +196,18 @@ td.num,th.num{text-align:right}
 .rv input{width:18px;height:18px}
 .rawtext{white-space:pre-wrap;background:#f4f8f4;border:1px solid #cfe2d3;border-radius:10px;padding:12px;max-height:60vh;overflow:auto;font-size:.9rem;overflow-wrap:anywhere}
 .toast{white-space:pre-line}
+.ctable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.ctable{border-collapse:collapse;min-width:100%}
+.ctable td{border:1px solid #cfe2d3;padding:6px 10px;vertical-align:top;white-space:pre-wrap;line-height:1.55}
+.ctable tr:first-child td{background:var(--g-light);font-weight:600}
+.eimg .vimg{width:auto;height:auto;max-width:min(320px,100%);border-radius:10px;background:none;display:block}
+.eimg .vimg img{width:100%;height:auto;border-radius:10px}
+.tgrid{border-collapse:collapse}
+.tgrid td{padding:2px;vertical-align:top}
+.tgrid textarea{min-width:120px;min-height:38px;width:100%}
+.tgrid td.tx{width:1%}
+.cdiv{border:0;border-top:2px dashed #b5d3bb;margin:18px 0;position:relative;overflow:visible;height:0}
+.cdiv::after{content:"หน้าถัดไป";position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#fff;padding:0 10px;color:#7a9a82;font-size:.75rem}
 @media (max-width:560px){.cblock .hz{font-size:1.5rem}}
 
 /* ---------- overlays ---------- */
@@ -1977,8 +1989,28 @@ ACTIONS.tAttempt = async el => {
 /* =====================================================================
    ส่วนที่ 7: จัดการเนื้อหาบทเรียน / นำเข้า PDF (ครู) และการแสดงเนื้อหา (นักเรียน)
    ===================================================================== */
-const CB_LABEL = { heading: 'หัวข้อ', text: 'ข้อความ', vocab: 'คำศัพท์', sentence: 'ประโยค', exercise: 'แบบฝึกหัด', image: 'รูปภาพ', audio: 'เสียง', video: 'วิดีโอ YouTube' };
-const CB_ICON = { heading: '🔖', text: '📝', vocab: '🈶', sentence: '💬', exercise: '✏️', image: '🖼️', audio: '🔊', video: '▶️' };
+const CB_LABEL = { heading: 'หัวข้อ', text: 'ข้อความ', table: 'ตาราง', divider: 'ขึ้นหน้าใหม่', vocab: 'คำศัพท์', sentence: 'ประโยค', exercise: 'แบบฝึกหัด', image: 'รูปภาพ', audio: 'เสียง', video: 'วิดีโอ YouTube' };
+const CB_ICON = { heading: '🔖', text: '📝', table: '▦', divider: '➖', vocab: '🈶', sentence: '💬', exercise: '✏️', image: '🖼️', audio: '🔊', video: '▶️' };
+const IMPORT_ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+
+/* ---------- แสดงข้อความตามต้นฉบับ: ตัวอักษรจีนใหญ่ขึ้น, Pinyin ที่มีวรรณยุกต์ใส่สี (แสดงผลเท่านั้น ไม่แก้ข้อความ) ---------- */
+const RICH_RE = /[㐀-䶿一-鿿、-〿！-｠]+|[A-Za-zÀ-ɏḀ-ỿ'’]+(?:[ ][A-Za-zÀ-ɏḀ-ỿ'’]+)*/g;
+function richLine(line) {
+  const s = String(line || '').normalize('NFC');
+  let out = '', last = 0, m;
+  RICH_RE.lastIndex = 0;
+  while ((m = RICH_RE.exec(s))) {
+    out += esc(s.slice(last, m.index));
+    const t = m[0];
+    if (/^[㐀-鿿、-〿！-｠]/.test(t)) out += `<span class="hanzi">${esc(t)}</span>`;
+    else if (/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(t) && (t.match(PY_RE) || []).join('').length >= t.replace(/[ ']/g, '').length * 0.9) out += pyHtml(t);
+    else out += esc(t);
+    last = m.index + t.length;
+  }
+  return out + esc(s.slice(last));
+}
+const richText = s => String(s || '').split('\n').map(richLine).join('\n');
+function tableRows(body) { try { const r = JSON.parse(body || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
 const CB_FLAG = { no_zh: 'ไม่มีตัวอักษรจีน', missing_pinyin: 'ไม่มี Pinyin', bad_pinyin: 'Pinyin อ่านไม่ได้', pinyin_mismatch: 'จำนวนพยางค์ Pinyin ไม่ตรงกับตัวอักษรจีน',
   no_tone_marks: 'Pinyin ไม่มีวรรณยุกต์', missing_meaning: 'ไม่มีคำแปลภาษาไทย', odd_chars: 'มีอักขระแปลก (อาจ OCR ผิด)', too_short: 'ข้อความสั้นมาก' };
 const CB_BLOCKING = ['no_zh', 'missing_pinyin', 'bad_pinyin', 'pinyin_mismatch', 'missing_meaning'];
@@ -1993,7 +2025,12 @@ function contentHtml(blocks) {
   return blocks.map((b, i) => {
     const cap = b.body ? `<div class="muted small ccap">${esc(b.body)}</div>` : '';
     if (b.type === 'heading') return `<h3 class="chead">${esc(b.body)}</h3>`;
-    if (b.type === 'text') return `<div class="cblock">${b.hanzi ? `<div class="hz sent hanzi">${esc(b.hanzi)}</div>` : ''}${b.pinyin ? `<div class="py">${pyHtml(b.pinyin)}</div>` : ''}${b.thai ? `<div>${esc(b.thai)}</div>` : ''}${b.body ? `<div class="cbody">${esc(b.body)}</div>` : ''}</div>`;
+    if (b.type === 'text') return `<div class="cblock">${b.hanzi ? `<div class="hz sent hanzi">${esc(b.hanzi)}</div>` : ''}${b.pinyin ? `<div class="py">${pyHtml(b.pinyin)}</div>` : ''}${b.thai ? `<div>${esc(b.thai)}</div>` : ''}${b.body ? `<div class="cbody">${richText(b.body)}</div>` : ''}</div>`;
+    if (b.type === 'table') {
+      const rows = tableRows(b.body), cols = Math.max(0, ...rows.map(r => r.length));
+      return `<div class="cblock"><div class="ctable-wrap"><table class="ctable"><tbody>${rows.map(r => `<tr>${Array.from({ length: cols }, (_, k) => `<td>${richText(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    }
+    if (b.type === 'divider') return '<hr class="cdiv">';
     if (b.type === 'vocab' || b.type === 'sentence') {
       return `<div class="cblock crow">${b.type === 'vocab' && b.media ? imgHtml(b.media) : ''}<div class="grow"><div class="hz ${b.type === 'sentence' ? 'sent' : ''} hanzi">${esc(b.hanzi)}</div><div class="py">${pyHtml(b.pinyin)} ${toneBadges(b.tones)}</div><div>${esc(b.thai)}</div></div>
         <button class="btn sm" data-act="cListen" data-i="${i}" aria-label="ฟังเสียง ${esc(b.hanzi)}">${ic('sound')} ฟัง</button></div>`;
@@ -2022,7 +2059,7 @@ VIEWS['t-content'] = async (el, p, live) => {
   const ls = await callA('getContentOverview');
   if (!live()) return;
   el.innerHTML = `<div class="section-title"><h2>${ic('file')} จัดการเนื้อหาบทเรียน / นำเข้า PDF</h2></div>
-    <div class="notice info small">อัปโหลด PDF เพื่อเพิ่มเนื้อหาให้บทเรียนที่มีอยู่ ระบบจะอ่านด้วย OCR (ภาษาจีน/ไทย) แล้วแยกเป็นหัวข้อ คำศัพท์ ประโยค และแบบฝึกหัด
+    <div class="notice info small">อัปโหลด PDF หรือรูปภาพ (JPG, PNG, WEBP) เพื่อเพิ่มเนื้อหาต่อท้ายบทเรียนที่มีอยู่ ระบบอ่านด้วย OCR (จีน/ไทย) และ<b>คงลำดับ ข้อความ ตาราง และรูปตามต้นฉบับ ไม่สรุปหรือเรียบเรียงใหม่ ไม่แยกหมวด</b>
       <b>ทุกอย่างเป็นฉบับร่าง</b> ครูต้องตรวจตัวอักษรจีน Pinyin และคำแปลให้ครบก่อนเผยแพร่ ระบบจะไม่นำข้อความที่อ่านได้ไปใช้กับนักเรียนโดยอัตโนมัติ</div>
     ${ls.length ? `<div class="table-wrap mt"><table><thead><tr><th class="num">บท</th><th>ชื่อบทเรียน</th><th class="num">เผยแพร่แล้ว (บล็อก)</th><th class="num">ฉบับร่าง</th><th class="num">รอตรวจ</th><th class="num">นำเข้า (ครั้ง)</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td><td class="num">${l.live}</td><td class="num">${l.draft}</td>
@@ -2089,7 +2126,12 @@ function cBlockHtml(b, i) {
   const inp = (f, label, cls, ph) => `<div><label>${label}</label><input data-f="${f}" value="${esc(b[f])}" class="${cls || ''}" ${ph ? `placeholder="${ph}"` : ''}></div>`;
   let body = '';
   if (b.type === 'heading') body = `<div class="field-row">${typeSel}${inp('body', 'ข้อความหัวข้อ', '')}</div>`;
-  else if (b.type === 'text') body = `<div class="field-row">${typeSel}</div>${ta('hanzi', 'ภาษาจีน', 2, 'hanzi')}${ta('pinyin', 'Pinyin', 2)}${ta('thai', 'คำแปลภาษาไทย', 2)}${ta('body', 'ข้อความอื่น ๆ', 3)}`;
+  else if (b.type === 'text') body = `<div class="field-row">${typeSel}</div>${(b.hanzi || b.pinyin || b.thai) ? ta('hanzi', 'ภาษาจีน', 2, 'hanzi') + ta('pinyin', 'Pinyin', 2) + ta('thai', 'คำแปลภาษาไทย', 2) : ''}${ta('body', 'ข้อความ (คงการขึ้นบรรทัดตามต้นฉบับ)', Math.min(16, 2 + String(b.body || '').split('\n').length))}`;
+  else if (b.type === 'table') {
+    const rows = tableRows(b.body);
+    body = `<div class="ctable-wrap"><table class="tgrid"><tbody>${rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td><textarea data-tc="${ri}:${ci}" rows="${Math.min(4, String(c).split('\n').length)}" aria-label="แถว ${ri + 1} คอลัมน์ ${ci + 1}">${esc(c)}</textarea></td>`).join('')}<td class="tx"><button class="btn sm danger" data-act="cTOp" data-i="${i}" data-op="delrow" data-r="${ri}" aria-label="ลบแถว ${ri + 1}">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="row mt"><button class="btn sm sec" data-act="cTOp" data-i="${i}" data-op="addrow">+ แถว</button><button class="btn sm sec" data-act="cTOp" data-i="${i}" data-op="addcol">+ คอลัมน์</button><button class="btn sm sec" data-act="cTOp" data-i="${i}" data-op="delcol">− คอลัมน์สุดท้าย</button></div>`;
+  } else if (b.type === 'divider') body = '<div class="muted small">เส้นคั่นขึ้นหน้าใหม่ตามต้นฉบับ (ตำแหน่งนี้เป็นการขึ้นหน้าใหม่ของเอกสาร)</div>';
   else if (b.type === 'vocab' || b.type === 'sentence') {
     body = `<div class="field-row">${typeSel}${inp('hanzi', '汉字', 'hanzi')}<div><label>Pinyin (มีวรรณยุกต์)</label><input data-f="pinyin" data-live="py" value="${esc(b.pinyin)}"><div class="small pyprev"></div></div>${inp('thai', 'ความหมายภาษาไทย', '')}</div>`;
     if (b.type === 'vocab') {
@@ -2101,7 +2143,7 @@ function cBlockHtml(b, i) {
   } else if (b.type === 'exercise') body = `<div class="field-row">${typeSel}</div>${ta('body', 'โจทย์/แบบฝึกหัด (หลายบรรทัดได้)', 4)}`;
   else if (b.type === 'image') {
     const isMedia = b.media && b.media.startsWith('media:');
-    body = `<div class="row">${b.media ? imgHtml(b.media, false) : ''}<button class="btn sm sec" data-act="cUpload" data-i="${i}" data-kind="image">${ic('plus')} ${b.media ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</button>${isMedia ? `<span class="chip">อัปโหลดแล้ว</span>` : ''}</div>
+    body = `<div class="row">${b.media ? `<div class="eimg">${imgHtml(b.media, true)}</div>` : ''}<button class="btn sm sec" data-act="cUpload" data-i="${i}" data-kind="image">${ic('plus')} ${b.media ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</button>${isMedia ? `<span class="chip">อัปโหลดแล้ว</span>` : ''}</div>
       <div class="field-row">${isMedia ? '' : inp('media', 'หรือลิงก์รูป (https)', '')}${inp('body', 'คำบรรยายใต้รูป (ไม่บังคับ)', '')}</div>`;
   } else if (b.type === 'audio') {
     body = `<div class="row"><button class="btn sm sec" data-act="cUpload" data-i="${i}" data-kind="audio">${ic('plus')} ${b.audioId ? 'เปลี่ยนเสียง' : 'อัปโหลดเสียง'}</button>${b.audioId ? `<span class="chip">อัปโหลดแล้ว</span><button class="btn sm" data-act="cPlayEd" data-i="${i}">${ic('play')} ฟัง</button>` : ''}</div>
@@ -2116,7 +2158,7 @@ function drawContentEditor() {
   const importsHtml = C.imports.length ? `<div class="table-wrap mt"><table><thead><tr><th>ไฟล์</th><th>วันที่</th><th class="num">บล็อก</th><th class="num">รูป</th><th>สถานะ</th><th></th></tr></thead><tbody>
     ${C.imports.map(m => `<tr><td class="wrap-cell">${m.method === 'text' ? '📋' : '📄'} ${esc(m.fileName)}<div class="muted small">${esc(m.sizeKb)} KB${m.message ? ' · ' + esc(m.message) : ''}</div></td><td>${esc(m.createdAt)}</td><td class="num">${m.blocks}</td><td class="num">${m.images}</td>
       <td>${m.status === 'published' ? '<span class="chip">เผยแพร่แล้ว</span>' : m.status === 'error' ? '<span class="chip bad">ผิดพลาด</span>' : '<span class="chip warn">ฉบับร่าง</span>'}</td>
-      <td><div class="row">${m.driveUrl ? `<a class="btn sm sec" href="${esc(m.driveUrl)}" target="_blank" rel="noopener">ไฟล์ต้นฉบับใน Drive</a>` : ''}${m.hasText ? `<button class="btn sm sec" data-act="cRaw" data-id="${esc(m.importId)}">ข้อความที่อ่านได้</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : '';
+      <td><div class="row">${m.driveUrl ? `<a class="btn sm sec" href="${esc(m.driveUrl)}" target="_blank" rel="noopener">ไฟล์ต้นฉบับใน Drive</a>` : ''}${m.hasText ? `<button class="btn sm sec" data-act="cRaw" data-id="${esc(m.importId)}">ข้อความที่อ่านได้</button>` : ''}${m.status === 'draft' ? `<button class="btn sm danger" data-act="cUndoImport" data-id="${esc(m.importId)}">ลบที่นำเข้าครั้งนี้ออกจากฉบับร่าง</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : '';
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="cBack">${ic('left')} กลับ</button></div>
     <div class="section-title"><h2>${ic('file')} เนื้อหาบทเรียน</h2></div>
     <div class="card"><b class="hanzi">${esc(L.title)}</b> <span class="muted">${esc(L.titleTh)}</span>
@@ -2127,16 +2169,16 @@ function drawContentEditor() {
       <p class="muted small mt">เนื้อหาที่เผยแพร่จะแสดงในหน้าบทเรียนของนักเรียน และอยู่หลังการล็อก Pre-test เหมือนเดิม · คำศัพท์/ประโยคที่เผยแพร่จะถูกเพิ่มลงชีต Vocabulary/Exercises และนับในความคืบหน้าการเรียนของ Post-test</p></div>
     <div class="card mt"><h3>${ic('plus')} นำเข้าเนื้อหา</h3>
       <div class="field-row"><div><label>ภาษาในเอกสาร (ช่วยให้ OCR แม่นขึ้น)</label><select id="cLang"><option value="auto">อัตโนมัติ (จีน + ไทย)</option><option value="zh">ส่วนใหญ่เป็นภาษาจีน</option><option value="th">ส่วนใหญ่เป็นภาษาไทย</option></select></div>
-        <div style="align-self:end"><label class="rv"><input type="checkbox" id="cImg" checked> ดึงรูปภาพจาก PDF</label></div></div>
-      <div class="row mt"><button class="btn" data-act="cPdf">${ic('download')} อัปโหลด PDF</button><button class="btn sec" data-act="cText">${ic('file')} วางข้อความ</button></div>
-      <p class="muted small mt">รองรับ PDF ข้อความและ PDF สแกน (OCR ภาษาจีนและไทยด้วย Google Drive) ขนาดไม่เกิน 8 MB · ไฟล์ที่มีหลายสิบหน้าควรแบ่งเป็นหลายไฟล์ (นำเข้าต่อกันได้ ระบบเพิ่มต่อท้ายเนื้อหาเดิม) · ต้นฉบับเก็บใน Google Drive และบันทึกรายการลงชีต ContentImports</p>
+        <div style="align-self:end"><label class="rv"><input type="checkbox" id="cImg" checked> ดึงรูปภาพจาก PDF / แสดงรูปต้นฉบับ (กรณีนำเข้ารูป)</label></div></div>
+      <div class="row mt"><button class="btn" data-act="cPdf">${ic('download')} อัปโหลด PDF / รูปภาพ</button><button class="btn sec" data-act="cText">${ic('file')} วางข้อความ</button></div>
+      <p class="muted small mt">รองรับ PDF (ข้อความและสแกน) และรูป JPG, JPEG, PNG, WEBP (OCR ภาษาจีนและไทยด้วย Google Drive) ขนาดไม่เกิน 8 MB · การจัดวางที่คงไว้: ลำดับข้อความ การขึ้นบรรทัด หัวข้อ ตาราง รูปที่ฝัง และการขึ้นหน้าใหม่ (ฟอนต์/สี/ตำแหน่งพิกเซลไม่คงไว้ — ดูต้นฉบับเต็มได้จากลิงก์ Drive) · ไฟล์ที่มีหลายสิบหน้าควรแบ่งเป็นหลายไฟล์ (นำเข้าต่อกันได้ ระบบเพิ่มต่อท้ายเนื้อหาเดิม) · ต้นฉบับเก็บใน Google Drive และบันทึกรายการลงชีต ContentImports</p>
       ${importsHtml}</div>
     <div class="notice mt small">⚠ OCR อาจอ่านตัวอักษรจีน Pinyin วรรณยุกต์ หรือภาษาไทยผิด ทุกบล็อกที่มาจาก PDF จึงยังเป็น <b>"ยังไม่ตรวจ"</b> ต้องอ่านเทียบกับต้นฉบับและติ๊ก <b>ตรวจแล้ว</b> ครบทุกบล็อก ระบบจึงจะให้เผยแพร่</div>
     <div class="section-title"><h3>เนื้อหา (${C.blocks.length} บล็อก)</h3><div class="grow"></div>
       <select id="cOnly" data-cchange="only" aria-label="กรองบล็อก"><option value="" ${C.only === '' ? 'selected' : ''}>แสดงทั้งหมด</option><option value="unrev" ${C.only === 'unrev' ? 'selected' : ''}>เฉพาะที่ยังไม่ตรวจ</option><option value="flag" ${C.only === 'flag' ? 'selected' : ''}>เฉพาะที่มีข้อสังเกต</option></select></div>
-    <div class="row mb"><select id="cAddType">${CB_TEXTISH.concat(['image', 'audio', 'video']).map(t => `<option value="${t}">${CB_LABEL[t]}</option>`).join('')}</select><button class="btn sm" data-act="cAdd">${ic('plus')} เพิ่มบล็อก</button>
+    <div class="row mb"><select id="cAddType">${['text', 'heading', 'table', 'image', 'divider', 'exercise', 'vocab', 'sentence', 'audio', 'video'].map(t => `<option value="${t}">${CB_LABEL[t]}</option>`).join('')}</select><button class="btn sm" data-act="cAdd">${ic('plus')} เพิ่มบล็อก</button>
       <div class="grow"></div><button class="btn sm sec" data-act="cReviewAll">${ic('check')} ตรวจแล้วทั้งหมด</button></div>
-    <div id="cEditor">${show.length ? show.map(([b, i]) => cBlockHtml(b, i)).join('') : `<p class="muted center">${C.blocks.length ? 'ไม่มีบล็อกตามเงื่อนไขที่เลือก' : 'ยังไม่มีเนื้อหา อัปโหลด PDF วางข้อความ หรือกด "เพิ่มบล็อก"'}</p>`}</div>
+    <div id="cEditor">${show.length ? show.map(([b, i]) => cBlockHtml(b, i)).join('') : `<p class="muted center">${C.blocks.length ? 'ไม่มีบล็อกตามเงื่อนไขที่เลือก' : 'ยังไม่มีเนื้อหา อัปโหลด PDF/รูปภาพ วางข้อความ หรือกด "เพิ่มบล็อก"'}</p>`}</div>
     <div class="card mt"><div class="row" style="justify-content:flex-end">
       <button class="btn danger" data-act="cDiscard" ${C.hasDraft ? '' : 'disabled'}>${ic('trash')} ทิ้งฉบับร่าง</button>
       <button class="btn sec" data-act="cPreview">${ic('book')} ดูตัวอย่างแบบนักเรียน</button>
@@ -2152,6 +2194,11 @@ function syncC() {
   $$('#cEditor .editor-row').forEach(r => {
     const b = C.blocks[+r.dataset.i];
     if (!b) return;
+    if (b.type === 'table') {
+      const rows = [];
+      $$('[data-tc]', r).forEach(t => { const [ri, ci] = t.dataset.tc.split(':').map(Number); (rows[ri] = rows[ri] || [])[ci] = t.value; });
+      b.body = JSON.stringify(rows.filter(Boolean));
+    }
     $$('[data-f]', r).forEach(inp => {
       const f = inp.dataset.f;
       if (f === 'reviewed') b.reviewed = inp.checked;
@@ -2170,7 +2217,16 @@ document.addEventListener('change', e => {
   if (t.dataset.cchange === 'type') { syncC(); C.blocks[+t.dataset.i].type = t.value; C.changed = true; drawContentEditor(); }
   else if (t.dataset.cchange === 'only') { syncC(); C.only = t.value; drawContentEditor(); }
 });
-ACTIONS.cAdd = () => { syncC(); C.blocks.push(newBlock($('#cAddType').value)); C.changed = true; drawContentEditor(); setTimeout(() => { const rows = $$('#cEditor .editor-row'); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'center' }); }, 30); };
+ACTIONS.cTOp = el => {
+  syncC();
+  const b = C.blocks[+el.dataset.i], rows = tableRows(b.body), op = el.dataset.op;
+  if (op === 'addrow') rows.push(Array.from({ length: Math.max(1, ...rows.map(r => r.length)) }, () => ''));
+  else if (op === 'delrow') rows.splice(+el.dataset.r, 1);
+  else if (op === 'addcol') { if (!rows.length) rows.push(['']); rows.forEach(r => r.push('')); }
+  else if (op === 'delcol') rows.forEach(r => { if (r.length > 1) r.pop(); });
+  b.body = JSON.stringify(rows); C.changed = true; drawContentEditor();
+};
+ACTIONS.cAdd = () => { syncC(); const t = $('#cAddType').value; const nb = newBlock(t); if (t === 'table') nb.body = JSON.stringify([['', ''], ['', '']]); C.blocks.push(nb); C.changed = true; drawContentEditor(); setTimeout(() => { const rows = $$('#cEditor .editor-row'); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'center' }); }, 30); };
 ACTIONS.cDel = async el => { syncC(); if (!(await confirmBox('ลบบล็อก', `ลบบล็อกที่ ${+el.dataset.i + 1} ออกจากฉบับร่าง?`, 'ลบ'))) return; C.blocks.splice(+el.dataset.i, 1); C.changed = true; drawContentEditor(); };
 ACTIONS.cMove = el => { syncC(); const i = +el.dataset.i, j = i + (+el.dataset.d); if (j < 0 || j >= C.blocks.length) return; [C.blocks[i], C.blocks[j]] = [C.blocks[j], C.blocks[i]]; C.changed = true; drawContentEditor(); };
 ACTIONS.cClear = (el, e) => { e.preventDefault(); syncC(); C.blocks[+el.dataset.i][el.dataset.f] = ''; C.changed = true; drawContentEditor(); };
@@ -2266,40 +2322,60 @@ ACTIONS.cGenQ = async () => {
 /* ---------- นำเข้า PDF / วางข้อความ ---------- */
 function describeImport(r) {
   const s = r.stats || {};
-  return `${r.blocks} บล็อก` + (s.vocab ? ` · คำศัพท์ ${s.vocab}` : '') + (s.sentence ? ` · ประโยค ${s.sentence}` : '') + (s.exercise ? ` · แบบฝึกหัด ${s.exercise}` : '') + (r.images ? ` · รูป ${r.images}` : '');
+  return `${r.blocks} บล็อก` + (s.text ? ` · ข้อความ ${s.text}` : '') + (s.heading ? ` · หัวข้อ ${s.heading}` : '') + (s.table ? ` · ตาราง ${s.table}` : '') + (r.images ? ` · รูป ${r.images}` : '') + (s.divider ? ` · ขึ้นหน้าใหม่ ${s.divider}` : '');
 }
 async function afterImport(r) {
   if (r.empty) toast('ไม่พบข้อความที่อ่านได้ในไฟล์นี้ ลองเลือกภาษาให้ตรงหรือใช้ "วางข้อความ"', 'warn', 7000);
-  else toast(`นำเข้าแล้ว: ${describeImport(r)} — ยังเป็นฉบับร่าง กรุณาตรวจทุกบล็อกก่อนเผยแพร่`, 'ok', 8000);
+  else toast(`นำเข้าแล้ว (ต่อท้ายเนื้อหาเดิม): ${describeImport(r)} — ยังเป็นฉบับร่าง กรุณาเทียบกับต้นฉบับและตรวจทุกบล็อกก่อนเผยแพร่${r.message ? '\n' + r.message : ''}`, 'ok', 9000);
   C.only = r.empty ? '' : 'unrev';
   const d = await callA('getLessonContent', [C.lessonId], { silent: true });
   Object.assign(C, { blocks: d.blocks, hasDraft: d.hasDraft, serverDirty: d.dirty, changed: false, imports: d.imports, counts: d.counts, liveCount: d.liveCount });
   drawContentEditor();
   window.scrollTo(0, 0);
 }
-ACTIONS.cPdf = () => {
+ACTIONS.cPdf = () => ACTIONS.cFile();
+/* ย่อ/แปลงรูปเป็น JPEG ให้ Google OCR อ่านได้ (WEBP หรือไฟล์ใหญ่) — ไฟล์ต้นฉบับยังถูกส่งไปเก็บใน Drive ตามเดิม */
+async function imageForOcr(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('อ่านรูปไม่ได้')); im.src = url; });
+    const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.9));
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+ACTIONS.cFile = () => {
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+  inp.type = 'file'; inp.accept = IMPORT_ACCEPT;
   inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
-    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { toast('กรุณาเลือกไฟล์ PDF', 'err'); return; }
+    const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+    const isImg = /\.(jpe?g|png|webp)$/i.test(f.name) || /^image\/(jpeg|png|webp)$/.test(f.type);
+    if (!isPdf && !isImg) { toast('รองรับเฉพาะไฟล์ PDF, JPG, JPEG, PNG และ WEBP', 'err', 6000); return; }
     if (f.size > PDF_MAX_BYTES) { toast(`ไฟล์ใหญ่เกิน 8 MB (ไฟล์นี้ ${(f.size / 1048576).toFixed(1)} MB) กรุณาแบ่งไฟล์หรือบีบอัดก่อน`, 'err', 7000); return; }
-    if (!(await confirmBox('นำเข้าจาก PDF', `นำเข้า "${f.name}" (${Math.max(1, Math.round(f.size / 1024))} KB) เข้าบทนี้? ระบบจะอ่านด้วย OCR อาจใช้เวลา 1-2 นาที และเพิ่มเนื้อหาเป็นฉบับร่างต่อท้ายเนื้อหาเดิม (ยังไม่เผยแพร่)`, 'นำเข้า'))) return;
+    if (!(await confirmBox(isPdf ? 'นำเข้าจาก PDF' : 'นำเข้าจากรูปภาพ', `นำเข้า "${f.name}" (${Math.max(1, Math.round(f.size / 1024))} KB) เข้าบทนี้? ระบบจะอ่านด้วย OCR อาจใช้เวลา 1-2 นาที และเพิ่มเนื้อหาเป็นฉบับร่างต่อท้ายเนื้อหาเดิม (ไม่ลบหรือเขียนทับของเดิม และยังไม่เผยแพร่)`, 'นำเข้า'))) return;
     try {
       if (C.changed) await saveDraftNow('กำลังบันทึกการแก้ไขก่อนนำเข้า...');
-      const lang = $('#cLang').value, images = $('#cImg').checked;
-      const b64 = await blobB64(f);
-      const r = await callA('importPdf', [{ lessonId: C.lessonId, name: f.name, lang, images, b64 }], { text: 'กำลังอัปโหลดและอ่าน PDF ด้วย OCR... (อาจใช้เวลา 1-2 นาที)' });
+      const lang = $('#cLang').value, flag = $('#cImg').checked;
+      loading(true, 'กำลังเตรียมไฟล์...');
+      let b64, ocrB64 = '';
+      try {
+        b64 = await blobB64(f);
+        if (isImg && (f.type === 'image/webp' || /\.webp$/i.test(f.name) || f.size > 1500 * 1024)) ocrB64 = await blobB64(await imageForOcr(f));
+      } finally { loading(false); }
+      const r = await callA('importFile', [{ lessonId: C.lessonId, name: f.name, lang, images: flag, keepOriginal: flag, b64, ocrB64 }], { text: 'กำลังอัปโหลดและอ่านไฟล์ด้วย OCR... (อาจใช้เวลา 1-2 นาที)' });
       await afterImport(r);
     } catch (e) { if (!e.code) toast('นำเข้าไม่สำเร็จ: ' + e.message, 'err', 7000); }
   };
   inp.click();
-};
-ACTIONS.cText = () => {
-  openModal(`<div class="modal-head"><h3>วางข้อความเพื่อแยกเป็นเนื้อหา</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
-    <form data-submit="cTextImport"><p class="muted small">คัดลอกข้อความจาก PDF/เอกสารมาวาง ระบบแยกหัวข้อ คำศัพท์ (汉字 Pinyin คำแปล) ประโยค และแบบฝึกหัดให้ เป็นฉบับร่างที่ต้องตรวจก่อนเผยแพร่เช่นเดียวกัน</p>
-      <textarea name="text" rows="12" maxlength="60000" placeholder="คำศัพท์&#10;雨 yǔ ฝน&#10;雨伞 yǔsǎn ร่ม&#10;&#10;ตัวอย่างประโยค&#10;我有一把雨伞。 Wǒ yǒu yì bǎ yǔsǎn. ฉันมีร่มหนึ่งคัน" required></textarea>
-      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" type="submit">${ic('check')} แยกเนื้อหา</button></div></form>`);
+};ACTIONS.cText = () => {
+  openModal(`<div class="modal-head"><h3>วางข้อความต่อท้ายบทเรียน</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <form data-submit="cTextImport"><p class="muted small">คัดลอกข้อความจากเอกสารมาวาง ระบบเก็บข้อความตามที่วางทุกตัวอักษรและการขึ้นบรรทัด (ไม่แยกหมวดหมู่ ไม่เรียบเรียงใหม่) เป็นฉบับร่างที่ต้องตรวจก่อนเผยแพร่เช่นเดียวกัน</p>
+      <textarea name="text" rows="12" maxlength="60000" placeholder="วางข้อความที่นี่" required></textarea>
+      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" type="submit">${ic('check')} เพิ่มต่อท้ายบทเรียน</button></div></form>`);
 };
 FORMS.cTextImport = async f => {
   const text = f.text.value;
@@ -2315,7 +2391,13 @@ ACTIONS.cRaw = async el => {
   openModal(`<div class="modal-head"><h3>ข้อความที่ OCR อ่านได้ — ${esc(r.fileName)}</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
     <p class="muted small">ใช้เทียบกับต้นฉบับเมื่อสงสัยว่า OCR อ่านผิด (บรรทัดที่ขึ้นต้นด้วย # คือหัวข้อ)</p><pre class="rawtext">${esc(r.text)}</pre>`);
 };
-/* =====================================================================
+
+ACTIONS.cUndoImport = async el => {
+  syncC();
+  const id = el.dataset.id, n = C.blocks.filter(b => b.importId === id).length;
+  if (!(await confirmBox('ลบที่นำเข้าครั้งนี้', `เอาบล็อกที่นำเข้าครั้งนี้ (${n} บล็อก) ออกจากฉบับร่าง? เนื้อหาเดิมและที่เผยแพร่แล้วไม่ถูกแตะต้อง`, 'ลบออก'))) return;
+  C.blocks = C.blocks.filter(b => b.importId !== id); C.changed = true; drawContentEditor();
+};/* =====================================================================
    เริ่มต้นระบบ
    ===================================================================== */
 async function boot() {
