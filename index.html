@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Chinese Reading | 汉语朗读练习平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#16834A; --g-dark:#0F6B3A; --g-light:#E8F5E9; --bg:#F7FAF7; --text:#26352B; --muted:#66786b;
+  --line:#d5e6d8; --white:#fff; --warn:#B26A00; --warn-bg:#FFF4DD; --bad:#C62828; --bad-bg:#FDE9E9; --ok-bg:#E3F4E7;
+  --r:16px; --shadow:0 2px 10px rgba(22,131,74,.10);
+  --t1:#D32F2F; --t2:#EF6C00; --t3:#2E7D32; --t4:#1565C0; --t0:#6b7a70;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Sarabun','Noto Sans Thai','Noto Sans SC','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3,h4{margin:0 0 .4em;line-height:1.3}
+h2{font-size:1.35rem} h3{font-size:1.1rem}
+p{margin:.3em 0}
+a{color:var(--g-dark)}
+.hanzi{font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC','SimHei',sans-serif}
+.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.86rem} .center{text-align:center} .right{text-align:right}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1 1 auto}
+.mt{margin-top:14px} .mb{margin-bottom:14px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;flex-direction:column;line-height:1.15;cursor:pointer;user-select:none}
+.brand b{font-size:1.15rem;letter-spacing:.2px}
+.brand span{font-size:.78rem;opacity:.9}
+.nav{display:flex;gap:4px;margin-left:14px;flex:1}
+.nav button{white-space:nowrap;background:transparent;border:0;color:#fff;font:inherit;padding:8px 12px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px;opacity:.92}
+.nav button:hover{background:rgba(255,255,255,.16)}
+.nav button.on{background:#fff;color:var(--g-dark);opacity:1;font-weight:700}
+.userchip{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.userchip .who{text-align:right;line-height:1.15}
+.userchip .who small{display:block;opacity:.85}
+.iconbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px;cursor:pointer;display:inline-flex}
+.iconbtn:hover{background:rgba(255,255,255,.28)}
+.burger{display:none}
+
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card.flat{box-shadow:none}
+.card.green{background:linear-gradient(135deg,var(--g) 0%,#1fa561 100%);color:#fff;border:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{display:flex;gap:12px;align-items:center}
+.kpi .ico{width:46px;height:46px;border-radius:14px;background:var(--g-light);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.kpi .v{font-size:1.65rem;font-weight:700;line-height:1.1}
+.kpi .l{font-size:.85rem;color:var(--muted)}
+.section-title{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
+.section-title h2,.section-title h3{margin:0}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:#fff;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer;transition:.15s;text-decoration:none;min-height:44px}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.sec{background:#fff;color:var(--g-dark)} .btn.sec:hover{background:var(--g-light)}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)} .btn.danger:hover{background:var(--bad-bg)}
+.btn.rec{background:#fff;border-color:#C62828;color:#C62828} .btn.rec:hover{background:var(--bad-bg)}
+.btn.rec.live{background:#C62828;color:#fff;animation:pulse 1.2s infinite}
+.btn.sm{padding:5px 11px;min-height:34px;font-size:.9rem;border-radius:10px}
+.btn.lg{padding:14px 26px;font-size:1.1rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}70%{box-shadow:0 0 0 12px rgba(198,40,40,0)}100%{box-shadow:0 0 0 0 rgba(198,40,40,0)}}
+label{display:block;font-weight:500;margin:10px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:#fff;border:1.5px solid #bcd3c0;border-radius:12px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(22,131,74,.22);border-color:var(--g)}
+textarea{min-height:80px;resize:vertical}
+.field-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.tabs{display:flex;gap:6px;background:var(--g-light);padding:5px;border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;border:0;background:transparent;font:inherit;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--g-dark);font-weight:500;min-width:90px}
+.tabs button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--g-light);color:var(--g-dark);font-size:.82rem;font-weight:500}
+.chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.grey{background:#eceff1;color:#546e7a}
+.speed{display:inline-flex;border:1.5px solid var(--g);border-radius:12px;overflow:hidden}
+.speed button{border:0;background:#fff;padding:6px 12px;font:inherit;cursor:pointer;color:var(--g-dark);min-height:34px}
+.speed button.on{background:var(--g);color:#fff;font-weight:700}
+.progress{height:12px;background:var(--g-light);border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#37b26c);border-radius:999px;transition:width .4s}
+.card.green .progress{background:rgba(255,255,255,.28)} .card.green .progress>i{background:#fff}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid #e8f0e9;white-space:nowrap}
+th{background:var(--g-light);color:var(--g-dark);position:sticky;top:0;cursor:default}
+th.sortable{cursor:pointer} th.sortable:hover{background:#d4ebd8}
+tr.click{cursor:pointer} tr.click:hover td{background:#f3faf4}
+td.num,th.num{text-align:right}
+.wrap-cell{white-space:normal;min-width:180px}
+
+/* ---------- vocab / practice ---------- */
+.vcard{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.vimg{margin:0 auto;width:84px;height:84px;border-radius:50%;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:2.8rem;overflow:hidden}
+.vimg img{width:100%;height:100%;object-fit:cover}
+.vimg.lg{width:130px;height:130px;font-size:4.4rem}
+.hz{font-size:2.6rem;font-weight:700;line-height:1.15}
+.hz.xl{font-size:4.2rem}
+.hz.sent{font-size:2.1rem}
+.py{font-size:1.15rem;font-weight:500}
+.t1{color:var(--t1)} .t2{color:var(--t2)} .t3{color:var(--t3)} .t4{color:var(--t4)} .t0{color:var(--t0)}
+.tonebadge{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;padding:0 5px;color:#fff;font-size:.78rem;font-weight:700}
+.tonebadge.t1{background:var(--t1)} .tonebadge.t2{background:var(--t2)} .tonebadge.t3{background:var(--t3)} .tonebadge.t4{background:var(--t4)} .tonebadge.t0{background:var(--t0)}
+.practice-stage{max-width:760px;margin:0 auto}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#cfe2d3;display:block}
+.dots i.cur{background:var(--g);transform:scale(1.25)} .dots i.done{background:#37b26c}
+.charline{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.charline span{font-size:2rem;font-weight:700;padding:2px 10px;border-radius:12px;border:2px solid transparent}
+.charline .ok{background:var(--ok-bg);color:var(--g-dark);border-color:#9fd5ae}
+.charline .near{background:var(--warn-bg);color:var(--warn);border-color:#f2cf8c}
+.charline .miss{background:var(--bad-bg);color:var(--bad);border-color:#f0a9a9}
+.score-big{font-size:3.2rem;font-weight:700;color:var(--g);line-height:1}
+.scorebar{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
+.scorebar .bar{height:10px;border-radius:99px;background:var(--g-light);overflow:hidden}
+.scorebar .bar i{display:block;height:100%;background:var(--g)}
+.scorebar .bar i.mid{background:#f2a53a} .scorebar .bar i.low{background:#e05555}
+.notice{border-radius:12px;padding:10px 14px;font-size:.92rem;background:var(--warn-bg);color:#6c4a00;border:1px solid #f2d79a}
+.notice.info{background:#E8F1FB;color:#1b3f66;border-color:#bcd5f1}
+.notice.bad{background:var(--bad-bg);color:#7a1b1b;border-color:#f0b5b5}
+.fb li{margin:4px 0}
+.pitch{width:100%;max-width:420px;height:90px;background:#fafdfa;border:1px solid var(--line);border-radius:10px}
+.yt{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bar-h{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;font-size:.9rem;margin:5px 0}
+.bar-h .b{height:16px;background:var(--g-light);border-radius:6px;overflow:hidden}
+.bar-h .b i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#37b26c)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px 10px}
+.hero h1{font-size:2rem;margin:0}
+.hero .zh{font-size:1.3rem;font-weight:700;color:var(--g-dark);margin-top:2px}
+.auth-card{max-width:520px;margin:12px auto}
+.err{color:var(--bad);font-size:.9rem;margin-top:6px}
+.lesson-card h3{margin-bottom:2px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.editor-row{border:1px dashed #b5d3bb;border-radius:12px;padding:10px;margin:8px 0;background:#fcfffc}
+.editor-row .field-row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+
+/* ---------- overlays ---------- */
+#loading{position:fixed;inset:0;background:rgba(247,250,247,.72);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--g-dark)}
+.spin{width:46px;height:46px;border:5px solid var(--g-light);border-top-color:var(--g);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
+.toast{padding:12px 16px;border-radius:12px;color:#fff;background:#2b3f31;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:up .25s}
+.toast.ok{background:var(--g)} .toast.err{background:var(--bad)} .toast.warn{background:#a86400}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#modal{position:fixed;inset:0;z-index:150;background:rgba(20,40,28,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
+.modal-box{background:#fff;border-radius:18px;max-width:980px;width:100%;padding:18px 18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.modal-box.narrow{max-width:520px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+
+@media (max-width:820px){
+  .burger{display:inline-flex}
+  .nav{position:absolute;left:0;right:0;top:100%;background:var(--g-dark);flex-direction:column;margin:0;padding:8px 12px 12px;display:none}
+  .nav.open{display:flex}
+  .nav button{padding:12px;border-radius:12px}
+  .userchip .who{display:none}
+  .hz.xl{font-size:3.4rem}
+  .scorebar{grid-template-columns:100px 1fr 40px}
+  .bar-h{grid-template-columns:80px 1fr 52px}
+}
+@media print{.topbar,#toasts{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" id="brand" title="หน้าแรก"><b>AI Chinese Reading</b><span>汉语朗读练习平台</span></div>
+    <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
+    <div class="grow"></div>
+    <div class="userchip hidden" id="userchip"></div>
+    <button class="iconbtn burger hidden" id="burger" aria-label="เมนู"><svg class="ic"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="loading" class="hidden"><div class="spin"></div><div id="loadingText">กำลังโหลด...</div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" class="hidden"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   AI Chinese Reading - Frontend
+   ส่วนที่ 1: ตัวช่วย / เรียก Backend / สถานะ / เมนู / หน้าเข้าสู่ระบบ
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const round1 = n => Math.round((Number(n) || 0) * 10) / 10;
+const fmtDur = s => { s = Math.round(s || 0); const m = Math.floor(s / 60); return m ? `${m} นาที ${s % 60} วินาที` : `${s} วินาที`; };
+const TYPE_LABEL = { vocab: 'อ่านคำศัพท์', sentence: 'อ่านวลีและประโยค', test: 'ทดสอบท้ายบท' };
+const MODE_LABEL = { 'local-preliminary': 'คะแนนเบื้องต้น (วิเคราะห์ในเครื่อง)', 'azure+local-tone': 'Speech Assessment + วรรณยุกต์เบื้องต้น' };
+const TONE_NAME = ['เสียงเบา', 'เสียง 1 ˉ', 'เสียง 2 ˊ', 'เสียง 3 ˇ', 'เสียง 4 ˋ'];
+const mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const scoreClass = v => v >= 80 ? '' : v >= 60 ? 'mid' : 'low';
+
+const S = { token: null, role: null, profile: null, view: '', params: {}, stack: [], cfg: null, rt: 0 };
+const VIEWS = {};
+const ACTIONS = {};
+const FORMS = {};
+
+/* ---------- loading / toast / modal ---------- */
+let loadN = 0;
+function loading(on, text) {
+  loadN = Math.max(0, loadN + (on ? 1 : -1));
+  $('#loading').classList.toggle('hidden', loadN === 0);
+  if (text && on) $('#loadingText').textContent = text;
+}
+function toast(msg, type = 'ok', ms = 3800) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+function openModal(html, narrow) {
+  const m = $('#modal');
+  m.innerHTML = `<div class="modal-box ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  m.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  $('#modal').classList.add('hidden');
+  $('#modal').innerHTML = '';
+  document.body.style.overflow = '';
+  AudioPlay.stop();
+}
+function confirmBox(title, msg, okLabel) {
+  return new Promise(res => {
+    openModal(`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
+      <div class="row mt" style="justify-content:flex-end"><button class="btn sec" id="cbNo">ยกเลิก</button><button class="btn danger" id="cbYes">${esc(okLabel || 'ยืนยัน')}</button></div>`, true);
+    $('#cbNo').onclick = () => { closeModal(); res(false); };
+    $('#cbYes').onclick = () => { closeModal(); res(true); };
+  });
+}
+
+/* ---------- เรียก Backend ผ่าน google.script.run ---------- */
+/* ลิงก์ Web App (Google Apps Script ที่ Deploy แล้ว) -- Frontend เรียก Backend ผ่านลิงก์นี้ด้วย fetch (POST)
+   ใช้ Content-Type: text/plain เพื่อเลี่ยง CORS preflight (Apps Script ไม่รองรับ OPTIONS) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbymZOjClzVCtmDZ6xohAyKtqjQC-KJeSIlmi39iX6FujjvbDi_DPv_bZzJXk4_aIOh8zg/exec';
+async function rawApi(fn, args) {
+  let txt;
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args })
+    });
+    txt = await res.text();
+  } catch (e) {
+    throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');
+  }
+  let r;
+  try { r = JSON.parse(txt); }
+  catch (e) { throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (ตรวจว่า Deploy เป็น Anyone และอัปเดต Code.gs ล่าสุดแล้ว)'); }
+  if (r && r.ok) return r.data;
+  const err = new Error((r && r.error) || 'เกิดข้อผิดพลาด');
+  err.code = r && r.code;
+  throw err;
+}
+async function call(fn, args = [], o = {}) {
+  if (!o.silent) loading(true, o.text || 'กำลังโหลด...');
+  try { return await rawApi(fn, args); }
+  catch (e) {
+    if (e.code === 'AUTH' && S.token) { doLogout(); toast('หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', 'warn'); }
+    else if (!o.quiet) toast(e.message, 'err', 5500);
+    throw e;
+  } finally { if (!o.silent) loading(false); }
+}
+const callA = (fn, args = [], o) => call(fn, [S.token, ...args], o);
+
+/* ---------- เซสชัน ---------- */
+function setSession(d) {
+  S.token = d.token; S.role = d.role; S.profile = d.profile;
+  store.set('acr_token', d.token);
+}
+function doLogout() {
+  Rec.abort(); AudioPlay.stop(); TTS.stop();
+  S.token = null; S.role = null; S.profile = null; S.stack = [];
+  store.del('acr_token');
+  S.params = {}; S.view = '';
+  go('auth', {}, false);
+}
+
+/* ---------- เมนู / เราท์เตอร์ ---------- */
+const NAV = {
+  student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['history', 'ประวัติและคะแนน', 'award']],
+  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
+};
+const NAV_GROUP = { 't-lesson-edit': 't-lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
+
+function renderNav() {
+  const nav = $('#nav'), chip = $('#userchip'), burger = $('#burger');
+  nav.classList.remove('open');
+  if (!S.token) { nav.innerHTML = ''; chip.classList.add('hidden'); burger.classList.add('hidden'); return; }
+  const cur = NAV_GROUP[S.view] || S.view;
+  nav.innerHTML = NAV[S.role].map(n => `<button data-act="nav" data-v="${n[0]}" class="${cur === n[0] ? 'on' : ''}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
+  burger.classList.remove('hidden');
+  const p = S.profile || {};
+  const who = S.role === 'student' ? `${esc(p.fullName)}<small>${esc(p.grade)}/${esc(p.room)} · รหัส ${esc(p.studentId)}</small>` : `${esc(p.name)}<small>ครูผู้สอน</small>`;
+  chip.classList.remove('hidden');
+  chip.innerHTML = `<div class="who">${who}</div><button class="iconbtn" data-act="logout" title="ออกจากระบบ" aria-label="ออกจากระบบ">${ic('logout')}</button>`;
+}
+
+function go(view, params = {}, push = true) {
+  if (push && S.view) S.stack.push({ view: S.view, params: S.params });
+  S.view = view; S.params = params;
+  Rec.abort(); TTS.stop(); AudioPlay.stop();
+  render();
+  window.scrollTo(0, 0);
+}
+function navTo(view) { S.stack = []; go(view, {}, false); }
+function goBack() {
+  const p = S.stack.pop();
+  if (p) { S.view = p.view; S.params = p.params; Rec.abort(); render(); window.scrollTo(0, 0); }
+  else go(S.role === 'teacher' ? 't-dash' : 'home', {}, false);
+}
+async function render() {
+  renderNav();
+  const el = $('#app');
+  const v = VIEWS[S.view];
+  if (!v) { el.innerHTML = ''; return; }
+  const rt = ++S.rt;
+  try { await v(el, S.params, () => rt === S.rt); }
+  catch (e) {
+    if (rt !== S.rt || e.code === 'AUTH') return;
+    console.error(e);
+    el.innerHTML = `<div class="card"><div class="notice bad">เกิดข้อผิดพลาด: ${esc(e.message)}</div>
+      <div class="row mt"><button class="btn sec" data-act="reload">ลองใหม่</button></div></div>`;
+  }
+}
+ACTIONS.reload = () => render();
+ACTIONS.nav = el => navTo(el.dataset.v);
+ACTIONS.back = () => goBack();
+ACTIONS.logout = async () => { if (await confirmBox('ออกจากระบบ', 'ต้องการออกจากระบบใช่หรือไม่?', 'ออกจากระบบ')) doLogout(); };
+ACTIONS.closeModal = () => closeModal();
+
+/* ---------- ตัวจัดการ event กลาง ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) { const r = fn(el, e); if (r && r.catch) r.catch(err => console.error(err)); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-submit]');
+  if (!f) return;
+  e.preventDefault();
+  if (f.dataset.busy) return;
+  f.dataset.busy = '1';
+  const btn = f.querySelector('[type=submit]');
+  if (btn) btn.disabled = true;
+  Promise.resolve().then(() => FORMS[f.dataset.submit](f)).catch(err => console.error(err))
+    .finally(() => { delete f.dataset.busy; if (btn) btn.disabled = false; });
+});
+document.addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(); });
+
+/* ---------- หน้าเข้าสู่ระบบ / สมัครสมาชิก / ครู ---------- */
+VIEWS.auth = async (el, p) => {
+  const tab = p.tab || 'login';
+  const cfg = S.cfg || {};
+  const opt = (arr, ph) => `<option value="">${ph}</option>` + arr.map(x => `<option>${esc(x)}</option>`).join('');
+  let body = '';
+  if (tab === 'login') {
+    body = `<form data-submit="login" autocomplete="off" novalidate>
+      <label for="lid">รหัสประจำตัวนักเรียน</label>
+      <input id="lid" name="studentId" inputmode="text" maxlength="20" required placeholder="เช่น 12345" autocapitalize="off" autocomplete="username">
+      <div class="err" id="lerr"></div>
+      <button class="btn lg mt" type="submit" style="width:100%">${ic('user')} เข้าสู่ระบบ</button>
+      <p class="muted small center mt">ยังไม่เคยสมัคร? <a href="#" data-act="authTab" data-tab="register">สมัครสมาชิก</a></p></form>`;
+  } else if (tab === 'register') {
+    body = cfg.registrationOpen === false ? `<div class="notice">ขณะนี้ปิดรับสมัครสมาชิกใหม่ กรุณาติดต่อครูผู้สอน</div>` : `<form data-submit="register" autocomplete="off" novalidate>
+      <label for="rid">รหัสประจำตัวนักเรียน</label>
+      <input id="rid" name="studentId" maxlength="20" required placeholder="ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว">
+      <div class="field-row">
+        <div><label for="rpre">คำนำหน้าชื่อ</label><select id="rpre" name="prefix" required>${opt(cfg.prefixes || ['เด็กชาย', 'เด็กหญิง', 'นาย', 'นางสาว'], 'เลือก...')}</select></div>
+        <div><label for="rfn">ชื่อ</label><input id="rfn" name="firstName" maxlength="60" required></div>
+        <div><label for="rln">นามสกุล</label><input id="rln" name="lastName" maxlength="60" required></div>
+      </div>
+      <div class="field-row">
+        <div><label for="rgr">ระดับชั้น</label><select id="rgr" name="grade" required>${opt(cfg.grades || ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'], 'เลือก...')}</select></div>
+        <div><label for="rrm">ห้อง</label><input id="rrm" name="room" type="number" min="1" max="99" required placeholder="เช่น 1"></div>
+      </div>
+      <div class="err" id="rerr"></div>
+      <button class="btn lg mt" type="submit" style="width:100%">${ic('check')} สมัครสมาชิกและเข้าใช้งาน</button>
+      <p class="muted small center mt">มีบัญชีแล้ว? <a href="#" data-act="authTab" data-tab="login">เข้าสู่ระบบ</a></p></form>`;
+  } else {
+    body = `<form data-submit="teacher" autocomplete="off" novalidate>
+      <label for="tu">ชื่อผู้ใช้ครู</label><input id="tu" name="username" autocapitalize="off" autocomplete="username" required>
+      <label for="tp">รหัสผ่าน</label><input id="tp" name="password" type="password" autocomplete="current-password" required>
+      <div class="err" id="terr"></div>
+      <button class="btn lg mt" type="submit" style="width:100%">${ic('user')} เข้าสู่ระบบครู</button>
+      <p class="muted small center mt">บัญชีครูสร้างโดยผู้ดูแลระบบ (รหัสผ่านถูกตรวจสอบที่เซิร์ฟเวอร์ ไม่ได้เก็บในหน้าเว็บ)</p></form>`;
+  }
+  el.innerHTML = `<div class="hero"><div style="font-size:3rem">🀄</div><h1>AI Chinese Reading</h1><div class="zh hanzi">汉语朗读练习平台</div>
+    <p class="muted">ระบบฝึกอ่านออกเสียงภาษาจีนสำหรับนักเรียนไทย</p></div>
+    <div class="card auth-card">
+      <div class="tabs" role="tablist">
+        <button class="${tab === 'login' ? 'on' : ''}" data-act="authTab" data-tab="login">นักเรียน</button>
+        <button class="${tab === 'register' ? 'on' : ''}" data-act="authTab" data-tab="register">สมัครสมาชิก</button>
+        <button class="${tab === 'teacher' ? 'on' : ''}" data-act="authTab" data-tab="teacher">ครู</button>
+      </div>${body}</div>
+    <div class="auth-card notice info small">${ic('mic')} ใช้ <b>Google Chrome</b> (Android / Windows / Mac) เพื่อให้ไมโครโฟนและการรู้จำเสียงทำงานเต็มรูปแบบ และต้องอนุญาตการใช้ไมโครโฟนเมื่อเบราว์เซอร์ถาม</div>`;
+};
+ACTIONS.authTab = (el, e) => { e.preventDefault(); go('auth', { tab: el.dataset.tab }, false); };
+
+function showErr(id, msg) { const e = $('#' + id); if (e) e.textContent = msg || ''; }
+function enterApp(d) {
+  setSession(d);
+  S.stack = [];
+  toast('เข้าสู่ระบบสำเร็จ', 'ok', 2200);
+  go(d.role === 'teacher' ? 't-dash' : 'home', {}, false);
+}
+FORMS.login = async f => {
+  showErr('lerr');
+  const id = f.studentId.value.trim();
+  if (!/^[A-Za-z0-9]{3,20}$/.test(id)) { showErr('lerr', 'กรุณากรอกรหัสประจำตัวให้ถูกต้อง (ตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว)'); return; }
+  try { enterApp(await call('loginStudent', [id], { text: 'กำลังเข้าสู่ระบบ...', quiet: true })); }
+  catch (e) { showErr('lerr', e.message); }
+};
+FORMS.register = async f => {
+  showErr('rerr');
+  const d = { studentId: f.studentId.value.trim(), prefix: f.prefix.value, firstName: f.firstName.value.trim(), lastName: f.lastName.value.trim(), grade: f.grade.value, room: f.room.value.trim() };
+  if (!/^[A-Za-z0-9]{3,20}$/.test(d.studentId)) return showErr('rerr', 'รหัสประจำตัวต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 3-20 ตัว');
+  if (!d.prefix) return showErr('rerr', 'กรุณาเลือกคำนำหน้าชื่อ');
+  if (!d.firstName || !d.lastName) return showErr('rerr', 'กรุณากรอกชื่อและนามสกุล');
+  if (!d.grade) return showErr('rerr', 'กรุณาเลือกระดับชั้น');
+  if (!/^\d{1,2}$/.test(d.room) || +d.room < 1) return showErr('rerr', 'กรุณากรอกห้องเป็นตัวเลข 1-99');
+  try { const r = await call('registerStudent', [d], { text: 'กำลังสมัครสมาชิก...', quiet: true }); toast('สมัครสมาชิกสำเร็จ ยินดีต้อนรับ!', 'ok'); enterApp(r); }
+  catch (e) { showErr('rerr', e.message); }
+};
+FORMS.teacher = async f => {
+  showErr('terr');
+  const u = f.username.value.trim(), pw = f.password.value;
+  if (!u || !pw) return showErr('terr', 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+  try { enterApp(await call('loginTeacher', [u, pw], { text: 'กำลังตรวจสอบ...', quiet: true })); }
+  catch (e) { showErr('terr', e.message); }
+  f.password.value = '';
+};
+
+/* ---------- ตัวช่วยแสดงผลพินอิน / คะแนน ---------- */
+const PY_VOW = 'aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ';
+const PY_RE = new RegExp('(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[' + PY_VOW + ']+(?:ng(?![' + PY_VOW + '])|n(?![' + PY_VOW + '])|r(?![' + PY_VOW + ']))?', 'gi');
+const TONE_OF = {};
+'āēīōūǖ'.split('').forEach(c => TONE_OF[c] = 1); 'áéíóúǘ'.split('').forEach(c => TONE_OF[c] = 2);
+'ǎěǐǒǔǚ'.split('').forEach(c => TONE_OF[c] = 3); 'àèìòùǜ'.split('').forEach(c => TONE_OF[c] = 4);
+function toneOfSyl(s) { for (const ch of s.toLowerCase()) if (TONE_OF[ch]) return TONE_OF[ch]; return 0; }
+function pyHtml(py) {
+  return esc(String(py || '').normalize('NFC')).replace(PY_RE, m => `<span class="t${toneOfSyl(m)}">${m}</span>`);
+}
+function toneBadges(tones) {
+  const sym = ['·', '→', '↗', '↘↗', '↘'];
+  return (tones || []).map(t => `<span class="tonebadge t${t}" title="${TONE_NAME[t]}">${sym[t]}</span>`).join(' ');
+}
+function scoreBar(label, v) {
+  if (v === null || v === undefined) return `<div class="scorebar"><span>${label}</span><div class="bar"></div><b class="muted">–</b></div>`;
+  return `<div class="scorebar"><span>${label}</span><div class="bar"><i class="${scoreClass(v)}" style="width:${Math.max(2, v)}%"></i></div><b>${Math.round(v)}</b></div>`;
+}
+function imgHtml(image, big) {
+  if (image && image.startsWith('media:')) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" data-media="${esc(image.slice(6))}"></div>`;
+  if (image && /^https:\/\//.test(image)) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" src="${esc(image)}"></div>`;
+  return `<div class="vimg ${big ? 'lg' : ''}" aria-hidden="true">${esc(image || '📖')}</div>`;
+}
+async function loadMediaImages(root) {
+  for (const img of $$('img[data-media]', root)) {
+    const id = img.dataset.media;
+    try { img.src = await AudioPlay.url(id); } catch (e) { img.replaceWith(document.createTextNode('🖼️')); }
+  }
+}
+function ytEmbed(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+  return m ? `<div class="yt"><iframe src="https://www.youtube.com/embed/${m[1]}" title="วิดีโอบทเรียน" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : '';
+}
+function fmtDate(d, t) { return d ? `${esc(d)}${t ? ' ' + esc(t) : ''}` : '–'; }
+
+/* =====================================================================
+   ส่วนที่ 2: เสียง  -  เล่นเสียงตัวอย่าง (TTS) / บันทึกเสียง / รู้จำเสียง / วิเคราะห์สัญญาณเสียง
+   - Speech Recognition ใช้ "ตรวจจับคำที่พูด" เท่านั้น
+   - วรรณยุกต์และความคล่องแคล่ว วัดจากสัญญาณเสียงจริง (เส้นระดับเสียง F0 / ความยาว / การหยุด)
+   ===================================================================== */
+function b64Blob(b64, mime) {
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: mime });
+}
+function blobB64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = () => rej(new Error('อ่านไฟล์ไม่สำเร็จ'));
+    r.readAsDataURL(blob);
+  });
+}
+
+/* ---------- เล่นไฟล์เสียงจากเซิร์ฟเวอร์ (เสียงครู / เสียงนักเรียน) ---------- */
+const AudioPlay = {
+  el: null, urls: {},
+  async url(audioId) {
+    if (this.urls[audioId]) return this.urls[audioId];
+    const d = await callA('getAudioData', [audioId], { silent: true, quiet: true });
+    return (this.urls[audioId] = URL.createObjectURL(b64Blob(d.b64, d.mime)));
+  },
+  stop() { if (this.el) { try { this.el.pause(); } catch (e) { /* ignore */ } this.el = null; } },
+  play(url, rate) {
+    this.stop();
+    const a = new Audio(url);
+    a.playbackRate = rate || 1;
+    this.el = a;
+    return a.play().then(() => new Promise(res => { a.onended = res; a.onerror = res; a.onpause = res; }));
+  }
+};
+
+/* ---------- เสียงตัวอย่างภาษาจีนกลาง zh-CN ---------- */
+const TTS = {
+  rate: 1, zhVoice: null, cloudBad: false, cloudCache: {}, warned: false,
+  init() {
+    if (!('speechSynthesis' in window)) return;
+    const pick = () => {
+      const vs = speechSynthesis.getVoices();
+      this.zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) || /cmn/i.test(v.lang)) || null;
+    };
+    pick(); speechSynthesis.onvoiceschanged = pick;
+  },
+  stop() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* ignore */ } AudioPlay.stop(); },
+  async speak(text, audioId) {
+    this.stop();
+    if (audioId) {                       // 1) ไฟล์เสียงเจ้าของภาษาที่ครูอัปโหลด
+      try { await AudioPlay.play(await AudioPlay.url(audioId), this.rate); return true; } catch (e) { /* ใช้ตัวถัดไป */ }
+    }
+    if (S.cfg && S.cfg.cloudTts && !this.cloudBad) {   // 2) Google Cloud TTS (cmn-CN) ถ้าผู้ดูแลตั้งค่าไว้
+      try {
+        if (!this.cloudCache[text]) {
+          const d = await callA('getTtsAudio', [text], { silent: true, quiet: true });
+          this.cloudCache[text] = URL.createObjectURL(b64Blob(d.b64, d.mime));
+        }
+        await AudioPlay.play(this.cloudCache[text], this.rate);
+        return true;
+      } catch (e) { if (e.code === 'NO_TTS') this.cloudBad = true; }
+    }
+    return this.browserSpeak(text);      // 3) เสียงสังเคราะห์ zh-CN ของเบราว์เซอร์/ระบบปฏิบัติการ
+  },
+  browserSpeak(text) {
+    return new Promise(res => {
+      if (!('speechSynthesis' in window)) { toast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน', 'warn'); return res(false); }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = this.rate;
+      if (this.zhVoice) u.voice = this.zhVoice;
+      u.onend = () => res(true); u.onerror = () => res(false);
+      speechSynthesis.speak(u);
+      if (!this.zhVoice && !this.warned) { this.warned = true; toast('เครื่องนี้อาจยังไม่ได้ติดตั้งเสียงภาษาจีน (zh-CN) หากไม่ได้ยินเสียง ให้เพิ่มใน Settings > Language/Text-to-speech', 'warn', 7000); }
+    });
+  }
+};
+function speedButtons() {
+  return `<div class="speed" role="group" aria-label="ความเร็วเสียง">${[0.75, 1, 1.25].map(r => `<button data-act="rate" data-r="${r}" class="${TTS.rate === r ? 'on' : ''}">${r === 1 ? '1.0' : r}x</button>`).join('')}</div>`;
+}
+ACTIONS.rate = el => { TTS.rate = parseFloat(el.dataset.r); $$('[data-act=rate]').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.r) === TTS.rate)); };
+
+/* ---------- บันทึกเสียง + Speech Recognition ---------- */
+const Rec = {
+  stream: null, mr: null, chunks: [], sr: null, finals: [], srErr: '', srDone: null, timer: null, t0: 0, mime: '', active: false, useSR: true,
+  supported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
+  srSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+  async start(maxSec, onAuto, opts = {}) {
+    if (this.active) return;
+    if (!this.supported()) throw new Error('เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง กรุณาใช้ Google Chrome');
+    TTS.stop();
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    } catch (e) {
+      throw new Error(e && e.name === 'NotAllowedError' ? 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณากดอนุญาตที่เบราว์เซอร์ (ไอคอนกุญแจ/ไมค์ที่แถบที่อยู่) แล้วลองใหม่'
+        : e && e.name === 'NotFoundError' ? 'ไม่พบไมโครโฟนในอุปกรณ์นี้' : 'เปิดไมโครโฟนไม่สำเร็จ: ' + (e && e.message || e));
+    }
+    const mimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    this.mime = mimes.find(m => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    this.mr = new MediaRecorder(this.stream, this.mime ? { mimeType: this.mime } : undefined);
+    this.chunks = [];
+    this.mr.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+    this.useSR = opts.sr !== false;
+    this.startSR();
+    this.mr.start();
+    this.t0 = Date.now(); this.active = true;
+    this.timer = setTimeout(() => { if (onAuto) onAuto(); }, maxSec * 1000);
+  },
+  startSR() {
+    this.finals = []; this.srErr = ''; this.sr = null; this.srDone = Promise.resolve();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || !this.useSR) return;
+    try {
+      const r = new SR();
+      r.lang = 'zh-CN'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = true;
+      this.srDone = new Promise(res => { r.onend = res; });
+      r.onresult = ev => {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          if (!res.isFinal) continue;
+          const alts = [];
+          for (let k = 0; k < res.length; k++) alts.push({ t: res[k].transcript, c: res[k].confidence });
+          this.finals.push(alts);
+        }
+      };
+      r.onerror = ev => { if (ev.error !== 'no-speech' && ev.error !== 'aborted') this.srErr = ev.error || 'error'; };
+      r.start();
+      this.sr = r;
+    } catch (e) { this.srErr = 'error'; }
+  },
+  /** หยุดบันทึก คืน {blob, mime, alts, srStatus, durationSec} */
+  async stop() {
+    if (!this.active) return null;
+    this.active = false;
+    clearTimeout(this.timer);
+    const done = new Promise(res => { this.mr.onstop = res; });
+    try { this.mr.stop(); } catch (e) { /* ignore */ }
+    await done;
+    this.stream.getTracks().forEach(t => t.stop());
+    if (this.sr) { try { this.sr.stop(); } catch (e) { /* ignore */ } await Promise.race([this.srDone, sleep(2500)]); }
+    const blob = new Blob(this.chunks, { type: this.mime || (this.chunks[0] && this.chunks[0].type) || 'audio/webm' });
+    // รวมผลรู้จำเสียงเป็นข้อความทางเลือก (alternative k ของทุกท่อนต่อกัน)
+    const alts = [];
+    for (let k = 0; k < 3; k++) {
+      if (!this.finals.length) break;
+      const text = this.finals.map(f => (f[k] || f[0]).t).join('');
+      const cs = this.finals.map(f => (f[k] || f[0]).c || 0);
+      if (text && !alts.some(a => a.t === text)) alts.push({ t: text, c: cs.reduce((a, b) => a + b, 0) / cs.length });
+    }
+    let srStatus = 'unsupported';
+    if (this.sr) srStatus = alts.length ? 'ok' : (this.srErr ? 'error' : 'empty');
+    else if (this.useSR && !this.srSupported()) srStatus = 'unsupported';
+    return { blob, mime: (blob.type || this.mime || 'audio/webm').split(';')[0], alts, srStatus, durationSec: (Date.now() - this.t0) / 1000 };
+  },
+  abort() {
+    if (!this.active) return;
+    this.active = false; clearTimeout(this.timer);
+    try { this.mr.onstop = null; this.mr.stop(); } catch (e) { /* ignore */ }
+    try { this.sr && this.sr.abort(); } catch (e) { /* ignore */ }
+    try { this.stream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ }
+  }
+};
+
+/* ---------- วิเคราะห์สัญญาณเสียง ---------- */
+const Analyzer = {
+  async decode(blob) {
+    const ab = await blob.arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    try {
+      return await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+    } finally { try { ctx.close(); } catch (e) { /* ignore */ } }
+  },
+  mono(buf) {
+    const n = buf.length, ch = buf.numberOfChannels, out = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i] / ch; }
+    return out;
+  },
+  resample(x, from, to) {
+    if (from === to) return x;
+    const ratio = from / to, n = Math.floor(x.length / ratio), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i * ratio, i0 = Math.floor(p), f = p - i0;
+      out[i] = x[i0] * (1 - f) + (x[Math.min(i0 + 1, x.length - 1)] * f);
+    }
+    return out;
+  },
+  /** คืน {features, wav(base64|null)} */
+  async analyze(blob, wantWav) {
+    const buf = await this.decode(blob);
+    const x16 = this.resample(this.mono(buf), buf.sampleRate, 16000);
+    const HOP = 320, nF = Math.floor(x16.length / HOP);
+    let peak = 0;
+    for (let i = 0; i < x16.length; i++) { const a = Math.abs(x16[i]); if (a > peak) peak = a; }
+    const rms = new Float32Array(nF);
+    for (let f = 0; f < nF; f++) { let s = 0; for (let j = 0; j < HOP; j++) { const v = x16[f * HOP + j]; s += v * v; } rms[f] = Math.sqrt(s / HOP); }
+    const sorted = Array.from(rms).sort((a, b) => a - b);
+    const p10 = sorted[Math.floor(nF * 0.1)] || 0, p95 = sorted[Math.floor(nF * 0.95)] || 0;
+    const thr = Math.max(0.004, p10 * 3, p95 * 0.12);
+    // หาช่วงที่มีเสียงพูด (รวมช่วงที่ห่างกัน <= 60 ms)
+    let runs = [], st = -1;
+    for (let f = 0; f < nF; f++) { if (rms[f] > thr) { if (st < 0) st = f; } else if (st >= 0) { runs.push([st, f - 1]); st = -1; } }
+    if (st >= 0) runs.push([st, nF - 1]);
+    const merged = [];
+    runs.forEach(r => { const l = merged[merged.length - 1]; if (l && r[0] - l[1] - 1 <= 3) l[1] = r[1]; else merged.push([r[0], r[1]]); });
+    let kept = merged.filter(r => r[1] - r[0] + 1 >= 4);
+    if (!kept.length) kept = merged;
+    const totalSec = x16.length / 16000;
+    const features = { totalSec: round1(totalSec * 100) / 100 || 0.1, speechSec: 0, pauseCount: 0, maxPauseSec: 0, peak: Math.round(peak * 1000) / 1000, f0: [] };
+    features.totalSec = Math.max(0.1, Math.round(totalSec * 100) / 100);
+    let first = 0, last = 0;
+    if (kept.length && peak >= 0.012) {
+      first = kept[0][0]; last = kept[kept.length - 1][1];
+      let span = (last - first + 1) * 0.02, pauseTot = 0;
+      for (let i = 0; i < kept.length - 1; i++) {
+        const gap = kept[i + 1][0] - kept[i][1] - 1;
+        if (gap >= 13) { features.pauseCount++; pauseTot += gap * 0.02; features.maxPauseSec = Math.max(features.maxPauseSec, gap * 0.02); }
+      }
+      features.speechSec = Math.max(0, Math.round((span - pauseTot) * 100) / 100);
+      features.f0 = this.pitch(x16, first, last, thr);
+    }
+    let wav = null;
+    if (wantWav && last >= first) {
+      const s0 = Math.max(0, (first - 8) * HOP), s1 = Math.min(x16.length, (last + 9) * HOP);
+      wav = this.wavB64(x16.subarray(s0, s1));
+    }
+    return { features, wav };
+  },
+  /** ติดตามเส้นระดับเสียง (F0) ด้วย normalized autocorrelation  คืนค่าเป็น semitone เทียบค่ากลางของผู้พูด (null = ไม่มีเสียงก้อง) */
+  pitch(x16, first, last, thr) {
+    const n8 = Math.floor(x16.length / 2), x = new Float32Array(n8);
+    for (let i = 0; i < n8; i++) x[i] = (x16[2 * i] + x16[2 * i + 1]) / 2;
+    const W = 320, MINLAG = 20, MAXLAG = 114, r = new Float32Array(MAXLAG + 2);
+    const from = Math.max(0, first - 1), to = last + 1, hz = [];
+    for (let f = from; f <= to; f++) {
+      const s0 = f * 160 - 80;
+      if (s0 < 0 || s0 + W + MAXLAG + 1 >= n8) { hz.push(null); continue; }
+      let e0 = 0;
+      for (let j = 0; j < W; j++) e0 += x[s0 + j] * x[s0 + j];
+      if (Math.sqrt(e0 / W) < thr * 0.7) { hz.push(null); continue; }
+      let maxR = -1;
+      for (let lag = MINLAG - 1; lag <= MAXLAG + 1; lag++) {
+        let num = 0, e1 = 0;
+        for (let j = 0; j < W; j++) { const b = x[s0 + j + lag]; num += x[s0 + j] * b; e1 += b * b; }
+        r[lag] = num / Math.sqrt(e0 * e1 + 1e-9);
+      }
+      for (let lag = MINLAG; lag <= MAXLAG; lag++) if (r[lag] > r[lag - 1] && r[lag] >= r[lag + 1] && r[lag] > maxR) maxR = r[lag];
+      if (maxR < 0.5) { hz.push(null); continue; }
+      let best = -1;
+      for (let lag = MINLAG; lag <= MAXLAG; lag++) if (r[lag] > r[lag - 1] && r[lag] >= r[lag + 1] && r[lag] >= 0.88 * maxR) { best = lag; break; }
+      if (best < 0) { hz.push(null); continue; }
+      const a = r[best - 1], b = r[best], c = r[best + 1], den = a - 2 * b + c;
+      const lagI = best + (Math.abs(den) > 1e-9 ? 0.5 * (a - c) / den : 0);
+      hz.push(8000 / lagI);
+    }
+    const voiced = hz.filter(v => v !== null).sort((a, b) => a - b);
+    if (voiced.length < 4) return hz.map(() => null);
+    const med = voiced[Math.floor(voiced.length / 2)];
+    let st = hz.map(v => v === null ? null : 12 * Math.log2(v / med));
+    // median filter 5 จุด
+    const mf = st.map((v, i) => {
+      if (v === null) return null;
+      const w = []; for (let k = i - 2; k <= i + 2; k++) if (st[k] !== undefined && st[k] !== null) w.push(st[k]);
+      w.sort((a, b) => a - b); return w[Math.floor(w.length / 2)];
+    });
+    st = mf;
+    // ตัดค่าที่กระโดดผิดปกติ (ผิดอ็อกเทฟ) และช่วงสั้นเกินไป
+    for (let i = 1; i < st.length; i++) if (st[i] !== null && st[i - 1] !== null && Math.abs(st[i] - st[i - 1]) > 4) st[i] = null;
+    let s = -1;
+    const cut = (a, b) => { if (b - a + 1 < 3) for (let k = a; k <= b; k++) st[k] = null; };
+    for (let i = 0; i <= st.length; i++) { if (i < st.length && st[i] !== null) { if (s < 0) s = i; } else if (s >= 0) { cut(s, i - 1); s = -1; } }
+    return st.map(v => v === null ? null : Math.round(v * 10) / 10);
+  },
+  wavB64(f32) {
+    const n = f32.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    wr(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); wr(8, 'WAVE'); wr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wr(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, f32[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+};
+
+/** กราฟเส้นระดับเสียงของนักเรียน (SVG) */
+function pitchSvg(f0) {
+  const W = 420, H = 90, pts = (f0 || []);
+  if (!pts.some(v => v !== null)) return '';
+  const n = pts.length, X = i => 8 + (W - 16) * i / Math.max(1, n - 1), Y = v => H / 2 - Math.max(-12, Math.min(12, v)) * (H / 2 - 8) / 12;
+  let d = '', open = false;
+  pts.forEach((v, i) => { if (v === null) { open = false; } else { d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); open = true; } });
+  return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้นระดับเสียง"><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#cfe2d3" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="#16834A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* =====================================================================
+   ส่วนที่ 3: หน้าของนักเรียน
+   หน้าแรก / บทเรียน / คำศัพท์ / ฝึกอ่านออกเสียง / ทดสอบ / สรุปคะแนน / ประวัติ
+   ===================================================================== */
+function scoreChip(v) { const c = v >= 80 ? '' : v >= 60 ? 'warn' : 'bad'; return `<span class="chip ${c}"><b>${round1(v)}</b></span>`; }
+function toneCompare(d) {
+  if (!d || !d.length) return '';
+  return `<div class="small" style="margin-top:8px"><b>วรรณยุกต์รายพยางค์ (เบื้องต้น)</b><div class="table-wrap" style="margin-top:4px"><table><thead><tr><th>พยางค์</th><th>ควรเป็น</th><th>ตรวจพบ</th><th class="num">คะแนน</th></tr></thead><tbody>${d.map(x =>
+    `<tr><td>${esc(x.syllable)}</td><td><span class="tonebadge t${x.expected}">${TONE_NAME[x.expected]}</span></td><td>${x.detected === null ? '<span class="muted">วัดไม่ได้</span>' : `<span class="tonebadge t${x.detected}">${TONE_NAME[x.detected]}</span>`}</td><td class="num">${x.score === null ? '–' : x.score}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function scoreDetailHtml(s) {
+  const items = s.items || [];
+  if (!items.length) return '<p class="muted small">ไม่มีรายละเอียดรายคำ</p>';
+  return `<div class="table-wrap"><table><thead><tr><th>คำ/ประโยค</th><th class="num">คะแนน /10</th><th class="num">ถูกต้อง</th><th class="num">ออกเสียง</th><th class="num">วรรณยุกต์*</th><th class="num">คล่อง*</th><th class="num">ครั้งที่ฝึก</th></tr></thead><tbody>${items.map(i => `<tr>
+    <td class="wrap-cell"><span class="hanzi">${esc(i.hanzi)}</span> <span class="muted small">${esc(i.pinyin)}</span></td>
+    <td class="num"><b>${i.answered === false ? '0' : i.score10}</b></td>
+    <td class="num">${i.accuracy === null || i.accuracy === undefined ? '–' : i.accuracy}</td><td class="num">${i.pronunciation === null || i.pronunciation === undefined ? '–' : i.pronunciation}</td>
+    <td class="num">${i.tone === null || i.tone === undefined ? '–' : i.tone}</td><td class="num">${i.fluency === null || i.fluency === undefined ? '–' : i.fluency}</td>
+    <td class="num">${i.tries || 0}</td></tr>`).join('')}</tbody></table></div><p class="muted small">* คะแนนเบื้องต้นจากการวิเคราะห์สัญญาณเสียง</p>`;
+}
+
+/* ---------- หน้าแรก ---------- */
+VIEWS.home = async (el, p, live) => {
+  const d = await callA('getStudentDashboard');
+  if (!live()) return;
+  S.profile = d.profile; renderNav();
+  const pct = d.totalLessons ? Math.round(d.doneLessons / d.totalLessons * 100) : 0;
+  const kpi = (icon, v, l) => `<div class="card kpi"><div class="ico">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+  el.innerHTML = `
+  <div class="card green">
+    <div class="row between">
+      <div><div class="small" style="opacity:.9">ยินดีต้อนรับ</div><h2 style="margin:0">${esc(d.profile.fullName)}</h2>
+        <div>ชั้น ${esc(d.profile.grade)} ห้อง ${esc(d.profile.room)} · รหัส ${esc(d.profile.studentId)}</div></div>
+      <button class="btn lg" style="background:#fff;color:var(--g-dark);border-color:#fff" data-act="startLearning" ${d.nextLesson ? `data-id="${esc(d.nextLesson.lessonId)}"` : 'disabled'}>${ic('play')} เริ่มเรียน</button>
+    </div>
+    <div class="mt"><div class="row between small"><span>ความก้าวหน้า: เรียนแล้ว ${d.doneLessons} จาก ${d.totalLessons} บท</span><b>${pct}%</b></div>
+      <div class="progress"><i style="width:${pct}%"></i></div></div>
+  </div>
+  <div class="grid g4 mt">
+    ${kpi('book', d.totalLessons, 'บทเรียนทั้งหมด')}${kpi('check', d.doneLessons, 'บทเรียนที่เรียนแล้ว')}
+    ${kpi('award', round1(d.avgScore), 'คะแนนเฉลี่ย (เต็ม 100)')}${kpi('mic', d.practiceCount, 'จำนวนครั้งที่ฝึกอ่าน')}
+  </div>
+  <div class="section-title"><h2>${ic('clock')} ประวัติการเรียนล่าสุด</h2><div class="grow"></div><button class="btn sec sm" data-act="nav" data-v="history">ดูทั้งหมด</button></div>
+  ${d.recent.length ? `<div class="table-wrap"><table><thead><tr><th>วันที่</th><th>บทเรียน</th><th>แบบฝึกหัด</th><th class="num">คะแนน</th><th>เวลาที่ใช้</th></tr></thead><tbody>${d.recent.map(r =>
+    `<tr><td>${fmtDate(r.date, r.start)}</td><td class="wrap-cell hanzi">${esc(r.lessonTitle)}</td><td>${esc(r.typeLabel)}</td><td class="num">${scoreChip(r.total)}</td><td>${fmtDur(r.duration)}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="card center muted">ยังไม่มีประวัติการเรียน กด "เริ่มเรียน" ได้เลย!</div>`}`;
+};
+ACTIONS.startLearning = el => go('lesson', { id: el.dataset.id });
+
+/* ---------- รายการบทเรียน ---------- */
+VIEWS.lessons = async (el, p, live) => {
+  const ls = await callA('getLessons');
+  if (!live()) return;
+  const best = (l, k) => l.best[k] === null ? '' : `<span class="chip">${TYPE_LABEL[k]}: ${round1(l.best[k])}</span>`;
+  el.innerHTML = `<div class="section-title"><h2>${ic('book')} บทเรียน</h2></div>` + (ls.length ? `<div class="grid g2">${ls.map(l => `
+    <div class="card lesson-card"><div class="row between"><span class="chip">บทที่ ${l.order}</span>${l.done ? '<span class="chip">✓ เรียนแล้ว</span>' : '<span class="chip grey">ยังไม่เรียน</span>'}</div>
+      <h3 class="hanzi mt">${esc(l.title)}</h3><div>${esc(l.titleTh)}</div><p class="muted small">${esc(l.description)}</p>
+      <div class="pill-row"><span class="chip grey">คำศัพท์ ${l.vocabCount} คำ</span><span class="chip grey">ประโยค ${l.sentenceCount}</span>${best(l, 'vocab')}${best(l, 'sentence')}${best(l, 'test')}</div>
+      <button class="btn" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบทเรียน</button></div>`).join('')}</div>`
+    : `<div class="card center muted">ยังไม่มีบทเรียนที่เผยแพร่ กรุณารอครูเพิ่มบทเรียน</div>`);
+};
+ACTIONS.openLesson = el => go('lesson', { id: el.dataset.id });
+
+/* ---------- หน้าบทเรียน + คำศัพท์ ---------- */
+const HEARD = {}, QR = { key: null, urls: {} };
+VIEWS.lesson = async (el, p, live) => {
+  const d = await callA('getVocabulary', [p.id]);
+  if (!live()) return;
+  S.lessonData = d;
+  const L = d.lesson;
+  const vcards = d.vocabulary.map((v, i) => `
+    <div class="card vcard" data-key="v${i}">
+      ${imgHtml(v.image)}
+      <div class="hz hanzi">${esc(v.hanzi)}</div><div class="py">${pyHtml(v.pinyin)}</div><div>${toneBadges(v.tones)}</div><div>${esc(v.meaning)}</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn sm" data-act="listen" data-k="v" data-i="${i}">${ic('sound')} ฟังเสียง</button>
+        <button class="btn sm sec" data-act="listen" data-k="v" data-i="${i}">${ic('repeat')} ฟังซ้ำ</button>
+        <button class="btn sm rec" data-act="qrec" data-k="v" data-i="${i}">${ic('mic')} บันทึกเสียง</button>
+      </div>
+      <button class="btn sm sec qplay hidden" data-act="qplay" data-key="v${i}">${ic('play')} ฟังเสียงของฉัน</button>
+    </div>`).join('');
+  const scards = d.sentences.map((s, i) => `
+    <div class="card row between" data-key="s${i}">
+      <div class="grow"><div class="hz sent hanzi">${esc(s.hanzi)}</div><div class="py">${pyHtml(s.pinyin)} ${toneBadges(s.tones)}</div><div class="muted">${esc(s.meaning)}</div></div>
+      <div class="row"><button class="btn sm" data-act="listen" data-k="s" data-i="${i}">${ic('sound')} ฟัง</button>
+        <button class="btn sm rec" data-act="qrec" data-k="s" data-i="${i}">${ic('mic')} บันทึก</button>
+        <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button></div>
+    </div>`).join('');
+  const exCard = (type, n, desc, count) => `<div class="card"><span class="chip">แบบฝึกหัดที่ ${n}</span><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
+    <button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${count ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button></div>`;
+  el.innerHTML = `
+    <div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="card mt"><span class="chip">บทที่ ${L.order}</span><h2 class="hanzi mt">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div><p class="muted">${esc(L.description)}</p>${ytEmbed(L.youtubeUrl) ? `<div class="mt">${ytEmbed(L.youtubeUrl)}</div>` : ''}</div>
+    <div class="section-title"><h2>${ic('sound')} คำศัพท์</h2><div class="grow"></div>${speedButtons()}</div>
+    <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
+    <div class="grid g3 mt">${vcards || '<div class="card muted">ยังไม่มีคำศัพท์</div>'}</div>
+    ${d.sentences.length ? `<div class="section-title"><h2>วลีและประโยค</h2></div><div class="grid">${scards}</div>` : ''}
+    <div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2></div>
+    <div class="grid g3">
+      ${exCard('vocab', 1, 'อ่านคำศัพท์ทีละคำ ฟังเสียงตัวอย่าง บันทึกเสียง และรับคะแนนรายคำ (เต็ม 10 ต่อคำ)', d.vocabulary.length)}
+      ${exCard('sentence', 2, 'อ่านวลีและประโยค ดูพินอิน ฟังเสียง และดูคำที่อ่านผิดหรือไม่ชัด', d.sentences.length)}
+      ${exCard('test', 3, 'ทดสอบท้ายบท สุ่มคำศัพท์และประโยค อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ', d.vocabulary.length + d.sentences.length)}
+    </div>`;
+  loadMediaImages(el);
+};
+function lessonItem(k, i) { const d = S.lessonData; return k === 'v' ? d.vocabulary[i] : d.sentences[i]; }
+ACTIONS.listen = async el => {
+  const it = lessonItem(el.dataset.k, +el.dataset.i);
+  if (!it) return;
+  HEARD[el.dataset.k + el.dataset.i] = true;
+  await TTS.speak(it.hanzi, it.audioId);
+};
+ACTIONS.qrec = async el => {
+  const key = el.dataset.k + el.dataset.i;
+  if (Rec.active) {
+    if (QR.key !== key) { toast('กำลังบันทึกคำอื่นอยู่ กรุณากดหยุดก่อน', 'warn'); return; }
+    const cap = await Rec.stop();
+    QR.key = null;
+    $$('[data-act=qrec]').forEach(b => { b.classList.remove('live'); b.innerHTML = ic('mic') + ' บันทึกเสียง'; });
+    if (cap && cap.blob.size > 0) {
+      QR.urls[key] = URL.createObjectURL(cap.blob);
+      const card = $(`[data-key="${key}"]`);
+      if (card) $('.qplay', card).classList.remove('hidden');
+      toast('บันทึกแล้ว กด "ฟังเสียงของฉัน" เพื่อเทียบกับเสียงตัวอย่าง', 'ok');
+    }
+    return;
+  }
+  if (!HEARD[key]) { toast('กรุณากดฟังเสียงตัวอย่างก่อน แล้วจึงบันทึกเสียงอ่าน', 'warn'); return; }
+  try { await Rec.start(15, () => ACTIONS.qrec(el), { sr: false }); } catch (e) { toast(e.message, 'err', 7000); return; }
+  QR.key = key; el.classList.add('live'); el.innerHTML = ic('stop') + ' หยุด';
+};
+ACTIONS.qplay = async el => { const u = QR.urls[el.dataset.key]; if (u) await AudioPlay.play(u, 1); };
+ACTIONS.startEx = el => go('practice', { lessonId: el.dataset.id, type: el.dataset.type });
+
+/* ---------- ฝึกอ่านออกเสียง / ทดสอบ ---------- */
+const P = { att: null, idx: 0, items: [], results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0 };
+VIEWS.practice = async (el, p, live) => {
+  const d = await callA('startAttempt', [{ lessonId: p.lessonId, type: p.type }], { text: 'กำลังเตรียมแบบฝึกหัด...' });
+  if (!live()) return;
+  Object.assign(P, { att: d, idx: 0, items: d.items, results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0 });
+  if (d.cloudTts && S.cfg) S.cfg.cloudTts = true;
+  drawPractice();
+};
+function recHint() {
+  const it = P.items[P.idx], isTest = P.att.type === 'test';
+  if (Rec.active) return 'กำลังบันทึก... อ่านออกเสียงแล้วกด "หยุดบันทึก"';
+  if (isTest) return P.results[it.key] ? 'ข้อนี้ส่งคำตอบแล้ว (การทดสอบอ่านได้ข้อละ 1 ครั้ง)' : 'อ่านออกเสียงให้ชัดเจน กดบันทึก อ่าน แล้วกดหยุด (ข้อละ 1 ครั้ง)';
+  return P.heard[it.key] ? 'กดบันทึกเสียง อ่านให้ชัดเจน แล้วกดหยุด' : 'ขั้นตอนที่ 1: กดฟังเสียงเจ้าของภาษาก่อน → ขั้นตอนที่ 2: บันทึกเสียงอ่าน';
+}
+function drawPractice() {
+  const el = $('#app'), d = P.att, it = P.items[P.idx], isTest = d.type === 'test';
+  const n = P.items.length, nAns = Object.keys(P.results).length, last = P.last[it.key];
+  const answered = !!P.results[it.key];
+  el.innerHTML = `<div class="practice-stage">
+    <div class="row between"><button class="btn sec sm" data-act="exitPractice">${ic('left')} ออก</button>
+      <span class="chip">${esc(d.typeLabel)} · ${esc(d.lesson.titleTh || d.lesson.title)}</span>${isTest ? '' : speedButtons()}</div>
+    <div class="row between small mt"><span>ทำแล้ว ${nAns} / ${n} ข้อ</span><span>ข้อที่ ${P.idx + 1}</span></div>
+    <div class="progress"><i style="width:${nAns / n * 100}%"></i></div>
+    <div class="dots">${P.items.map((x, i) => `<i class="${i === P.idx ? 'cur' : P.results[x.key] ? 'done' : ''}"></i>`).join('')}</div>
+    <div class="card center">
+      ${it.kind === 'vocab' ? imgHtml(it.image, true) : ''}
+      <div class="hz ${it.kind === 'vocab' ? 'xl' : 'sent'} hanzi">${esc(it.hanzi)}</div>
+      <div class="py">${pyHtml(it.pinyin)}</div><div>${toneBadges(it.tones)}</div><div class="muted">${esc(it.meaning)}</div>
+      <div class="row mt" style="justify-content:center">
+        ${isTest ? '' : `<button class="btn" data-act="pListen">${ic('sound')} ฟังเสียงเจ้าของภาษา</button><button class="btn sec" data-act="pListen">${ic('repeat')} ฟังซ้ำ</button>`}
+        <button class="btn rec" id="recBtn" data-act="pRec" ${isTest && answered ? 'disabled' : ''}>${ic('mic')} บันทึกเสียงอ่าน</button>
+      </div>
+      <p class="muted small" id="recHint">${recHint()}</p>
+    </div>
+    <div id="resultBox">${last ? resultHtml(last) : ''}</div>
+    <div class="row between mt">
+      ${isTest ? '<span></span>' : `<button class="btn sec" data-act="pPrev" ${P.idx === 0 ? 'disabled' : ''}>${ic('left')} ก่อนหน้า</button>`}
+      <button class="btn lg" data-act="pFinish" ${nAns ? '' : 'disabled'}>${ic('award')} สรุปผลและบันทึกคะแนน</button>
+      <button class="btn sec" data-act="pNext" ${P.idx >= n - 1 || (isTest && !answered) ? 'disabled' : ''}>ถัดไป ${ic('right')}</button>
+    </div></div>`;
+  loadMediaImages(el);
+}
+function resultHtml(r) {
+  const flag = r.partial ? '<span class="chip warn">คะแนนบางส่วน</span>' : '<span class="chip warn">คะแนนเบื้องต้น</span>';
+  const best = r.best !== undefined && r.tries > 1 ? `<div class="muted small">ครั้งที่ ${r.tries} · คะแนนดีที่สุด ${round1(r.best)}</div>` : '';
+  return `<div class="card mt"><div class="row between"><div><div class="muted small">คะแนนรวมข้อนี้</div>
+      <div class="score-big">${round1(r.total)}<span class="muted" style="font-size:1rem"> /100</span></div><b>${r.score10} / 10 คะแนน</b>${best}</div>
+      <div class="center">${flag}<div class="small muted mt">${esc(MODE_LABEL[r.mode] || r.mode)}</div></div></div>
+    <div class="charline hanzi">${r.chars.map(c => `<span class="${c.status}">${esc(c.c)}</span>`).join('')}</div>
+    <p class="center muted small">เขียว = อ่านถูก · เหลือง = เสียงใกล้เคียง (ตัวอักษรต่างกัน) · แดง = อ่านผิดหรือไม่ชัดเจน${r.transcript ? ` · ระบบได้ยินว่า: <b class="hanzi">${esc(r.transcript)}</b>` : ''}</p>
+    ${scoreBar('ความถูกต้อง (Accuracy)', r.accuracy)}${scoreBar('การออกเสียง (Pronunciation)', r.pronunciation)}
+    ${scoreBar('วรรณยุกต์ (Tone) *', r.tone)}${scoreBar('ความคล่องแคล่ว (Fluency) *', r.fluency)}
+    <p class="muted small">* คะแนนเบื้องต้น วัดจากสัญญาณเสียงจริงของนักเรียน</p>
+    ${toneCompare(r.toneDetail)}
+    ${r.f0 && r.f0.some(v => v !== null) ? `<div class="mt"><b class="small">เส้นระดับเสียงของคุณ</b><br>${pitchSvg(r.f0)}</div>` : ''}
+    <div class="mt"><b>คำแนะนำในการปรับปรุง</b><ul class="fb">${(r.feedback || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+    <div class="row mt">${r.url ? `<button class="btn sm sec" data-act="pPlayMine">${ic('play')} ฟังเสียงของฉัน</button>` : ''}
+      ${P.att.type !== 'test' ? `<button class="btn sm sec" data-act="pRetry">${ic('repeat')} อ่านข้อนี้อีกครั้ง</button>` : ''}</div>
+    <details class="mt small"><summary>วิธีประเมินและข้อจำกัด</summary><p>ความถูกต้อง/การออกเสียงตรวจจากคำที่ระบบรู้จำเสียง (Speech Recognition) เทียบกับคำที่ต้องอ่าน ส่วนวรรณยุกต์และความคล่องแคล่วคำนวณจากสัญญาณเสียงจริง (เส้นระดับเสียง ความยาว และการหยุด) เป็น <b>คะแนนเบื้องต้น</b> ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ ผลอาจคลาดเคลื่อนเมื่อมีเสียงรบกวน ไมโครโฟนคุณภาพต่ำ หรือเสียงเบามาก (โดยเฉพาะเสียง 3)</p></details></div>`;
+}
+ACTIONS.pListen = async () => {
+  const it = P.items[P.idx];
+  P.heard[it.key] = true;
+  const h = $('#recHint'); if (h) h.textContent = recHint();
+  await TTS.speak(it.hanzi, it.audioId);
+};
+ACTIONS.pPlayMine = async () => { const l = P.last[P.items[P.idx].key]; if (l && l.url) await AudioPlay.play(l.url, 1); };
+ACTIONS.pRetry = () => { delete P.last[P.items[P.idx].key]; drawPractice(); };
+ACTIONS.pPrev = () => { if (P.busy || Rec.active) return; if (P.idx > 0) { P.idx--; drawPractice(); } };
+ACTIONS.pNext = () => { if (P.busy || Rec.active) return; if (P.idx < P.items.length - 1) { P.idx++; drawPractice(); window.scrollTo(0, 0); } };
+ACTIONS.pRec = async () => {
+  if (P.busy) return;
+  const it = P.items[P.idx], isTest = P.att.type === 'test';
+  if (Rec.active) return finishRecording();
+  if (!isTest && !P.heard[it.key]) { toast('กรุณากดฟังเสียงตัวอย่างก่อน แล้วจึงบันทึกเสียงอ่าน', 'warn'); return; }
+  if (isTest && P.results[it.key]) { toast('ข้อนี้ส่งคำตอบแล้ว', 'warn'); return; }
+  try { await Rec.start(it.kind === 'vocab' ? 8 : 16, () => finishRecording()); }
+  catch (e) { toast(e.message, 'err', 8000); return; }
+  const b = $('#recBtn');
+  if (b) { b.classList.add('live'); b.innerHTML = ic('stop') + ' หยุดบันทึก'; }
+  const h = $('#recHint'); if (h) h.textContent = recHint();
+};
+async function finishRecording() {
+  if (P.busy || !Rec.active) return;
+  P.busy = true;
+  loading(true, 'กำลังวิเคราะห์เสียง...');
+  const it = P.items[P.idx], key = it.key, attId = P.att.attemptId;
+  try {
+    const cap = await Rec.stop();
+    if (!cap || cap.durationSec < 0.3 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); return; }
+    let an;
+    try { an = await Analyzer.analyze(cap.blob, P.att.azure); }
+    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ (' + (e.message || e) + ') ลองบันทึกใหม่', 'err', 6000); return; }
+    const r = await callA('submitPractice', [{ attemptId: attId, key, alts: cap.alts, srStatus: cap.srStatus, features: an.features, wav: an.wav || undefined }], { silent: true });
+    P.results[key] = true;
+    P.last[key] = Object.assign({}, r.result, { f0: an.features.f0, tries: r.tries, best: r.best, url: URL.createObjectURL(cap.blob) });
+    uploadAudio(attId, key, cap);
+    if (r.result.silent) toast('ไม่ได้ยินเสียงพูด ลองพูดใกล้ไมโครโฟนขึ้น', 'warn');
+  } catch (e) { /* call() แสดงข้อความแล้ว */ }
+  finally { loading(false); P.busy = false; if (S.view === 'practice') drawPractice(); }
+}
+function uploadAudio(attId, key, cap) {
+  const job = (async () => {
+    const b64 = await blobB64(cap.blob);
+    for (let i = 0; i < 2; i++) {
+      try { await callA('saveAudio', [{ attemptId: attId, key, mime: cap.mime, b64 }], { silent: true, quiet: true }); return; }
+      catch (e) { await sleep(1500); }
+    }
+    P.uploadFail++;
+  })().catch(() => { P.uploadFail++; });
+  P.uploads.push(job);
+}
+ACTIONS.exitPractice = async () => {
+  const n = Object.keys(P.results).length;
+  if (n && !P.finished && !(await confirmBox('ออกจากแบบฝึกหัด', 'ผลที่ยังไม่ได้กด "สรุปผลและบันทึกคะแนน" จะไม่ถูกบันทึกลงคะแนน ต้องการออกหรือไม่?', 'ออก'))) return;
+  goBack();
+};
+ACTIONS.pFinish = async () => {
+  if (P.busy || Rec.active) { if (Rec.active) toast('กรุณากดหยุดบันทึกก่อน', 'warn'); return; }
+  const n = Object.keys(P.results).length;
+  if (!n) { toast('กรุณาอ่านออกเสียงอย่างน้อย 1 ข้อก่อน', 'warn'); return; }
+  if (n < P.items.length && !(await confirmBox('ยังทำไม่ครบทุกข้อ', `ทำแล้ว ${n} จาก ${P.items.length} ข้อ ข้อที่เหลือจะได้ 0 คะแนน ต้องการสรุปผลเลยหรือไม่?`, 'สรุปผลเลย'))) return;
+  P.busy = true;
+  loading(true, 'กำลังบันทึกคะแนน...');
+  try {
+    await Promise.allSettled(P.uploads);
+    const s = await callA('saveScore', [{ attemptId: P.att.attemptId }], { silent: true });
+    P.finished = true;
+    toast('บันทึกคะแนนสำเร็จ', 'ok');
+    go('result', { score: s, uploadFail: P.uploadFail }, false);
+  } catch (e) { /* แสดงข้อความแล้ว */ }
+  finally { loading(false); P.busy = false; }
+};
+
+/* ---------- หน้าสรุปผลคะแนน ---------- */
+VIEWS.result = async (el, p) => {
+  const s = p.score;
+  const cls = s.total >= 80 ? 'ยอดเยี่ยม! 🎉' : s.total >= 60 ? 'ดีมาก ฝึกต่ออีกนิด 👍' : 'สู้ ๆ ลองฝึกซ้ำอีกครั้ง 💪';
+  el.innerHTML = `<div class="practice-stage">
+    <div class="card green center"><div class="small" style="opacity:.9">${esc(s.typeLabel)} · <span class="hanzi">${esc(s.lessonTitle)}</span></div>
+      <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(s.total)}<span style="font-size:1.4rem"> /100</span></div>
+      <div>${cls}</div><div class="small" style="opacity:.9">คิดเป็น ${round1(s.scaled)} / ${s.maxScore} คะแนนของบทเรียน</div></div>
+    <div class="grid g3 mt">
+      <div class="card kpi"><div class="ico">${ic('mic')}</div><div><div class="v">${s.practiceCount}</div><div class="l">จำนวนครั้งที่ฝึก</div></div></div>
+      <div class="card kpi"><div class="ico">${ic('clock')}</div><div><div class="v" style="font-size:1.2rem">${fmtDur(s.duration)}</div><div class="l">ระยะเวลาที่ใช้</div></div></div>
+      <div class="card kpi"><div class="ico">${ic('check')}</div><div><div class="v" style="font-size:1.2rem">${s.status === 'completed' ? 'ทำครบทุกข้อ' : 'ยังไม่ครบ'}</div><div class="l">สถานะ</div></div></div>
+    </div>
+    <div class="card mt"><h3>คะแนนรายข้อ</h3>${scoreDetailHtml(s)}</div>
+    ${p.uploadFail ? `<div class="notice mt">ไฟล์เสียง ${p.uploadFail} ข้อบันทึกลง Drive ไม่สำเร็จ (คะแนนบันทึกแล้ว)</div>` : ''}
+    <div class="notice mt small">คะแนนวรรณยุกต์และความคล่องแคล่วเป็นคะแนนเบื้องต้นจากการวิเคราะห์สัญญาณเสียง · ${esc(MODE_LABEL[s.mode] || s.mode)}</div>
+    <div class="row mt" style="justify-content:center">
+      <button class="btn" data-act="startEx" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>
+      <button class="btn sec" data-act="back">${ic('book')} กลับไปบทเรียน</button>
+      <button class="btn sec" data-act="nav" data-v="history">${ic('award')} ดูประวัติทั้งหมด</button></div></div>`;
+};
+
+/* ---------- ประวัติของนักเรียน ---------- */
+VIEWS.history = async (el, p, live) => {
+  const [h, au] = await Promise.all([callA('getStudentHistory', [{ limit: 100 }]), callA('getAudioHistory', [{ limit: 30 }])]);
+  if (!live()) return;
+  el.innerHTML = `<div class="section-title"><h2>${ic('award')} ประวัติการฝึกอ่านและคะแนนของฉัน</h2></div>
+    ${h.length ? h.map(s => `<details class="card flat mb"><summary class="row between" style="cursor:pointer">
+      <span><b class="hanzi">${esc(s.lessonTitle)}</b> · ${esc(s.typeLabel)}<br><span class="muted small">${fmtDate(s.date, s.start)} · ใช้เวลา ${fmtDur(s.duration)} · ฝึก ${s.practiceCount} ครั้ง</span></span>
+      <span>${scoreChip(s.total)} <span class="muted small">/100</span></span></summary><div class="mt">${scoreDetailHtml(s)}</div></details>`).join('')
+      : '<div class="card center muted">ยังไม่มีประวัติ</div>'}
+    <div class="section-title"><h3>${ic('mic')} ไฟล์เสียงล่าสุดของฉัน</h3></div>
+    ${au.length ? `<div class="table-wrap"><table><thead><tr><th>เวลา</th><th>ไฟล์</th><th class="num">คะแนน</th><th></th></tr></thead><tbody>${au.map(a => `<tr><td>${esc(a.createdAt)}</td><td>${esc(a.fileName)}</td><td class="num">${a.score === null ? '–' : round1(a.score)}</td>
+      <td><button class="btn sm sec" data-act="playAudio" data-id="${esc(a.audioId)}">${ic('play')} ฟัง</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="card center muted">ยังไม่มีไฟล์เสียง</div>'}`;
+};
+ACTIONS.playAudio = async el => {
+  try {
+    loading(true, 'กำลังโหลดเสียง...');
+    const u = await AudioPlay.url(el.dataset.id);
+    loading(false);
+    await AudioPlay.play(u, 1);
+  } catch (e) { loading(false); toast('เล่นไฟล์เสียงไม่สำเร็จ: ' + e.message, 'err'); }
+};
+
+/* =====================================================================
+   ส่วนที่ 4: หน้าของครู
+   Dashboard / นักเรียน / รายงานผล + ดาวน์โหลด / จัดการบทเรียน
+   ===================================================================== */
+const T = { stu: { rows: [], sort: { k: 'lastActivity', dir: -1 }, f: {} }, rep: { rows: [], sort: { k: 'when', dir: -1 }, f: {} }, lessons: [] };
+const GRADES = () => (S.cfg && S.cfg.grades) || ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+const gradeOpts = sel => '<option value="">ทุกชั้น</option>' + GRADES().map(g => `<option ${g === sel ? 'selected' : ''}>${esc(g)}</option>`).join('');
+
+function sortRows(rows, st) {
+  const k = st.k, d = st.dir;
+  return rows.slice().sort((a, b) => {
+    let x = a[k], y = b[k];
+    if (typeof x === 'string' || typeof y === 'string') { x = String(x === undefined ? '' : x); y = String(y === undefined ? '' : y); return x.localeCompare(y, 'th') * d; }
+    return ((x || 0) - (y || 0)) * d;
+  });
+}
+function th(label, tbl, k, cls) {
+  const st = T[tbl].sort;
+  return `<th class="sortable ${cls || ''}" data-act="tSort" data-tbl="${tbl}" data-k="${k}">${label}${st.k === k ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+}
+ACTIONS.tSort = el => {
+  const st = T[el.dataset.tbl].sort, k = el.dataset.k;
+  if (st.k === k) st.dir *= -1; else { st.k = k; st.dir = (k === 'fullName' || k === 'studentId') ? 1 : -1; }
+  if (el.dataset.tbl === 'stu') drawStudents(); else drawReport();
+};
+function barRows(list, max) {
+  if (!list.length) return '<p class="muted small">ยังไม่มีข้อมูล</p>';
+  return list.map(r => `<div class="bar-h"><span title="${esc(r.label)}">${esc(r.label)}</span><div class="b"><i style="width:${Math.min(100, (r.avg / (max || 100)) * 100)}%"></i></div><b>${round1(r.avg)}</b></div>
+    <div class="muted small" style="margin:-3px 0 4px 118px">${r.students === '-' ? '' : `นักเรียน ${r.students} คน · `}ทำแบบฝึกหัด ${r.attempts} ครั้ง</div>`).join('');
+}
+
+/* ---------- Dashboard ---------- */
+VIEWS['t-dash'] = async (el, p, live) => {
+  const d = await callA('getTeacherDashboard');
+  if (!live()) return;
+  const kpi = (icon, v, l) => `<div class="card kpi"><div class="ico">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+  const ext = (o, label) => o ? `<div class="card"><div class="muted small">${label}</div><div class="v" style="font-size:1.7rem;font-weight:700;color:var(--g)">${round1(o.score)}</div><div>${esc(o.name)}</div><div class="muted small hanzi">${esc(o.lesson)} · ${esc(o.type)}</div></div>` : `<div class="card muted">${label}: ยังไม่มีข้อมูล</div>`;
+  const maxDist = Math.max(1, ...d.distribution.map(x => x.n));
+  el.innerHTML = `<div class="section-title"><h2>${ic('layout')} ภาพรวมการเรียนของนักเรียน</h2><div class="grow"></div><button class="btn sec sm" data-act="reload">รีเฟรช</button></div>
+    <div class="grid g4">
+      ${kpi('users', d.totalStudents, 'นักเรียนทั้งหมด')}${kpi('user', d.activeStudents, 'นักเรียนที่เคยทำแบบฝึกหัด')}
+      ${kpi('clock', d.totalLogins, 'จำนวนครั้งที่เข้าเรียน (เข้าสู่ระบบ)')}${kpi('clip', d.attempts, 'จำนวนแบบฝึกหัดที่ส่ง')}
+      ${kpi('mic', d.practiceCount, 'จำนวนครั้งที่ฝึกอ่าน')}${kpi('award', round1(d.avgScore), 'คะแนนเฉลี่ย (เต็ม 100)')}
+      ${kpi('clock', fmtDur(d.avgDuration), 'เวลาเฉลี่ยต่อแบบฝึกหัด')}${kpi('clock', fmtDur(d.totalDuration), 'เวลาฝึกอ่านรวม')}
+    </div>
+    <div class="grid g2 mt">${ext(d.maxScore, 'คะแนนสูงสุด')}${ext(d.minScore, 'คะแนนต่ำสุด')}</div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>คะแนนเฉลี่ยแยกตามระดับชั้น</h3>${barRows(d.byGrade)}</div>
+      <div class="card"><h3>คะแนนเฉลี่ยแยกตามห้อง</h3>${barRows(d.byRoom)}</div>
+      <div class="card"><h3>คะแนนเฉลี่ยแยกตามแบบฝึกหัด</h3>${barRows(Object.keys(d.byType).map(k => ({ label: d.byType[k].label, avg: d.byType[k].avg, students: '-', attempts: d.byType[k].attempts })))}</div>
+      <div class="card"><h3>การกระจายคะแนน (จำนวนครั้ง)</h3>${d.distribution.map(x => `<div class="bar-h"><span>${x.label}</span><div class="b"><i style="width:${x.n / maxDist * 100}%"></i></div><b>${x.n}</b></div>`).join('')}</div>
+    </div>
+    <div class="section-title"><h3>${ic('clock')} การเข้าใช้งานล่าสุด</h3></div>
+    ${d.recentLogins.length ? `<div class="table-wrap"><table><thead><tr><th>วันและเวลา</th><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>กิจกรรม</th></tr></thead><tbody>${d.recentLogins.map(r => `<tr><td>${esc(r.time)}</td><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${r.event === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card muted center">ยังไม่มีข้อมูล</div>'}
+    <div class="row mt"><button class="btn" data-act="nav" data-v="t-report">${ic('file')} ไปหน้ารายงานผล / ดาวน์โหลด</button></div>`;
+};
+
+/* ---------- รายชื่อนักเรียน ---------- */
+VIEWS['t-students'] = async (el, p, live) => {
+  const f = T.stu.f;
+  el.innerHTML = `<div class="section-title"><h2>${ic('users')} นักเรียน</h2></div>
+    <form class="card" data-submit="tStuSearch"><div class="field-row">
+      <div><label>ค้นหา รหัส / ชื่อ / นามสกุล</label><input name="q" value="${esc(f.q || '')}" placeholder="พิมพ์เพื่อค้นหา"></div>
+      <div><label>ระดับชั้น</label><select name="grade">${gradeOpts(f.grade)}</select></div>
+      <div><label>ห้อง</label><input name="room" type="number" min="1" max="99" value="${esc(f.room || '')}" placeholder="ทุกห้อง"></div>
+      <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
+    <div id="stuBox" class="mt"></div>`;
+  await loadStudents();
+};
+FORMS.tStuSearch = async f => { T.stu.f = { q: f.q.value.trim(), grade: f.grade.value, room: f.room.value.trim() }; await loadStudents(); };
+async function loadStudents() {
+  const rows = await callA('getAllStudents', [T.stu.f]).catch(() => null);
+  if (!rows) return;
+  T.stu.rows = rows;
+  drawStudents();
+}
+function drawStudents() {
+  const box = $('#stuBox'); if (!box) return;
+  const rows = sortRows(T.stu.rows, T.stu.sort);
+  box.innerHTML = `<div class="row between mb"><span class="muted">พบ ${rows.length} คน</span><div class="row">
+      <button class="btn sec sm" data-act="tExport" data-type="students" data-fmt="csv">${ic('download')} CSV</button>
+      <button class="btn sec sm" data-act="tExport" data-type="students" data-fmt="xls">${ic('download')} Excel</button></div></div>
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('รหัส', 'stu', 'studentId')}${th('ชื่อ-นามสกุล', 'stu', 'fullName')}${th('ชั้น', 'stu', 'grade')}${th('ห้อง', 'stu', 'room')}${th('เข้าใช้ (ครั้ง)', 'stu', 'loginCount', 'num')}${th('เข้าใช้ล่าสุด', 'stu', 'lastLogin')}${th('แบบฝึกหัด', 'stu', 'attempts', 'num')}${th('คะแนนเฉลี่ย', 'stu', 'avgScore', 'num')}${th('สูงสุด', 'stu', 'bestScore', 'num')}${th('ฝึกอ่าน (ครั้ง)', 'stu', 'practiceCount', 'num')}${th('เวลารวม', 'stu', 'totalDuration', 'num')}</tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-act="tStudent" data-id="${esc(r.studentId)}"><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="num">${r.loginCount}</td><td>${esc(r.lastLogin)}</td><td class="num">${r.attempts}</td><td class="num">${r.attempts ? round1(r.avgScore) : '–'}</td><td class="num">${r.attempts ? round1(r.bestScore) : '–'}</td><td class="num">${r.practiceCount}</td><td class="num">${fmtDur(r.totalDuration)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ไม่พบนักเรียน</div>'}`;
+}
+
+function audioListHtml(list, items) {
+  if (!list.length) return '<p class="muted small">ไม่มีไฟล์เสียง</p>';
+  const nameOf = k => { const it = (items || []).find(i => i.key === k); return it ? it.hanzi : k; };
+  return `<div class="table-wrap"><table><thead><tr><th>เวลา</th><th>ข้อ</th><th class="num">คะแนน</th><th>ฟังเสียง</th><th>ลิงก์ Drive</th></tr></thead><tbody>${list.map(a => `<tr>
+    <td>${esc(a.createdAt)}</td><td class="hanzi">${esc(nameOf(a.itemKey))}</td><td class="num">${a.score === null || a.score === undefined ? '–' : round1(a.score)}</td>
+    <td><button class="btn sm sec" data-act="playAudio" data-id="${esc(a.audioId)}">${ic('play')} ฟัง</button></td>
+    <td>${a.driveUrl ? `<a href="${esc(a.driveUrl)}" target="_blank" rel="noopener">เปิดใน Drive</a>` : '–'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+ACTIONS.tStudent = async el => {
+  const id = el.dataset.id;
+  const [sc, au] = await Promise.all([callA('getStudentScores', [{ studentId: id }]), callA('getAudioHistory', [{ studentId: id, limit: 300 }])]).catch(() => [null, null]);
+  if (!sc) return;
+  const st = T.stu.rows.find(r => r.studentId === id) || {};
+  const allItems = [].concat(...sc.map(s => s.items || []));
+  openModal(`<div class="modal-head"><h3>${esc(st.fullName || id)} <span class="chip">รหัส ${esc(id)}</span> <span class="chip">${esc(st.grade || '')}/${esc(st.room || '')}</span></h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <div class="row mb"><span class="chip">เข้าใช้ ${st.loginCount || 0} ครั้ง</span><span class="chip">แบบฝึกหัด ${sc.length} ครั้ง</span><span class="chip">เฉลี่ย ${st.attempts ? round1(st.avgScore) : '–'}</span><span class="chip">สูงสุด ${st.attempts ? round1(st.bestScore) : '–'}</span>
+      <button class="btn sm sec" data-act="tExport" data-type="scores" data-fmt="csv" data-sid="${esc(id)}">${ic('download')} CSV ของนักเรียนคนนี้</button></div>
+    <h4>ประวัติการสอบและคะแนนรายบุคคล</h4>
+    ${sc.length ? sc.map(s => `<details class="card flat mb"><summary class="row between" style="cursor:pointer"><span><b class="hanzi">${esc(s.lessonTitle)}</b> · ${esc(s.typeLabel)}<br><span class="muted small">${fmtDate(s.date, s.start)} - ${esc(s.end)} · ${fmtDur(s.duration)} · ฝึก ${s.practiceCount} ครั้ง · ${s.status === 'completed' ? 'ครบ' : 'ไม่ครบ'}</span></span><span>${scoreChip(s.total)}</span></summary>
+      <div class="mt">${scoreDetailHtml(s)}<h4 class="mt">ไฟล์เสียง</h4>${audioListHtml(s.audio, s.items)}</div></details>`).join('') : '<p class="muted">ยังไม่มีประวัติ</p>'}
+    <h4 class="mt">ไฟล์เสียงทั้งหมด (${au.length})</h4>${audioListHtml(au, allItems)}`);
+};
+
+/* ---------- รายงานผล + ดาวน์โหลด ---------- */
+VIEWS['t-report'] = async (el, p, live) => {
+  const ls = await callA('getLessons');
+  if (!live()) return;
+  T.lessons = ls;
+  const f = T.rep.f;
+  el.innerHTML = `<div class="section-title"><h2>${ic('file')} รายงานผลการฝึกอ่าน</h2></div>
+    <form class="card" data-submit="tRepSearch"><div class="field-row">
+      <div><label>รหัสนักเรียน / ชื่อ-นามสกุล</label><input name="q" value="${esc(f.q || '')}"></div>
+      <div><label>ระดับชั้น</label><select name="grade">${gradeOpts(f.grade)}</select></div>
+      <div><label>ห้อง</label><input name="room" type="number" min="1" max="99" value="${esc(f.room || '')}"></div>
+      <div><label>แบบฝึกหัด</label><select name="type"><option value="">ทั้งหมด</option>${Object.keys(TYPE_LABEL).map(k => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${TYPE_LABEL[k]}</option>`).join('')}</select></div>
+      <div><label>บทเรียน</label><select name="lessonId"><option value="">ทั้งหมด</option>${ls.map(l => `<option value="${esc(l.lessonId)}" ${f.lessonId === l.lessonId ? 'selected' : ''}>${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
+      <div><label>ตั้งแต่วันที่</label><input name="dateFrom" type="date" value="${esc(f.dateFrom || '')}"></div>
+      <div><label>ถึงวันที่</label><input name="dateTo" type="date" value="${esc(f.dateTo || '')}"></div>
+      <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
+    <div id="repBox" class="mt"></div>`;
+  await loadReport();
+};
+FORMS.tRepSearch = async f => {
+  T.rep.f = { q: f.q.value.trim(), grade: f.grade.value, room: f.room.value.trim(), type: f.type.value, lessonId: f.lessonId.value, dateFrom: f.dateFrom.value, dateTo: f.dateTo.value };
+  await loadReport();
+};
+async function loadReport() {
+  const rows = await callA('getStudentScores', [T.rep.f]).catch(() => null);
+  if (!rows) return;
+  rows.forEach(r => { r.when = (r.date || '') + ' ' + (r.end || ''); r.audioCount = (r.audio || []).length; });
+  T.rep.rows = rows;
+  drawReport();
+}
+function drawReport() {
+  const box = $('#repBox'); if (!box) return;
+  const all = T.rep.rows, rows = sortRows(all, T.rep.sort);
+  const vals = all.map(r => r.total);
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  box.innerHTML = `<div class="row between mb"><div class="row"><span class="chip">${all.length} รายการ</span><span class="chip">เฉลี่ย ${vals.length ? round1(avg) : '–'}</span><span class="chip">สูงสุด ${vals.length ? round1(Math.max(...vals)) : '–'}</span><span class="chip">ต่ำสุด ${vals.length ? round1(Math.min(...vals)) : '–'}</span></div>
+    <div class="row"><button class="btn sec sm" data-act="tExport" data-type="scores" data-fmt="csv">${ic('download')} คะแนน CSV</button><button class="btn sec sm" data-act="tExport" data-type="scores" data-fmt="xls">${ic('download')} คะแนน Excel</button>
+      <button class="btn sec sm" data-act="tExport" data-type="practice" data-fmt="csv">${ic('download')} ประวัติเข้าใช้/ฝึกอ่าน CSV</button></div></div>
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('วันที่-เวลา', 'rep', 'when')}${th('รหัส', 'rep', 'studentId')}${th('ชื่อ-นามสกุล', 'rep', 'fullName')}${th('ชั้น', 'rep', 'grade')}${th('ห้อง', 'rep', 'room')}${th('บทเรียน', 'rep', 'lessonTitle')}${th('แบบฝึกหัด', 'rep', 'typeLabel')}${th('คะแนน', 'rep', 'total', 'num')}${th('ฝึก (ครั้ง)', 'rep', 'practiceCount', 'num')}${th('ระยะเวลา', 'rep', 'duration', 'num')}${th('สถานะ', 'rep', 'status')}${th('เสียง', 'rep', 'audioCount', 'num')}</tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-act="tScore" data-id="${esc(r.scoreId)}"><td>${fmtDate(r.date, r.start)}</td><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="hanzi">${esc(r.lessonTitle)}</td><td>${esc(r.typeLabel)}</td><td class="num">${scoreChip(r.total)}</td><td class="num">${r.practiceCount}</td><td class="num">${fmtDur(r.duration)}</td><td>${r.status === 'completed' ? 'ครบ' : 'ไม่ครบ'}</td><td class="num">${r.audioCount}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ไม่พบข้อมูลตามเงื่อนไข</div>'}`;
+}
+ACTIONS.tScore = el => {
+  const s = T.rep.rows.find(r => r.scoreId === el.dataset.id);
+  if (!s) return;
+  openModal(`<div class="modal-head"><h3>${esc(s.fullName)} <span class="chip">${esc(s.grade)}/${esc(s.room)}</span> ${scoreChip(s.total)}</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <p><b class="hanzi">${esc(s.lessonTitle)}</b> · ${esc(s.typeLabel)}<br><span class="muted small">${fmtDate(s.date, s.start)} - ${esc(s.end)} · ${fmtDur(s.duration)} · ฝึก ${s.practiceCount} ครั้ง · ${esc(MODE_LABEL[s.mode] || s.mode)}</span></p>
+    ${scoreDetailHtml(s)}<h4 class="mt">ไฟล์เสียงของนักเรียน</h4>${audioListHtml(s.audio, s.items)}`);
+};
+
+/* ---------- ดาวน์โหลด CSV / Excel ---------- */
+function downloadFile(name, mime, content) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function toCsv(headers, rows) {
+  const cell = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+  return '\uFEFF' + [headers].concat(rows).map(r => r.map(cell).join(',')).join('\r\n');
+}
+function toXls(headers, rows, title) {
+  const td = v => typeof v === 'number' ? `<td>${v}</td>` : `<td style="mso-number-format:'\\@'">${esc(v)}</td>`;
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8">${"<"+"!--"}[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>${esc(title)}</x:Name></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]${"--"}></head><body><table border="1"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(td).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+}
+ACTIONS.tExport = async el => {
+  const type = el.dataset.type, fmt = el.dataset.fmt;
+  const filters = Object.assign({}, type === 'students' ? T.stu.f : T.rep.f);
+  if (el.dataset.sid) { Object.keys(filters).forEach(k => delete filters[k]); filters.studentId = el.dataset.sid; }
+  const r = await callA('exportReport', [{ type, filters }], { text: 'กำลังสร้างรายงาน...' }).catch(() => null);
+  if (!r) return;
+  if (!r.rows.length) { toast('ไม่มีข้อมูลตามเงื่อนไขที่เลือก', 'warn'); return; }
+  if (fmt === 'xls') downloadFile(r.filename + '.xls', 'application/vnd.ms-excel;charset=utf-8', toXls(r.headers, r.rows, 'รายงาน'));
+  else downloadFile(r.filename + '.csv', 'text/csv;charset=utf-8', toCsv(r.headers, r.rows));
+  toast(`ดาวน์โหลดแล้ว (${r.rows.length} แถว)`, 'ok');
+};
+
+/* ---------- จัดการบทเรียน ---------- */
+VIEWS['t-lessons'] = async (el, p, live) => {
+  const ls = await callA('getLessons');
+  if (!live()) return;
+  T.lessons = ls;
+  el.innerHTML = `<div class="section-title"><h2>${ic('edit')} จัดการบทเรียน</h2><div class="grow"></div><button class="btn" data-act="lessonNew">${ic('plus')} เพิ่มบทเรียนใหม่</button></div>
+    ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th></th></tr></thead><tbody>
+      ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
+        <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td>
+        <td><div class="row"><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
+};
+ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
+ACTIONS.lessonEdit = el => go('t-lesson-edit', { id: el.dataset.id });
+ACTIONS.lessonDel = async el => {
+  if (!(await confirmBox('ลบบทเรียน', `ลบ "${el.dataset.t}" พร้อมคำศัพท์และประโยคทั้งหมดถาวร? (ประวัติคะแนนของนักเรียนจะยังคงอยู่) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
+  const r = await callA('deleteLesson', [el.dataset.id], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบบทเรียนแล้ว', 'ok'); render(); }
+};
+
+const E = { id: null, lesson: {}, vocab: [], sents: [] };
+VIEWS['t-lesson-edit'] = async (el, p, live) => {
+  if (p.id) {
+    const d = await callA('getVocabulary', [p.id]);
+    if (!live()) return;
+    E.id = p.id; E.lesson = d.lesson;
+    E.vocab = d.vocabulary.map(v => ({ id: v.id, hanzi: v.hanzi, pinyin: v.pinyin, meaning: v.meaning, image: v.image, audioId: v.audioId }));
+    E.sents = d.sentences.map(s => ({ id: s.id, hanzi: s.hanzi, pinyin: s.pinyin, meaning: s.meaning, maxScore: s.maxScore }));
+  } else {
+    const next = (T.lessons.reduce((m, l) => Math.max(m, l.order), 0) || 0) + 1;
+    E.id = null; E.lesson = { title: '', titleTh: '', description: '', order: next, maxScore: 100, youtubeUrl: '', status: 'draft' };
+    E.vocab = [{ hanzi: '', pinyin: '', meaning: '', image: '', audioId: '' }]; E.sents = [];
+  }
+  drawEditor();
+};
+function drawEditor() {
+  const L = E.lesson, el = $('#app');
+  const vrow = (v, i) => `<div class="editor-row" data-kind="v" data-i="${i}"><div class="row between"><b>คำศัพท์ที่ ${i + 1}</b><span class="row">
+      <button class="btn sm sec" data-act="eMove" data-k="v" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="eMove" data-k="v" data-i="${i}" data-d="1" ${i === E.vocab.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
+      <button class="btn sm danger" data-act="eDel" data-k="v" data-i="${i}" aria-label="ลบ">${ic('trash')}</button></span></div>
+    <div class="field-row"><div><label>汉字</label><input data-f="hanzi" value="${esc(v.hanzi)}" maxlength="20" class="hanzi"></div>
+      <div><label>Pinyin (มีวรรณยุกต์)</label><input data-f="pinyin" data-live="py" value="${esc(v.pinyin)}" maxlength="60"><div class="small pyprev"></div></div>
+      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" value="${esc(v.meaning)}" maxlength="120"></div>
+      <div><label>รูปภาพ (อีโมจิ หรืออัปโหลด)</label><div class="row"><input data-f="image" value="${esc(v.image && v.image.startsWith('media:') ? '' : v.image)}" maxlength="12" placeholder="เช่น ☂️" style="width:90px">
+        <button class="btn sm sec" data-act="eUpload" data-k="v" data-i="${i}" data-kind="image">${ic('plus')} รูป</button>${v.image && v.image.startsWith('media:') ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="eClear" data-k="v" data-i="${i}" data-f="image">ลบ</a></span>` : ''}</div></div>
+      <div><label>ไฟล์เสียงเจ้าของภาษา</label><div class="row"><button class="btn sm sec" data-act="eUpload" data-k="v" data-i="${i}" data-kind="audio">${ic('plus')} เสียง</button>${v.audioId ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="eClear" data-k="v" data-i="${i}" data-f="audioId">ลบ</a></span>` : '<span class="muted small">ไม่มี = ใช้เสียง zh-CN สังเคราะห์</span>'}</div></div></div></div>`;
+  const srow = (s, i) => `<div class="editor-row" data-kind="s" data-i="${i}"><div class="row between"><b>ประโยคที่ ${i + 1}</b><span class="row">
+      <button class="btn sm sec" data-act="eMove" data-k="s" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="eMove" data-k="s" data-i="${i}" data-d="1" ${i === E.sents.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
+      <button class="btn sm danger" data-act="eDel" data-k="s" data-i="${i}" aria-label="ลบ">${ic('trash')}</button></span></div>
+    <div class="field-row"><div><label>ประโยคภาษาจีน</label><input data-f="hanzi" value="${esc(s.hanzi)}" maxlength="80" class="hanzi"></div>
+      <div><label>Pinyin</label><input data-f="pinyin" data-live="py" value="${esc(s.pinyin)}" maxlength="200"><div class="small pyprev"></div></div>
+      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" value="${esc(s.meaning)}" maxlength="200"></div>
+      <div><label>คะแนนเต็มข้อนี้</label><input data-f="maxScore" type="number" min="1" max="100" value="${esc(s.maxScore || 10)}"></div></div></div>`;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${E.id ? 'แก้ไขบทเรียน' : 'เพิ่มบทเรียนใหม่'}</h2></div>
+    <div class="card"><div class="field-row">
+      <div><label>ชื่อบทเรียน (จีน)</label><input id="eTitle" value="${esc(L.title)}" maxlength="120" class="hanzi"></div>
+      <div><label>ชื่อบทเรียน (ไทย)</label><input id="eTitleTh" value="${esc(L.titleTh)}" maxlength="150"></div>
+      <div><label>ลำดับบทเรียน</label><input id="eOrder" type="number" min="1" max="999" value="${esc(L.order)}"></div>
+      <div><label>คะแนนเต็มของบทเรียน</label><input id="eMax" type="number" min="1" max="1000" value="${esc(L.maxScore)}"></div>
+      <div><label>สถานะเผยแพร่</label><select id="eStatus"><option value="draft" ${L.status !== 'published' ? 'selected' : ''}>ฉบับร่าง (นักเรียนไม่เห็น)</option><option value="published" ${L.status === 'published' ? 'selected' : ''}>เผยแพร่</option></select></div></div>
+      <label>คำอธิบายบทเรียน</label><textarea id="eDesc" maxlength="600">${esc(L.description)}</textarea>
+      <label>ลิงก์วิดีโอ YouTube (ไม่บังคับ)</label><input id="eYt" value="${esc(L.youtubeUrl)}" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div class="section-title"><h3>คำศัพท์ (${E.vocab.length})</h3><div class="grow"></div><button class="btn sm" data-act="eAdd" data-k="v">${ic('plus')} เพิ่มคำศัพท์</button></div>
+    <div id="eVocab">${E.vocab.map(vrow).join('')}</div>
+    <div class="section-title"><h3>ประโยคตัวอย่าง / แบบฝึกหัดอ่านประโยค (${E.sents.length})</h3><div class="grow"></div><button class="btn sm" data-act="eAdd" data-k="s">${ic('plus')} เพิ่มประโยค</button></div>
+    <div id="eSents">${E.sents.map(srow).join('') || '<p class="muted small">ยังไม่มีประโยค</p>'}</div>
+    <div class="notice info small mt">แบบฝึกหัดที่ 1 ใช้คำศัพท์ทั้งหมด · แบบฝึกหัดที่ 2 ใช้ประโยคทั้งหมด · แบบฝึกหัดที่ 3 สุ่มจากทั้งสองส่วน (จำนวนข้อตั้งได้ในชีต Settings) · พินอินต้องมีจำนวนพยางค์เท่ากับจำนวนตัวอักษรจีน เพื่อให้ระบบตรวจวรรณยุกต์ได้</div>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="back">ยกเลิก</button><button class="btn lg" data-act="eSave">${ic('check')} บันทึกบทเรียน</button></div>`;
+  $$('[data-live=py]', el).forEach(updatePyPrev);
+}
+function updatePyPrev(inp) {
+  const row = inp.closest('.editor-row'), prev = $('.pyprev', row);
+  const hz = ($('[data-f=hanzi]', row).value.match(/[\u3400-\u9fff]/g) || []).length;
+  const n = (inp.value.normalize('NFC').match(PY_RE) || []).length;
+  if (!inp.value) { prev.innerHTML = ''; return; }
+  const bad = hz && n !== hz && !($('[data-f=hanzi]', row).value.includes('儿') && hz - n === 1);
+  prev.innerHTML = pyHtml(inp.value) + ` <span class="${bad ? 'err' : 'muted'}">(${n} พยางค์ / ${hz} ตัวอักษร)</span>`;
+}
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-live=py]')) updatePyPrev(e.target); else if (e.target.matches && e.target.matches('.editor-row [data-f=hanzi]')) { const p = $('[data-live=py]', e.target.closest('.editor-row')); if (p) updatePyPrev(p); } });
+function syncEditor() {
+  E.lesson.title = $('#eTitle').value; E.lesson.titleTh = $('#eTitleTh').value; E.lesson.order = $('#eOrder').value; E.lesson.maxScore = $('#eMax').value;
+  E.lesson.status = $('#eStatus').value; E.lesson.description = $('#eDesc').value; E.lesson.youtubeUrl = $('#eYt').value;
+  $$('.editor-row').forEach(r => {
+    const arr = r.dataset.kind === 'v' ? E.vocab : E.sents, o = arr[+r.dataset.i];
+    if (!o) return;
+    $$('[data-f]', r).forEach(inp => {
+      const f = inp.dataset.f;
+      if (f === 'image' && o.image && o.image.startsWith('media:') && !inp.value) return;
+      o[f] = inp.value;
+    });
+  });
+}
+ACTIONS.eAdd = el => { syncEditor(); (el.dataset.k === 'v' ? E.vocab : E.sents).push(el.dataset.k === 'v' ? { hanzi: '', pinyin: '', meaning: '', image: '', audioId: '' } : { hanzi: '', pinyin: '', meaning: '', maxScore: 10 }); drawEditor(); };
+ACTIONS.eDel = el => { syncEditor(); (el.dataset.k === 'v' ? E.vocab : E.sents).splice(+el.dataset.i, 1); drawEditor(); };
+ACTIONS.eMove = el => {
+  syncEditor();
+  const a = el.dataset.k === 'v' ? E.vocab : E.sents, i = +el.dataset.i, j = i + (+el.dataset.d);
+  if (j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]]; drawEditor();
+};
+ACTIONS.eClear = (el, e) => { e.preventDefault(); syncEditor(); E.vocab[+el.dataset.i][el.dataset.f] = ''; drawEditor(); };
+ACTIONS.eUpload = el => {
+  const kind = el.dataset.kind, i = +el.dataset.i;
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = kind === 'image' ? 'image/png,image/jpeg,image/gif,image/webp' : 'audio/*';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 3 * 1024 * 1024 && kind === 'audio') { toast('ไฟล์เสียงใหญ่เกิน 3 MB', 'err'); return; }
+    syncEditor();
+    loading(true, 'กำลังอัปโหลด...');
+    try {
+      let blob = f, mime = f.type;
+      if (kind === 'image' && f.size > 250 * 1024 && mime !== 'image/gif') { blob = await shrinkImage(f); mime = 'image/jpeg'; }
+      const b64 = await blobB64(blob);
+      const r = await callA('uploadMedia', [{ kind, name: f.name.replace(/\.[^.]+$/, ''), mime, b64 }], { silent: true });
+      if (kind === 'image') E.vocab[i].image = r.ref; else E.vocab[i].audioId = r.ref;
+      toast('อัปโหลดแล้ว', 'ok');
+    } catch (e) { if (!e.code) toast('อัปโหลดไม่สำเร็จ: ' + e.message, 'err'); }
+    finally { loading(false); drawEditor(); }
+  };
+  inp.click();
+};
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error('ย่อรูปไม่สำเร็จ')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => rej(new Error('อ่านรูปไม่สำเร็จ'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+ACTIONS.eSave = async () => {
+  syncEditor();
+  const L = E.lesson;
+  if (!L.title.trim()) { toast('กรุณากรอกชื่อบทเรียน', 'warn'); return; }
+  const vocab = E.vocab.filter(v => v.hanzi.trim() || v.pinyin.trim() || v.meaning.trim());
+  const sents = E.sents.filter(s => s.hanzi.trim() || s.pinyin.trim() || s.meaning.trim());
+  const payload = { lessonId: E.id, title: L.title, titleTh: L.titleTh, description: L.description, order: +L.order || 1, maxScore: +L.maxScore || 100, youtubeUrl: L.youtubeUrl, status: L.status, vocabulary: vocab, sentences: sents.map(s => Object.assign({}, s, { maxScore: +s.maxScore || 10 })) };
+  const r = await callA(E.id ? 'updateLesson' : 'addLesson', [payload], { text: 'กำลังบันทึกบทเรียน...' }).catch(() => null);
+  if (!r) return;
+  toast('บันทึกบทเรียนสำเร็จ', 'ok');
+  S.stack = [];
+  go('t-lessons', {}, false);
+};
+
+/* =====================================================================
+   เริ่มต้นระบบ
+   ===================================================================== */
+async function boot() {
+  $('#brand').addEventListener('click', () => { if (S.token) navTo(S.role === 'teacher' ? 't-dash' : 'home'); else go('auth', {}, false); });
+  $('#burger').addEventListener('click', () => $('#nav').classList.toggle('open'));
+  TTS.init();
+  S.cfg = await rawApi('getPublicConfig', []).catch(() => null) || { registrationOpen: true };
+  const saved = store.get('acr_token');
+  if (saved) {
+    loading(true, 'กำลังตรวจสอบการเข้าสู่ระบบ...');
+    try {
+      const r = await rawApi('checkSession', [saved]);
+      S.token = saved; S.role = r.role; S.profile = r.profile;
+    } catch (e) { store.del('acr_token'); }
+    loading(false);
+  }
+  if (S.token) go(S.role === 'teacher' ? 't-dash' : 'home', {}, false);
+  else go('auth', {}, false);
+}
+window.addEventListener('unhandledrejection', e => { console.error(e.reason); });
+boot();
+</script>
+</body>
+</html>
