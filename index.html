@@ -230,7 +230,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
 const round1 = n => Math.round((Number(n) || 0) * 10) / 10;
 const fmtDur = s => { s = Math.round(s || 0); const m = Math.floor(s / 60); return m ? `${m} นาที ${s % 60} วินาที` : `${s} วินาที`; };
-const TYPE_LABEL = { vocab: 'อ่านคำศัพท์', sentence: 'อ่านวลีและประโยค', test: 'ทดสอบท้ายบท' };
+const TYPE_LABEL = { vocab: 'อ่านคำศัพท์', sentence: 'อ่านวลีและประโยค', test: 'ทดสอบท้ายบท', pretest: 'แบบทดสอบก่อนเรียน', posttest: 'แบบทดสอบหลังเรียน' };
+const isTestT = t => t === 'test' || t === 'pretest' || t === 'posttest';
+const isPrePostT = t => t === 'pretest' || t === 'posttest';
 const MODE_LABEL = { 'local-preliminary': 'คะแนนเบื้องต้น (วิเคราะห์ในเครื่อง)', 'azure+local-tone': 'Speech Assessment + วรรณยุกต์เบื้องต้น' };
 const TONE_NAME = ['เสียงเบา', 'เสียง 1 ˉ', 'เสียง 2 ˊ', 'เสียง 3 ˇ', 'เสียง 4 ˋ'];
 const mem = {};
@@ -333,7 +335,7 @@ function doLogout() {
 /* ---------- เมนู / เราท์เตอร์ ---------- */
 const NAV = {
   student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['history', 'ประวัติและคะแนน', 'award']],
-  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
+  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ก่อน-หลังเรียน', 'award'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
 };
 const NAV_GROUP = { 't-lesson-edit': 't-lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
 
@@ -887,7 +889,7 @@ VIEWS.lessons = async (el, p, live) => {
   el.innerHTML = `<div class="section-title"><h2>${ic('book')} บทเรียน</h2></div>` + (ls.length ? `<div class="grid g2">${ls.map(l => `
     <div class="card lesson-card"><div class="row between"><span class="chip">บทที่ ${l.order}</span>${l.done ? '<span class="chip">✓ เรียนแล้ว</span>' : '<span class="chip grey">ยังไม่เรียน</span>'}</div>
       <h3 class="hanzi mt">${esc(l.title)}</h3><div>${esc(l.titleTh)}</div><p class="muted small">${esc(l.description)}</p>
-      <div class="pill-row"><span class="chip grey">คำศัพท์ ${l.vocabCount} คำ</span><span class="chip grey">ประโยค ${l.sentenceCount}</span>${best(l, 'vocab')}${best(l, 'sentence')}${best(l, 'test')}</div>
+      <div class="pill-row"><span class="chip grey">คำศัพท์ ${l.vocabCount} คำ</span><span class="chip grey">ประโยค ${l.sentenceCount}</span>${best(l, 'pretest')}${best(l, 'posttest')}${best(l, 'vocab')}${best(l, 'sentence')}${best(l, 'test')}</div>
       <button class="btn" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบทเรียน</button></div>`).join('')}</div>`
     : `<div class="card center muted">ยังไม่มีบทเรียนที่เผยแพร่ กรุณารอครูเพิ่มบทเรียน</div>`);
 };
@@ -920,19 +922,45 @@ VIEWS.lesson = async (el, p, live) => {
     </div>`).join('');
   const exCard = (type, n, desc, count) => `<div class="card"><span class="chip">แบบฝึกหัดที่ ${n}</span><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
     <button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${count ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button></div>`;
+  const pp = d.prepost || { pre: null, post: null, gain: null };
+  const ppCard = type => {
+    const isPre = type === 'pretest', mine = isPre ? pp.pre : pp.post, n = d.prepostItems || 0;
+    const rule = `${n} ข้อ · อ่านข้อละ 1 ครั้ง · ไม่มีเสียงตัวอย่าง · ทำได้ 1 ครั้งต่อบท · ต้องอ่านให้ครบทุกข้อ`;
+    let status, btn;
+    if (mine) {
+      status = `<div class="mt">ทำแล้ว · คะแนน ${scoreChip(mine.total)} <span class="muted small">/100 · ${fmtDate(mine.date, mine.time)}</span></div>`;
+      btn = '';
+    } else if (!isPre && !pp.pre) {
+      status = '<div class="mt muted small">🔒 ต้องทำแบบทดสอบก่อนเรียนของบทนี้ก่อน</div>';
+      btn = `<button class="btn" disabled>${ic('mic')} เริ่มทำ</button>`;
+    } else {
+      status = '';
+      btn = `<button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${n ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button>`;
+    }
+    return `<div class="card ${mine ? 'flat' : ''}"><span class="chip ${isPre ? '' : 'warn'}">${isPre ? 'ก่อนเรียน' : 'หลังเรียน'}</span><h3 class="mt">${TYPE_LABEL[type]}</h3>
+      <p class="muted small">${isPre ? 'ทำก่อนเริ่มเรียนบทนี้ เพื่อดูพื้นฐานการอ่านของคุณ (ไม่ต้องกังวลถ้าอ่านไม่ได้ ผลนี้ใช้เปรียบเทียบความก้าวหน้า)' : 'ทำหลังเรียนและฝึกจบแล้ว เพื่อดูว่าอ่านได้ดีขึ้นแค่ไหน (ใช้ชุดคำและประโยคเดียวกับแบบทดสอบก่อนเรียน)'}</p>
+      <p class="muted small">${rule}</p>${status}${btn ? `<div class="mt">${btn}</div>` : ''}</div>`;
+  };
+  const cmpCard = pp.pre && pp.post ? `<div class="card green center mt"><div class="small" style="opacity:.9">ผลเปรียบเทียบก่อน-หลังเรียน</div>
+      <div style="font-size:1.6rem;font-weight:700">${round1(pp.pre.total)} → ${round1(pp.post.total)}</div>
+      <div>${pp.gain > 0 ? `พัฒนาขึ้น +${round1(pp.gain)} คะแนน 🎉` : pp.gain < 0 ? `ลดลง ${round1(pp.gain)} คะแนน ลองทบทวนบทเรียนอีกครั้ง 💪` : 'คะแนนเท่าเดิม'}</div></div>` : '';
   el.innerHTML = `
     <div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
     <div class="card mt"><span class="chip">บทที่ ${L.order}</span><h2 class="hanzi mt">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div><p class="muted">${esc(L.description)}</p>${ytEmbed(L.youtubeUrl) ? `<div class="mt">${ytEmbed(L.youtubeUrl)}</div>` : ''}</div>
-    <div class="section-title"><h2>${ic('sound')} คำศัพท์</h2><div class="grow"></div>${speedButtons()}</div>
+    <div class="section-title"><h2>${ic('clip')} ขั้นที่ 1: แบบทดสอบก่อนเรียน</h2></div>
+    ${ppCard('pretest')}
+    <div class="section-title"><h2>${ic('sound')} ขั้นที่ 2: เรียนคำศัพท์</h2><div class="grow"></div>${speedButtons()}</div>
     <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
     <div class="grid g3 mt">${vcards || '<div class="card muted">ยังไม่มีคำศัพท์</div>'}</div>
     ${d.sentences.length ? `<div class="section-title"><h2>วลีและประโยค</h2></div><div class="grid">${scards}</div>` : ''}
-    <div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2></div>
+    <div class="section-title"><h2>${ic('clip')} ขั้นที่ 3: แบบฝึกหัด</h2></div>
     <div class="grid g3">
       ${exCard('vocab', 1, 'อ่านคำศัพท์ทีละคำ ฟังเสียงตัวอย่าง บันทึกเสียง และรับคะแนนรายคำ (เต็ม 10 ต่อคำ)', d.vocabulary.length)}
       ${exCard('sentence', 2, 'อ่านวลีและประโยค ดูพินอิน ฟังเสียง และดูคำที่อ่านผิดหรือไม่ชัด', d.sentences.length)}
       ${exCard('test', 3, 'ทดสอบท้ายบท สุ่มคำศัพท์และประโยค อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ', d.vocabulary.length + d.sentences.length)}
-    </div>`;
+    </div>
+    <div class="section-title"><h2>${ic('award')} ขั้นที่ 4: แบบทดสอบหลังเรียน</h2></div>
+    ${ppCard('posttest')}${cmpCard}`;
   loadMediaImages(el);
 };
 function lessonItem(k, i) { const d = S.lessonData; return k === 'v' ? d.vocabulary[i] : d.sentences[i]; }
@@ -974,13 +1002,13 @@ VIEWS.practice = async (el, p, live) => {
   drawPractice();
 };
 function recHint() {
-  const it = P.items[P.idx], isTest = P.att.type === 'test';
+  const it = P.items[P.idx], isTest = isTestT(P.att.type);
   if (Rec.active) return 'กำลังบันทึก... อ่านออกเสียงแล้วกด "หยุดบันทึก"';
   if (isTest) return P.results[it.key] ? 'ข้อนี้ส่งคำตอบแล้ว (การทดสอบอ่านได้ข้อละ 1 ครั้ง)' : 'อ่านออกเสียงให้ชัดเจน กดบันทึก อ่าน แล้วกดหยุด (ข้อละ 1 ครั้ง)';
   return P.heard[it.key] ? 'กดบันทึกเสียง อ่านให้ชัดเจน แล้วกดหยุด' : 'ขั้นตอนที่ 1: กดฟังเสียงเจ้าของภาษาก่อน → ขั้นตอนที่ 2: บันทึกเสียงอ่าน';
 }
 function drawPractice() {
-  const el = $('#app'), d = P.att, it = P.items[P.idx], isTest = d.type === 'test';
+  const el = $('#app'), d = P.att, it = P.items[P.idx], isTest = isTestT(d.type);
   const n = P.items.length, nAns = Object.keys(P.results).length, last = P.last[it.key];
   const answered = !!P.results[it.key];
   el.innerHTML = `<div class="practice-stage">
@@ -1022,7 +1050,7 @@ function resultHtml(r) {
     ${r.f0 && r.f0.some(v => v !== null) ? `<div class="mt"><b class="small">เส้นระดับเสียงของคุณ</b><br>${pitchSvg(r.f0)}</div>` : ''}
     <div class="mt"><b>คำแนะนำในการปรับปรุง</b><ul class="fb">${(r.feedback || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
     <div class="row mt">${r.url ? `<button class="btn sm sec" data-act="pPlayMine">${ic('play')} ฟังเสียงของฉัน</button>` : ''}
-      ${P.att.type !== 'test' ? `<button class="btn sm sec" data-act="pRetry">${ic('repeat')} อ่านข้อนี้อีกครั้ง</button>` : ''}</div>
+      ${!isTestT(P.att.type) ? `<button class="btn sm sec" data-act="pRetry">${ic('repeat')} อ่านข้อนี้อีกครั้ง</button>` : ''}</div>
     <details class="mt small"><summary>วิธีประเมินและข้อจำกัด</summary><p>ความถูกต้อง/การออกเสียงตรวจจากคำที่ระบบรู้จำเสียง (Speech Recognition) เทียบกับคำที่ต้องอ่าน ส่วนวรรณยุกต์และความคล่องแคล่วคำนวณจากสัญญาณเสียงจริง (เส้นระดับเสียง ความยาว และการหยุด) เป็น <b>คะแนนเบื้องต้น</b> ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ ผลอาจคลาดเคลื่อนเมื่อมีเสียงรบกวน ไมโครโฟนคุณภาพต่ำ หรือเสียงเบามาก (โดยเฉพาะเสียง 3)</p></details></div>`;
 }
 ACTIONS.pListen = async () => {
@@ -1037,7 +1065,7 @@ ACTIONS.pPrev = () => { if (P.busy || Rec.active) return; if (P.idx > 0) { P.idx
 ACTIONS.pNext = () => { if (P.busy || Rec.active) return; if (P.idx < P.items.length - 1) { P.idx++; drawPractice(); window.scrollTo(0, 0); } };
 ACTIONS.pRec = async () => {
   if (P.busy) return;
-  const it = P.items[P.idx], isTest = P.att.type === 'test';
+  const it = P.items[P.idx], isTest = isTestT(P.att.type);
   if (Rec.active) return finishRecording();
   if (!isTest && !P.heard[it.key]) { toast('กรุณากดฟังเสียงตัวอย่างก่อน แล้วจึงบันทึกเสียงอ่าน', 'warn'); return; }
   if (isTest && P.results[it.key]) { toast('ข้อนี้ส่งคำตอบแล้ว', 'warn'); return; }
@@ -1086,6 +1114,8 @@ ACTIONS.pFinish = async () => {
   if (P.busy || Rec.active) { if (Rec.active) toast('กรุณากดหยุดบันทึกก่อน', 'warn'); return; }
   const n = Object.keys(P.results).length;
   if (!n) { toast('กรุณาอ่านออกเสียงอย่างน้อย 1 ข้อก่อน', 'warn'); return; }
+  if (isPrePostT(P.att.type) && n < P.items.length) { toast(`${TYPE_LABEL[P.att.type]}ต้องอ่านให้ครบทุกข้อ (ทำแล้ว ${n} จาก ${P.items.length} ข้อ)`, 'warn', 5000); return; }
+  if (isPrePostT(P.att.type) && !(await confirmBox('ส่งแบบทดสอบ', `ส่งและบันทึกคะแนน${TYPE_LABEL[P.att.type]}? ทำได้เพียง 1 ครั้งต่อบท จะแก้ไขหรือทำใหม่ไม่ได้`, 'ส่งเลย'))) return;
   if (n < P.items.length && !(await confirmBox('ยังทำไม่ครบทุกข้อ', `ทำแล้ว ${n} จาก ${P.items.length} ข้อ ข้อที่เหลือจะได้ 0 คะแนน ต้องการสรุปผลเลยหรือไม่?`, 'สรุปผลเลย'))) return;
   P.busy = true;
   loading(true, 'กำลังบันทึกคะแนน...');
@@ -1112,11 +1142,18 @@ VIEWS.result = async (el, p) => {
       <div class="card kpi"><div class="ico">${ic('clock')}</div><div><div class="v" style="font-size:1.2rem">${fmtDur(s.duration)}</div><div class="l">ระยะเวลาที่ใช้</div></div></div>
       <div class="card kpi"><div class="ico">${ic('check')}</div><div><div class="v" style="font-size:1.2rem">${s.status === 'completed' ? 'ทำครบทุกข้อ' : 'ยังไม่ครบ'}</div><div class="l">สถานะ</div></div></div>
     </div>
+    ${(() => {
+      const c = s.compare;
+      if (!c || !isPrePostT(s.type)) return '';
+      if (c.pre && c.post) return `<div class="card center mt"><h3>ผลเปรียบเทียบก่อน-หลังเรียน</h3><div style="font-size:1.8rem;font-weight:700">${round1(c.pre.total)} → ${round1(c.post.total)}</div>
+        <div>${c.gain > 0 ? `<b style="color:var(--g)">พัฒนาขึ้น +${round1(c.gain)} คะแนน</b> 🎉 เก่งมาก!` : c.gain < 0 ? `ลดลง ${round1(c.gain)} คะแนน ลองทบทวนบทเรียนแล้วฝึกอ่านเพิ่มอีกนิดนะ 💪` : 'คะแนนเท่าเดิม ลองฝึกอ่านเพิ่มเติมเพื่อพัฒนาต่อ'}</div></div>`;
+      return '<div class="notice info mt">บันทึกคะแนนก่อนเรียนแล้ว ต่อไปให้เรียนคำศัพท์ ทำแบบฝึกหัด แล้วกลับมาทำ <b>แบบทดสอบหลังเรียน</b> เพื่อดูความก้าวหน้า</div>';
+    })()}
     <div class="card mt"><h3>คะแนนรายข้อ</h3>${scoreDetailHtml(s)}</div>
     ${p.uploadFail ? `<div class="notice mt">ไฟล์เสียง ${p.uploadFail} ข้อบันทึกลง Drive ไม่สำเร็จ (คะแนนบันทึกแล้ว)</div>` : ''}
     <div class="notice mt small">คะแนนวรรณยุกต์และความคล่องแคล่วเป็นคะแนนเบื้องต้นจากการวิเคราะห์สัญญาณเสียง · ${esc(MODE_LABEL[s.mode] || s.mode)}</div>
     <div class="row mt" style="justify-content:center">
-      <button class="btn" data-act="startEx" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>
+      ${isPrePostT(s.type) ? '' : `<button class="btn" data-act="startEx" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>`}
       <button class="btn sec" data-act="back">${ic('book')} กลับไปบทเรียน</button>
       <button class="btn sec" data-act="nav" data-v="history">${ic('award')} ดูประวัติทั้งหมด</button></div></div>`;
 };
@@ -1166,7 +1203,7 @@ function th(label, tbl, k, cls) {
 ACTIONS.tSort = el => {
   const st = T[el.dataset.tbl].sort, k = el.dataset.k;
   if (st.k === k) st.dir *= -1; else { st.k = k; st.dir = (k === 'fullName' || k === 'studentId') ? 1 : -1; }
-  if (el.dataset.tbl === 'stu') drawStudents(); else drawReport();
+  if (el.dataset.tbl === 'stu') drawStudents(); else if (el.dataset.tbl === 'pp') drawPrePost(); else drawReport();
 };
 function barRows(list, max) {
   if (!list.length) return '<p class="muted small">ยังไม่มีข้อมูล</p>';
@@ -1303,6 +1340,54 @@ ACTIONS.tScore = el => {
     ${scoreDetailHtml(s)}<h4 class="mt">ไฟล์เสียงของนักเรียน</h4>${audioListHtml(s.audio, s.items)}`);
 };
 
+/* ---------- เปรียบเทียบคะแนนก่อน-หลังเรียน ---------- */
+T.pp = { rows: [], summary: null, sort: { k: 'lessonTitle', dir: 1 }, f: {} };
+VIEWS['t-prepost'] = async (el, p, live) => {
+  const ls = await callA('getLessons');
+  if (!live()) return;
+  const f = T.pp.f;
+  el.innerHTML = `<div class="section-title"><h2>${ic('award')} เปรียบเทียบคะแนนก่อนเรียน - หลังเรียน</h2></div>
+    <form class="card" data-submit="tPpSearch"><div class="field-row">
+      <div><label>บทเรียน</label><select name="lessonId"><option value="">ทุกบท</option>${ls.map(l => `<option value="${esc(l.lessonId)}" ${f.lessonId === l.lessonId ? 'selected' : ''}>${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
+      <div><label>ระดับชั้น</label><select name="grade">${gradeOpts(f.grade)}</select></div>
+      <div><label>ห้อง</label><input name="room" type="number" min="1" max="99" value="${esc(f.room || '')}" placeholder="ทุกห้อง"></div>
+      <div><label>รหัส / ชื่อ</label><input name="q" value="${esc(f.q || '')}"></div>
+      <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
+    <div id="ppBox" class="mt"></div>`;
+  await loadPrePost();
+};
+FORMS.tPpSearch = async f => {
+  T.pp.f = { lessonId: f.lessonId.value, grade: f.grade.value, room: f.room.value.trim(), q: f.q.value.trim() };
+  await loadPrePost();
+};
+async function loadPrePost() {
+  const r = await callA('getPrePostReport', [T.pp.f]).catch(() => null);
+  if (!r) return;
+  T.pp.rows = r.rows; T.pp.summary = r.summary;
+  drawPrePost();
+}
+function gainChip(g) {
+  if (g === null || g === undefined) return '<span class="muted">–</span>';
+  return `<b style="color:${g > 0 ? 'var(--g)' : g < 0 ? '#c0392b' : 'inherit'}">${g > 0 ? '+' : ''}${round1(g)}</b>`;
+}
+function drawPrePost() {
+  const box = $('#ppBox'); if (!box) return;
+  const s = T.pp.summary, rows = sortRows(T.pp.rows, T.pp.sort);
+  const na = v => v === null || v === undefined ? '–' : round1(v);
+  const kpi = (v, l) => `<div class="card kpi"><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+  box.innerHTML = `<div class="grid g4">
+      ${kpi(s.preCount, 'ทำแบบทดสอบก่อนเรียนแล้ว (คน-บท)')}${kpi(s.postCount, 'ทำแบบทดสอบหลังเรียนแล้ว (คน-บท)')}
+      ${kpi(`${na(s.preAvgBoth)} → ${na(s.postAvgBoth)}`, `เฉลี่ยก่อน → หลัง (เฉพาะผู้ทำครบทั้งสอง ${s.bothCount})`)}${kpi(s.gainAvg === null ? '–' : (s.gainAvg > 0 ? '+' : '') + round1(s.gainAvg), 'ผลต่างเฉลี่ย (หลัง − ก่อน)')}
+    </div>
+    <div class="row mt mb"><span class="chip">พัฒนาขึ้น ${s.improved} คน</span><span class="chip grey">เท่าเดิม ${s.same} คน</span><span class="chip warn">ลดลง ${s.declined} คน</span><div class="grow"></div>
+      <button class="btn sec sm" data-act="tExport" data-type="prepost" data-fmt="csv">${ic('download')} CSV</button>
+      <button class="btn sec sm" data-act="tExport" data-type="prepost" data-fmt="xls">${ic('download')} Excel</button></div>
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('รหัส', 'pp', 'studentId')}${th('ชื่อ-นามสกุล', 'pp', 'fullName')}${th('ชั้น', 'pp', 'grade')}${th('ห้อง', 'pp', 'room')}${th('บทเรียน', 'pp', 'lessonTitle')}${th('ก่อนเรียน', 'pp', 'pre', 'num')}${th('หลังเรียน', 'pp', 'post', 'num')}${th('ผลต่าง', 'pp', 'gain', 'num')}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="hanzi">${esc(r.lessonTitle)}</td><td class="num">${r.pre === null ? '–' : scoreChip(r.pre)}</td><td class="num">${r.post === null ? '<span class="muted">ยังไม่ทำ</span>' : scoreChip(r.post)}</td><td class="num">${gainChip(r.gain)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ยังไม่มีข้อมูลแบบทดสอบก่อน/หลังเรียน</div>'}
+    <p class="muted small mt">เฉลี่ยก่อน → หลัง คิดเฉพาะนักเรียนที่ทำครบทั้งก่อนและหลังในบทเดียวกัน เพื่อเปรียบเทียบกลุ่มเดียวกัน · ทั้งสองแบบทดสอบใช้ชุดคำและประโยคเดียวกัน ทำได้บทละ 1 ครั้ง (ถ้าต้องให้นักเรียนทำใหม่ ให้ลบแถวนั้นในชีต Scores)</p>`;
+}
+
 /* ---------- ดาวน์โหลด CSV / Excel ---------- */
 function downloadFile(name, mime, content) {
   const blob = new Blob([content], { type: mime });
@@ -1321,7 +1406,7 @@ function toXls(headers, rows, title) {
 }
 ACTIONS.tExport = async el => {
   const type = el.dataset.type, fmt = el.dataset.fmt;
-  const filters = Object.assign({}, type === 'students' ? T.stu.f : T.rep.f);
+  const filters = Object.assign({}, type === 'students' ? T.stu.f : type === 'prepost' ? T.pp.f : T.rep.f);
   if (el.dataset.sid) { Object.keys(filters).forEach(k => delete filters[k]); filters.studentId = el.dataset.sid; }
   const r = await callA('exportReport', [{ type, filters }], { text: 'กำลังสร้างรายงาน...' }).catch(() => null);
   if (!r) return;
