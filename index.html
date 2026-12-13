@@ -114,6 +114,27 @@ td.num,th.num{text-align:right}
 .t1{color:var(--t1)} .t2{color:var(--t2)} .t3{color:var(--t3)} .t4{color:var(--t4)} .t0{color:var(--t0)}
 .tonebadge{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;padding:0 5px;color:#fff;font-size:.78rem;font-weight:700}
 .tonebadge.t1{background:var(--t1)} .tonebadge.t2{background:var(--t2)} .tonebadge.t3{background:var(--t3)} .tonebadge.t4{background:var(--t4)} .tonebadge.t0{background:var(--t0)}
+/* ---- ตรวจอ่านรายตัวอักษร ---- */
+.rcline{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.rcb{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:70px;padding:6px 8px 8px;border-radius:14px;border:3px solid #d5d9dc;background:#f4f6f7;color:#546e7a;font:inherit;cursor:pointer;transition:.12s}
+.rcb:hover{transform:translateY(-2px);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.rcb .rpy{font-size:.8rem;min-height:1.1em} .rcb .rz{font-size:2.6rem;font-weight:700;line-height:1.1} .rcb .rmk{font-size:1.6rem;font-weight:900;line-height:1} .rcb .rsc{font-size:.72rem;font-weight:600}
+.rcb.ok{background:#E3F4E7;border-color:#2E7D32;color:#1B5E20} .rcb.ok .rmk{color:#1B8A3A}
+.rcb.wrong{background:#FDE9E9;border-color:#C62828;color:#8e1b1b} .rcb.wrong .rmk{color:#C62828}
+.rcb.pending{background:#FFF4DD;border-color:#E09A1A;color:#8a5a00}
+.rcb.sel{outline:4px solid #1565C0;outline-offset:2px}
+.rcflag{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.85rem}
+.rcflag.ok{background:#E3F4E7;color:#1B5E20} .rcflag.wrong{background:#FDE9E9;color:#B00020} .rcflag.pending{background:#FFF4DD;color:#8a5a00} .rcflag.unread{background:#eceff1;color:#546e7a}
+.rcmini{display:inline-block;margin:0 3px 2px 0;padding:0 7px;border-radius:8px;font-weight:700}
+.rcmini.ok{background:#E3F4E7;color:#1B5E20} .rcmini.wrong{background:#FDE9E9;color:#B00020} .rcmini.pending{background:#FFF4DD;color:#8a5a00}
+.rcctrl{justify-content:center;margin-top:10px}
+.rclegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rcsel{border:3px solid #1565C0}
+.btn.pulse{animation:rcp 1.2s infinite} @keyframes rcp{0%,100%{box-shadow:0 0 0 0 rgba(183,28,28,.5)}50%{box-shadow:0 0 0 8px rgba(183,28,28,0)}}
+.btn.rec.live{animation:rcp 1s infinite}
+.rrchars{display:flex;flex-wrap:wrap;gap:8px} .rrch{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:6px 8px;border-radius:12px;background:var(--bad-bg);border:2px solid #f0a9a9}
+.rrch .hanzi{font-size:1.9rem;font-weight:700} .rrch b{color:var(--bad)} .rrch small{color:var(--muted);font-size:.7rem}
+@media (max-width:520px){.rcb{min-width:58px}.rcb .rz{font-size:2.1rem}}
 .practice-stage{max-width:760px;margin:0 auto}
 .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 .dots i{width:12px;height:12px;border-radius:50%;background:#efd3ce;display:block}
@@ -487,10 +508,10 @@ function doLogout() {
 
 /* ---------- เมนู / เราท์เตอร์ ---------- */
 const NAV = {
-  student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['history', 'ประวัติและคะแนน', 'award'], ['scores', 'ผลสอบก่อน-หลังเรียน', 'chart']],
-  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-vreport', 'รายงานวิดีโอ', 'play'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
+  student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['history', 'ประวัติและคะแนน', 'award'], ['scores', 'ผลสอบก่อน-หลังเรียน', 'chart'], ['rc-hist', 'ผลอ่านรายตัวอักษร', 'mic']],
+  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-vreport', 'รายงานวิดีโอ', 'play'], ['t-readrep', 'อ่านรายตัวอักษร', 'mic'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
 };
-const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 'video': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
+const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 'video': 'lessons', 'charread': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
 
 function renderNav() {
   const nav = $('#nav'), chip = $('#userchip'), burger = $('#burger');
@@ -1074,6 +1095,7 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm" data-act="listen" data-k="v" data-i="${i}">${ic('sound')} ฟังเสียง</button>
         <button class="btn sm sec" data-act="listen" data-k="v" data-i="${i}">${ic('repeat')} ฟังซ้ำ</button>
         <button class="btn sm rec" data-act="qrec" data-k="v" data-i="${i}">${ic('mic')} บันทึกเสียง</button>
+        <button class="btn sm" data-act="rcOpen" data-k="v" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button>
       </div>
       <button class="btn sm sec qplay hidden" data-act="qplay" data-key="v${i}">${ic('play')} ฟังเสียงของฉัน</button>
     </div>`).join('');
@@ -1082,7 +1104,8 @@ VIEWS.lesson = async (el, p, live) => {
       <div class="grow"><div class="hz sent hanzi">${esc(s.hanzi)}</div><div class="py">${pyHtml(s.pinyin)} ${toneBadges(s.tones)}</div><div class="muted">${esc(s.meaning)}</div></div>
       <div class="row"><button class="btn sm" data-act="listen" data-k="s" data-i="${i}">${ic('sound')} ฟัง</button>
         <button class="btn sm rec" data-act="qrec" data-k="s" data-i="${i}">${ic('mic')} บันทึก</button>
-        <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button></div>
+        <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button>
+        <button class="btn sm" data-act="rcOpen" data-k="s" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button></div>
     </div>`).join('');
   const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
   const exCard = (type, n, desc, count) => `<div class="card"><span class="chip">แบบฝึกหัดที่ ${n}</span><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
@@ -3812,6 +3835,291 @@ ACTIONS.vRepRow = async el => {
     <p><b>${esc(d.videoTitle)}</b> · <span class="hanzi">${esc(d.lessonTitle)}</span><br><span class="muted small">เริ่ม ${esc(d.startedAt)} · จบ ${esc(d.endedAt || '–')} · ดูถึง ${d.watchedPct}% · ${d.status === 'completed' ? 'ดูจบแล้ว' : 'กำลังดู'}</span></p>
     <div class="row mb"><span class="chip">ตอบถูก ${d.correct}/${d.total}</span><span class="chip">ถูกครั้งแรก ${d.firstTry}</span><span class="chip ${d.wrong ? 'warn' : ''}">ตอบผิด ${d.wrong} ครั้ง</span></div>
     <div class="table-wrap"><table><thead><tr><th class="num">ข้อ</th><th>เวลา</th><th>คำถาม</th><th class="num">ตอบผิด</th><th>ผล</th></tr></thead><tbody>${d.questions.map((q, i) => `<tr><td class="num">${i + 1}</td><td>${mmss(q.ts)}</td><td class="wrap-cell hanzi">${esc(q.question).slice(0, 120)}</td><td class="num">${q.wrong}</td><td>${q.answered ? (q.firstTry ? '<span class="chip ok">ถูกครั้งแรก</span>' : '<span class="chip warn">ถูกหลังตอบผิด</span>') : '<span class="chip grey">ยังไม่ตอบ</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+};
+
+/* =====================================================================
+   ส่วนที่ 11: ตรวจการอ่านออกเสียงรายตัวอักษร (✓ / ✗ ทีละตัว, อ่านซ้ำเฉพาะตัวที่ผิด)
+   นักเรียน: VIEWS.charread / VIEWS['rc-hist']    ครู: VIEWS['t-readrep']
+   ใช้ Rec / Analyzer / TTS / AudioPlay ที่มีอยู่ ไม่แก้ระบบแบบฝึกหัดเดิม
+   ===================================================================== */
+const RC_ST = { ok: ['✓', 'อ่านถูก'], wrong: ['✗', 'อ่านผิด'], pending: ['?', 'รอตรวจสอบ'], unread: ['•', 'รออ่าน'] };
+const RC = { s: null, sel: null, phase: 'idle', cap: null, last: null, urls: {}, readonly: false, busy: false, upFail: 0, ups: [], p: {} };
+const rcPct = v => String(Math.round(Number(v || 0) * 100) / 100);
+const rcToneCell = c => {
+  if (c.tone === null || c.tone === undefined) return '<span class="muted">–</span>';
+  const exp = `<span class="tonebadge t${c.tone}">${TONE_NAME[c.tone]}</span>`;
+  if (c.toneScore === null || c.toneScore === undefined) return `${exp} <span class="muted small">วัดไม่ได้</span>`;
+  const det = c.toneDetected === null || c.toneDetected === undefined ? '' : `→ <span class="tonebadge t${c.toneDetected}">${TONE_NAME[c.toneDetected]}</span>`;
+  return `${exp} ${det} <span class="chip ${c.toneScore >= 60 ? 'ok' : 'warn'}">${c.toneScore}</span>`;
+};
+
+VIEWS.charread = async (el, p, live) => {
+  let s;
+  if (p.sessionId) { s = await callA('rcGetSession', [{ sessionId: p.sessionId }], { text: 'กำลังโหลดผลการอ่าน...' }); }
+  else s = await callA('rcStart', [{ lessonId: p.lessonId, itemKey: p.itemKey, fresh: !!p.fresh }], { text: 'กำลังเตรียมการตรวจรายตัวอักษร...' });
+  if (!live()) return;
+  Object.assign(RC, { s, sel: null, phase: 'idle', cap: null, last: null, urls: {}, readonly: s.status === 'closed', busy: false, upFail: 0, ups: [], p });
+  drawRC();
+};
+
+function rcBoxes(s) {
+  return `<div class="rcline" role="list" aria-label="ผลการอ่านรายตัวอักษร">${s.chars.map(c => `<button type="button" role="listitem" class="rcb ${c.status}${RC.sel === c.idx ? ' sel' : ''}" data-act="rcPick" data-i="${c.idx}" aria-label="${esc(c.c)} ${RC_ST[c.status][1]}">
+      <span class="rpy">${esc(c.pinyin || '')}</span><span class="rz hanzi">${esc(c.c)}</span><span class="rmk">${RC_ST[c.status][0]}</span>
+      <span class="rsc">${c.status === 'ok' ? '1 คะแนน' : c.status === 'wrong' ? '0 คะแนน' : c.status === 'pending' ? 'รอตรวจสอบ' : 'รออ่าน'}</span></button>`).join('')}</div>`;
+}
+function rcSummaryHtml(s) {
+  const m = s.summary;
+  return `<div class="grid g3 rcsum">
+      <div class="card kpi"><div class="ico">${ic('check')}</div><div><div class="v">${m.score} / ${m.total}</div><div class="l">คะแนนรวม (ตัวละ 1 คะแนน)</div></div></div>
+      <div class="card kpi"><div class="ico">${ic('award')}</div><div><div class="v">${rcPct(m.percent)}%</div><div class="l">ร้อยละความถูกต้อง</div></div></div>
+      <div class="card kpi"><div class="ico">${ic('repeat')}</div><div><div class="v">${m.retries}</div><div class="l">จำนวนครั้งที่อ่านซ้ำ</div></div></div></div>
+    <div class="row mt"><span class="chip">ทั้งหมด ${m.total} ตัว</span><span class="chip ok">ถูก ${m.correct}</span><span class="chip bad">ผิด ${m.wrong}</span>
+      ${m.pending ? `<span class="chip warn">รอตรวจสอบ ${m.pending}</span>` : ''}${m.unread ? `<span class="chip grey">ยังไม่ได้อ่าน ${m.unread}</span>` : ''}</div>
+    <p class="muted small">คะแนนรวม = จำนวนตัวอักษรที่อ่านถูก ÷ จำนวนตัวอักษรทั้งหมด × 100 = ${m.correct} ÷ ${m.total} × 100 = <b>${rcPct(m.percent)}%</b></p>`;
+}
+function rcDetailTable(s) {
+  return `<div class="table-wrap"><table><thead><tr><th>ตัวอักษร</th><th>พินอิน</th><th>ผลอ่าน (จากการถอดเสียง)</th><th class="num">คะแนน</th><th>ระบบได้ยินเป็น</th><th>วรรณยุกต์ (เบื้องต้น จากระดับเสียง)</th><th class="num">ครั้งที่อ่าน</th></tr></thead><tbody>
+    ${s.chars.map(c => `<tr><td class="hanzi" style="font-size:1.4rem">${esc(c.c)}</td><td>${esc(c.pinyin || '–')}</td>
+      <td><span class="rcflag ${c.status}">${RC_ST[c.status][0]} ${RC_ST[c.status][1]}</span></td><td class="num">${c.status === 'ok' ? 1 : 0}</td>
+      <td class="hanzi">${esc(c.recognized || '–')}</td><td>${rcToneCell(c)}</td><td class="num">${c.attempts}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted small">ช่อง ✓/✗ ตัดสินจากข้อความที่ระบบรู้จำเสียงได้ แยกจากคอลัมน์วรรณยุกต์ซึ่งเป็นคะแนนเบื้องต้นจากเส้นระดับเสียง (ไม่ใช้ตัดสิน ✓/✗)</p>`;
+}
+function rcHistoryHtml(s) {
+  const h = (s.history || []).slice().reverse();
+  if (!h.length) return '<p class="muted small">ยังไม่มีประวัติการอ่าน</p>';
+  return `<div class="table-wrap"><table><thead><tr><th class="num">ครั้งที่</th><th>เวลา</th><th>ที่อ่าน</th><th>ผล</th><th>ได้ยินว่า</th><th class="num">ถูกรวมหลังครั้งนี้</th><th></th></tr></thead><tbody>
+    ${h.map(a => {
+      const what = a.scope === 'all' ? 'ทั้งข้อความ' : `เฉพาะตัว <b class="hanzi">${esc((s.chars[a.charIdx[0]] || {}).c || '')}</b>`;
+      const res = a.results.filter(r => !r.keep).map(r => `<span class="hanzi rcmini ${r.s}">${esc(r.c)}${RC_ST[r.s] ? RC_ST[r.s][0] : ''}</span>`).join('');
+      const playable = RC.urls[a.attemptId] || a.audioId;
+      return `<tr><td class="num">${a.seq}</td><td>${esc(a.createdAt)}</td><td>${what}</td><td>${res}</td><td class="hanzi">${esc(a.transcript || '–')}</td><td class="num">${a.correctAfter}/${s.summary.total}</td>
+        <td>${playable ? `<button class="btn sm sec" data-act="rcPlay" data-att="${esc(a.attemptId)}" data-aid="${esc(a.audioId || '')}">${ic('play')} ฟัง</button>` : ''}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function rcLastHtml() {
+  const a = RC.last; if (!a) return '';
+  const notes = (a.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+  const items = a.items.filter(x => !x.keep);
+  const fb = items.filter(x => x.n && x.s !== 'ok').map(x => `<li><b class="hanzi">${esc(x.c)}</b>: ${esc(x.n)}</li>`).join('');
+  const prov = a.provider === 'azure' ? 'Azure Speech (รายคำ)' : a.provider === 'speech-recognition' ? 'ระบบรู้จำเสียง (Speech Recognition) + จัดแนวลำดับ' : 'ยังไม่มีผลถอดเสียง';
+  const bad = a.items.filter(x => !x.keep && x.s === 'wrong').length, pend = a.items.filter(x => !x.keep && x.s === 'pending').length;
+  const tone = items.filter(x => x.t !== null && x.t !== undefined && x.t < 60 && x.te).map(x => `<li><b class="hanzi">${esc(x.c)}</b> ควรเป็น ${TONE_NAME[x.te]}${x.td === null || x.td === undefined ? '' : ' แต่ตรวจพบ ' + TONE_NAME[x.td]} (เบื้องต้น)</li>`).join('');
+  return `<div class="card mt"><h3>ผลการตรวจครั้งล่าสุด</h3>
+    <p class="small">ที่มาของผล: <b>${prov}</b>${a.transcript ? ` · ระบบได้ยินว่า: <b class="hanzi">${esc(a.transcript)}</b>` : ''}</p>
+    ${a.silent || a.unreliable ? `<div class="notice warn small">ยังตัดสินไม่ได้อย่างน่าเชื่อถือ จึงแสดง “รอตรวจสอบ” — ไม่ได้ให้คะแนนและไม่ถือว่าผิด ลองอ่านใหม่ได้เลย</div>` : ''}
+    <div class="row"><span class="chip ${bad ? 'bad' : 'ok'}">ผิดครั้งนี้ ${bad} ตัว</span>${pend ? `<span class="chip warn">รอตรวจสอบ ${pend} ตัว</span>` : ''}</div>
+    ${notes || fb ? `<ul class="fb">${notes}${fb}</ul>` : ''}
+    ${tone ? `<div class="mt"><b class="small">วรรณยุกต์ที่ควรฝึก (คะแนนเบื้องต้นจากระดับเสียง ไม่ใช่การตัดสินเด็ดขาด)</b><ul class="fb">${tone}</ul></div>` : ''}</div>`;
+}
+
+function drawRC() {
+  const el = $('#app'), s = RC.s; if (!s) return;
+  const sel = RC.sel !== null ? s.chars[RC.sel] : null, recording = Rec.active, n = s.chars.length;
+  const can = !RC.readonly && !RC.busy;
+  const srNote = Rec.srSupported() ? '' : `<div class="notice warn small mt">เบราว์เซอร์นี้ไม่รองรับการรู้จำเสียง — ระบบจะแสดง “รอตรวจสอบ” แทน ✓/✗ ที่เชื่อถือได้ (แนะนำ Google Chrome บน Android/Windows/Mac)</div>`;
+  const ctrl = `<div class="row rcctrl">
+      <button class="btn sec" data-act="rcListen" ${can ? '' : 'disabled'}>${ic('sound')} ฟังเสียงตัวอย่าง${sel ? ' (ตัวนี้)' : ''}</button>
+      ${recording ? `<button class="btn rec live" data-act="rcStop">${ic('stop')} หยุดบันทึกเสียง</button>`
+        : `<button class="btn" data-act="rcRec" ${can ? '' : 'disabled'}>${ic('mic')} ${sel ? 'เริ่มอ่านตัวนี้' : (s.summary.attempts ? 'เริ่มอ่านทั้งข้อความอีกครั้ง' : 'เริ่มอ่าน')}</button>`}
+      ${RC.phase === 'recorded' && !recording ? `<button class="btn sec" data-act="rcMine">${ic('play')} ฟังเสียงที่บันทึก</button><button class="btn sec" data-act="rcAgain">${ic('repeat')} อ่านซ้ำ (ทิ้งเสียงนี้)</button>` : ''}
+      <button class="btn ${RC.phase === 'recorded' ? 'pulse' : ''}" data-act="rcCheck" ${RC.phase === 'recorded' && can ? '' : 'disabled'}>${ic('check')} ตรวจสอบผลการอ่าน</button>
+      <button class="btn sec" data-act="rcScore">${ic('award')} ดูคะแนน</button></div>`;
+  const hint = RC.readonly ? 'รอบนี้ปิดแล้ว (ดูย้อนหลังเท่านั้น)'
+    : recording ? '🔴 กำลังบันทึก... อ่านออกเสียงแล้วกด “หยุดบันทึกเสียง”'
+    : RC.phase === 'recorded' ? 'บันทึกแล้ว — กด “ตรวจสอบผลการอ่าน” (หรือฟังเสียงตัวเอง / อ่านซ้ำ)'
+    : sel ? `โหมดอ่านซ้ำเฉพาะตัว “${sel.c}” — ฟังเสียงตัวอย่าง แล้วกด “เริ่มอ่านตัวนี้”`
+    : s.summary.attempts ? 'กดตัวอักษรที่เป็น ✗ หรือ ? เพื่ออ่านซ้ำเฉพาะตัวนั้น' : 'กด “ฟังเสียงตัวอย่าง” แล้วกด “เริ่มอ่าน” อ่านทั้งข้อความ จากนั้นกด “หยุดบันทึกเสียง”';
+  const selPanel = sel ? `<div class="card rcsel mt"><div class="row between"><b>โหมดอ่านซ้ำเฉพาะตัว</b><button class="btn sm sec" data-act="rcUnpick">${ic('x')} กลับไปอ่านทั้งข้อความ</button></div>
+      <div class="center"><div class="hz xl hanzi">${esc(sel.c)}</div><div class="py">${pyHtml(sel.pinyin || '')}</div>${sel.tone !== null ? `<div>${toneBadges([sel.tone])}</div>` : ''}
+        <div class="rcflag ${sel.status}">${RC_ST[sel.status][0]} ${RC_ST[sel.status][1]}${sel.recognized ? ` · ระบบได้ยินเป็น “${esc(sel.recognized)}”` : ''} · อ่านมาแล้ว ${sel.attempts} ครั้ง</div></div></div>` : '';
+  el.innerHTML = `<div class="practice-stage">
+    <div class="row between"><button class="btn sec sm" data-act="rcExit">${ic('left')} ออก</button><span class="chip hanzi">${esc(s.lessonTitle)}</span>${speedButtons()}</div>
+    <div class="card center mt"><div class="muted">${esc(s.meaning)}</div>
+      ${rcBoxes(s)}
+      <div class="py">${pyHtml(s.pinyin)}</div>
+      <p class="rclegend small"><span class="rcflag ok">✓ อ่านถูก (1 คะแนน)</span> <span class="rcflag wrong">✗ อ่านผิด (0 คะแนน)</span> <span class="rcflag pending">? รอตรวจสอบ</span> <span class="rcflag unread">• รออ่าน</span></p>
+      ${ctrl}<p class="muted small" id="rcHint" role="status" aria-live="polite">${hint}</p></div>
+    ${srNote}${selPanel}
+    <div class="card mt" id="rcScoreBox"><h3>สรุปคะแนน${s.summary.complete ? '' : ' (ยังอ่านไม่ครบ)'}</h3>${rcSummaryHtml(s)}
+      ${RC.readonly ? '' : `<div class="row mt"><button class="btn sm sec" data-act="rcFresh">${ic('repeat')} เริ่มรอบใหม่ (เก็บประวัติรอบนี้ไว้)</button></div>`}</div>
+    <div id="rcLast">${rcLastHtml()}</div>
+    <details class="card mt" id="rcDetail"><summary><b>ผลรายตัวอักษรและประวัติการอ่านทุกครั้ง</b></summary><div class="mt">${rcDetailTable(s)}<h4>ประวัติการอ่าน (${s.history.length} ครั้ง)</h4>${rcHistoryHtml(s)}</div></details>
+    <details class="mt small"><summary>วิธีตรวจและข้อจำกัด</summary><p>ระบบนำเสียงของคุณไปถอดเป็นข้อความ (Speech Recognition ภาษาจีนกลาง) แล้วจัดแนวกับข้อความต้นฉบับทีละตัวอักษร ตัวที่ตรงเป็น ✓ ส่วนวรรณยุกต์วัดแยกจากเส้นระดับเสียงจริงของไฟล์เสียง เป็นคะแนนเบื้องต้นเท่านั้น <b>ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ</b> และอาจคลาดเคลื่อนเมื่อมีเสียงรบกวนหรือไมโครโฟนคุณภาพต่ำ ถ้าระบบไม่แน่ใจ จะแสดง “รอตรวจสอบ” และให้อ่านซ้ำ ตัวที่ได้ ✓ แล้วจะไม่ถูกหักคะแนน ไฟล์เสียงของทุกครั้งที่อ่านถูกเก็บให้ครูตรวจสอบ</p></details>
+  </div>`;
+}
+
+ACTIONS.rcPick = el => {
+  if (Rec.active || RC.busy) { toast('กรุณากดหยุดบันทึกก่อน', 'warn'); return; }
+  const c = RC.s.chars[+el.dataset.i]; if (!c) return;
+  if (RC.s.status === 'closed') return;
+  if (c.status === 'ok') { toast(`“${c.c}” อ่านถูกแล้ว ได้ 1 คะแนน 👍`, 'ok'); return; }
+  if (c.status === 'unread') { toast('ตัวนี้ยังไม่ได้อ่าน — กด “เริ่มอ่าน” เพื่ออ่านทั้งข้อความก่อน', 'warn'); return; }
+  RC.sel = c.idx; RC.cap = null; RC.phase = 'idle'; drawRC(); window.scrollTo({ top: $('#rcHint') ? $('#rcHint').offsetTop - 120 : 0, behavior: 'smooth' });
+};
+ACTIONS.rcUnpick = () => { if (Rec.active) return; RC.sel = null; RC.cap = null; RC.phase = 'idle'; drawRC(); };
+ACTIONS.rcListen = async () => {
+  const s = RC.s, sel = RC.sel !== null ? s.chars[RC.sel] : null;
+  await TTS.speak(sel ? sel.c : s.text, null);
+};
+ACTIONS.rcRec = async () => {
+  if (RC.busy || RC.readonly) return;
+  if (Rec.active) return ACTIONS.rcStop();
+  RC.cap = null;
+  const n = RC.s.chars.length;
+  try { await Rec.start(RC.sel === null ? Math.min(40, 8 + n * 2) : 6, () => ACTIONS.rcStop()); }
+  catch (e) { toast(e.message, 'err', 9000); return; }
+  RC.phase = 'recording'; drawRC();
+};
+ACTIONS.rcStop = async () => {
+  if (!Rec.active) return;
+  const cap = await Rec.stop();
+  if (!cap || cap.durationSec < 0.3 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); RC.phase = 'idle'; drawRC(); return; }
+  cap.reqId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   // รหัสคำขอ: ส่งซ้ำด้วยรหัสเดิมจะไม่นับคะแนนซ้ำ
+  cap.url = URL.createObjectURL(cap.blob);
+  RC.cap = cap; RC.phase = 'recorded';
+  if (S.view === 'charread') drawRC();
+};
+ACTIONS.rcMine = async () => { if (RC.cap) await AudioPlay.play(RC.cap.url, 1); };
+ACTIONS.rcAgain = async () => { if (Rec.active) return; RC.cap = null; RC.phase = 'idle'; await ACTIONS.rcRec(); };
+ACTIONS.rcCheck = async () => {
+  if (RC.busy || Rec.active) return;
+  if (!RC.cap) { toast('กรุณากด “เริ่มอ่าน” และ “หยุดบันทึกเสียง” ก่อน', 'warn'); return; }
+  RC.busy = true; loading(true, 'กำลังวิเคราะห์เสียงและตรวจสอบผลการอ่าน...');
+  const cap = RC.cap, sel = RC.sel;
+  try {
+    let an;
+    try { an = await Analyzer.analyze(cap.blob, RC.s.azure); }
+    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ (' + (e.message || e) + ') ลองบันทึกใหม่', 'err', 7000); return; }
+    const payload = { sessionId: RC.s.sessionId, reqId: cap.reqId, scope: sel === null ? 'all' : 'char', alts: cap.alts, srStatus: cap.srStatus, features: an.features, wav: an.wav || undefined };
+    if (sel !== null) payload.idx = sel;
+    const r = await callA('rcSubmit', [payload], { silent: true });
+    RC.s = r; RC.last = r.assessed || RC.last;
+    if (r.attemptId && !r.duplicate) { RC.urls[r.attemptId] = cap.url; rcUpload(r.attemptId, cap); }
+    RC.cap = null; RC.phase = 'idle';
+    if (sel !== null) {
+      const c = r.chars[sel];
+      if (c.status === 'ok') { toast(`✓ อ่าน “${c.c}” ถูกแล้ว! ได้ 1 คะแนน`, 'ok', 5000); RC.sel = null; }
+      else if (c.status === 'pending') toast('ระบบยังตัดสินไม่ได้ — ลองอ่านซ้ำอีกครั้ง', 'warn', 5000);
+      else toast(`ยังไม่ถูก ลองฟังเสียงตัวอย่างแล้วอ่าน “${c.c}” อีกครั้ง`, 'warn', 5000);
+    } else if (r.summary.complete && r.summary.wrong === 0 && r.summary.pending === 0) toast('อ่านถูกครบทุกตัวอักษร 🎉', 'ok', 5000);
+  } catch (e) { /* call() แสดงข้อความแล้ว: เก็บเสียงไว้ ส่งซ้ำด้วยรหัสเดิมได้ */ }
+  finally { loading(false); RC.busy = false; if (S.view === 'charread') drawRC(); }
+};
+function rcUpload(attId, cap) {
+  const job = (async () => {
+    const b64 = await blobB64(cap.blob);
+    for (let i = 0; i < 2; i++) {
+      try { await callA('rcSaveAudio', [{ attemptId: attId, mime: cap.mime, b64 }], { silent: true, quiet: true }); return; }
+      catch (e) { if (e && e.code === 'SAVED') return; await sleep(1500); }
+    }
+    RC.upFail++;
+  })().catch(() => { RC.upFail++; });
+  RC.ups.push(job);
+}
+ACTIONS.rcPlay = async el => {
+  try {
+    const u = RC.urls[el.dataset.att] || (el.dataset.aid ? await AudioPlay.url(el.dataset.aid) : null);
+    if (u) await AudioPlay.play(u, 1);
+  } catch (e) { toast('เล่นไฟล์เสียงไม่สำเร็จ: ' + e.message, 'err'); }
+};
+ACTIONS.rcScore = () => { const d = $('#rcDetail'); if (d) d.open = true; const b = $('#rcScoreBox'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+ACTIONS.rcExit = async () => {
+  if (Rec.active) Rec.abort();
+  await Promise.allSettled(RC.ups);
+  goBack();
+};
+ACTIONS.rcFresh = async () => {
+  if (Rec.active || RC.busy) return;
+  if (!(await confirmBox('เริ่มรอบใหม่', 'รอบนี้จะถูกปิดและเก็บไว้ในประวัติ แล้วเริ่มอ่านรอบใหม่ตั้งแต่ต้น ต้องการดำเนินการหรือไม่?', 'เริ่มรอบใหม่'))) return;
+  await Promise.allSettled(RC.ups);
+  go('charread', { lessonId: RC.s.lessonId, itemKey: RC.s.itemKey, fresh: true }, false);
+};
+ACTIONS.rcOpen = el => {
+  const it = lessonItem(el.dataset.k, +el.dataset.i), d = S.lessonData;
+  if (!it || !d) return;
+  go('charread', { lessonId: d.lesson.lessonId, itemKey: (el.dataset.k === 'v' ? 'v:' : 's:') + it.id });
+};
+
+/* ---------- ประวัติการอ่านรายตัวอักษรของนักเรียน ---------- */
+VIEWS['rc-hist'] = async (el, p, live) => {
+  const h = await callA('getReadHistory', [{ limit: 100 }]);
+  if (!live()) return;
+  el.innerHTML = `<div class="section-title"><h2>${ic('mic')} ผลการอ่านรายตัวอักษรของฉัน</h2></div>
+    ${h.length ? `<div class="table-wrap"><table><thead><tr><th>เวลา</th><th>บทเรียน</th><th>ข้อความ</th><th class="num">ถูก/ทั้งหมด</th><th class="num">%</th><th class="num">อ่านซ้ำ</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${h.map(x => `<tr><td>${esc(x.updatedAt)}</td><td class="hanzi wrap-cell">${esc(x.lessonTitle)}</td><td class="hanzi">${esc(x.text)}</td><td class="num">${x.correct}/${x.total}</td><td class="num">${scoreChip(x.percent)}</td><td class="num">${x.retries}</td>
+        <td>${x.status === 'closed' ? '<span class="chip grey">ปิดแล้ว</span>' : x.status === 'completed' ? '<span class="chip ok">อ่านครบ</span>' : '<span class="chip warn">กำลังอ่าน</span>'}</td>
+        <td><button class="btn sm sec" data-act="rcHistOpen" data-sid="${esc(x.sessionId)}">${ic('book')} เปิดดู</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ยังไม่มีประวัติ — เปิดบทเรียนแล้วกดปุ่ม “ตรวจรายตัวอักษร” ที่คำศัพท์หรือประโยค</div>'}`;
+};
+ACTIONS.rcHistOpen = el => go('charread', { sessionId: el.dataset.sid });
+
+/* =====================================================================
+   ครู: รายงานการอ่านรายตัวอักษร
+   ===================================================================== */
+T.rr = { d: null, f: {} };
+VIEWS['t-readrep'] = async () => { await loadRR(); };
+async function loadRR() {
+  const [ls, r] = await Promise.all([callA('getLessons'), callA('getReadReport', [T.rr.f])]).catch(() => [null, null]);
+  if (!r) return;
+  T.lessons = ls; T.rr.d = r;
+  const f = T.rr.f;
+  $('#app').innerHTML = `<div class="section-title"><h2>${ic('mic')} รายงานการอ่านรายตัวอักษร</h2></div>
+    <form class="card" data-submit="tRRSearch"><div class="field-row">
+      <div><label>รหัสนักเรียน / ชื่อ</label><input name="q" value="${esc(f.q || '')}"></div>
+      <div><label>ระดับชั้น</label><select name="grade">${gradeOpts(f.grade)}</select></div>
+      <div><label>ห้อง</label><input name="room" type="number" min="1" max="99" value="${esc(f.room || '')}"></div>
+      <div><label>บทเรียน</label><select name="lessonId"><option value="">ทั้งหมด</option>${ls.map(l => `<option value="${esc(l.lessonId)}" ${f.lessonId === l.lessonId ? 'selected' : ''}>${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
+      <div><label>ตั้งแต่วันที่</label><input name="dateFrom" type="date" value="${esc(f.dateFrom || '')}"></div>
+      <div><label>ถึงวันที่</label><input name="dateTo" type="date" value="${esc(f.dateTo || '')}"></div>
+      <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
+    <div id="rrBox" class="mt"></div>`;
+  drawRR();
+}
+FORMS.tRRSearch = async f => {
+  T.rr.f = { q: f.q.value.trim(), grade: f.grade.value, room: f.room.value.trim(), lessonId: f.lessonId.value, dateFrom: f.dateFrom.value, dateTo: f.dateTo.value };
+  await loadRR();
+};
+function drawRR() {
+  const box = $('#rrBox'), d = T.rr.d; if (!box || !d) return;
+  const tt = d.totals, tn = ['', 'เสียง 1 (สูงระดับ ˉ)', 'เสียง 2 (ขึ้น ˊ)', 'เสียง 3 (ต่ำ/ลงขึ้น ˇ)', 'เสียง 4 (ตกลง ˋ)'];
+  const pc = v => v === null || v === undefined ? '–' : v + '%';
+  box.innerHTML = `<div class="row mb"><span class="chip">นักเรียน ${tt.students} คน</span><span class="chip">รอบการอ่าน ${tt.sessions}</span><span class="chip">อ่านทั้งหมด ${tt.attempts} ครั้ง</span>
+      <span class="chip ok">คะแนนเฉลี่ย ${rcPct(tt.avgPercent)}%</span><span class="chip ${tt.retries ? 'warn' : ''}">อ่านซ้ำรวม ${tt.retries} ครั้ง</span>
+      <div class="grow"></div><button class="btn sec sm" data-act="rrCsv">${ic('download')} ดาวน์โหลด CSV</button></div>
+    <div class="grid g2">
+      <div class="card"><h3>ตัวอักษรที่นักเรียนอ่านผิดบ่อย</h3>${d.topWrong.length ? `<div class="rrchars">${d.topWrong.map(c => `<div class="rrch" title="ผิด ${c.wrong} จาก ${c.reads} ครั้ง (${c.rate}%) · ${c.students} คน"><span class="hanzi">${esc(c.c)}</span><b>${c.wrong}</b><small>${c.rate}% · ${c.students} คน</small></div>`).join('')}</div>` : '<p class="muted small">ยังไม่มีข้อมูล</p>'}</div>
+      <div class="card"><h3>วรรณยุกต์ที่นักเรียนมีปัญหา</h3><div class="table-wrap"><table><thead><tr><th>เสียง</th><th class="num">ครั้งที่ตรวจ</th><th class="num">ตัวอักษรผิด</th><th class="num">วัดระดับเสียงได้</th><th class="num">ต่ำกว่าเกณฑ์*</th></tr></thead><tbody>
+        ${d.tones.map(t => `<tr><td><span class="tonebadge t${t.tone}">${tn[t.tone]}</span></td><td class="num">${t.events}</td><td class="num">${t.wrong} (${pc(t.wrongRate)})</td><td class="num">${t.measured}</td><td class="num">${t.weak} (${pc(t.weakRate)})</td></tr>`).join('')}</tbody></table></div>
+        <p class="muted small">* วัดจากเส้นระดับเสียงจริง เป็นคะแนนเบื้องต้น ไม่ใช่การตัดสินเด็ดขาด</p></div></div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>คะแนนเฉลี่ยรายห้อง</h3>${d.byRoom.length ? `<div class="table-wrap"><table><thead><tr><th>ชั้น/ห้อง</th><th class="num">นักเรียน</th><th class="num">คะแนนเฉลี่ย %</th><th class="num">อ่านซ้ำ</th></tr></thead><tbody>${d.byRoom.map(r => `<tr><td>${esc(r.grade)}/${esc(r.room)}</td><td class="num">${r.students}</td><td class="num">${scoreChip(r.avgPercent)}</td><td class="num">${r.retries}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">ยังไม่มีข้อมูล</p>'}</div>
+      <div class="card"><h3>คะแนนเฉลี่ยแต่ละบทเรียน</h3>${d.byLesson.length ? `<div class="table-wrap"><table><thead><tr><th>บทเรียน</th><th class="num">นักเรียน</th><th class="num">คะแนนเฉลี่ย %</th><th class="num">อ่านซ้ำ</th></tr></thead><tbody>${d.byLesson.map(r => `<tr><td class="hanzi wrap-cell">${esc(r.lessonTitle)}</td><td class="num">${r.students}</td><td class="num">${scoreChip(r.avgPercent)}</td><td class="num">${r.retries}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">ยังไม่มีข้อมูล</p>'}</div></div>
+    <div class="card mt"><h3>คะแนนการอ่านรายบุคคล</h3>${d.byStudent.length ? `<div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>ชั้น/ห้อง</th><th class="num">ข้อที่อ่าน</th><th class="num">ถูก/ทั้งหมด (ตัวอักษร)</th><th class="num">คะแนนเฉลี่ย %</th><th class="num">อ่านซ้ำ</th></tr></thead><tbody>
+      ${d.byStudent.map(r => `<tr><td>${esc(r.studentId)}</td><td>${esc(r.name)}</td><td>${esc(r.grade)}/${esc(r.room)}</td><td class="num">${r.items}</td><td class="num">${r.correct}/${r.total}</td><td class="num">${scoreChip(r.avgPercent)}</td><td class="num">${r.retries}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">ยังไม่มีข้อมูล</p>'}</div>
+    <div class="card mt"><h3>ประวัติการฝึกอ่านย้อนหลัง (คลิกแถวเพื่อดูรายตัวอักษรและฟังเสียง)</h3>${d.sessions.length ? `<div class="table-wrap"><table><thead><tr><th>เวลา</th><th>รหัส</th><th>ชื่อ</th><th>ชั้น/ห้อง</th><th>บทเรียน</th><th>ข้อความ</th><th class="num">ถูก/ทั้งหมด</th><th class="num">%</th><th class="num">อ่านซ้ำ</th><th>สถานะ</th></tr></thead><tbody>
+      ${d.sessions.map(s => `<tr class="click" data-act="rrRow" data-sid="${esc(s.sessionId)}"><td>${esc(s.updatedAt)}</td><td>${esc(s.studentId)}</td><td>${esc(s.studentName)}</td><td>${esc(s.grade)}/${esc(s.room)}</td><td class="hanzi">${esc(s.lessonTitle)}</td><td class="hanzi">${esc(s.text)}</td><td class="num">${s.correct}/${s.total}</td><td class="num">${scoreChip(s.percent)}</td><td class="num">${s.retries}</td><td>${s.status === 'closed' ? '<span class="chip grey">ปิดแล้ว</span>' : s.status === 'completed' ? '<span class="chip ok">อ่านครบ</span>' : '<span class="chip warn">กำลังอ่าน</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">ยังไม่มีการฝึกอ่านตามเงื่อนไข</p>'}</div>`;
+}
+ACTIONS.rrRow = async el => {
+  const d = await callA('getReadSessionDetail', [{ sessionId: el.dataset.sid }]).catch(() => null);
+  if (!d) return;
+  RC.urls = RC.urls || {};
+  const hist = (d.history || []).map(a => {
+    const what = a.scope === 'all' ? 'ทั้งข้อความ' : `เฉพาะตัว ${esc((d.chars[a.charIdx[0]] || {}).c || '')}`;
+    const res = a.results.filter(r => !r.keep).map(r => `<span class="hanzi rcmini ${r.s}">${esc(r.c)}${RC_ST[r.s] ? RC_ST[r.s][0] : ''}</span>`).join('');
+    return `<tr><td class="num">${a.seq}</td><td>${esc(a.createdAt)}</td><td>${what}</td><td>${res}</td><td class="hanzi">${esc(a.transcript || '–')}</td><td>${esc(a.provider)}</td><td class="num">${a.correctAfter}/${d.summary.total}</td>
+      <td>${a.audioId ? `<button class="btn sm sec" data-act="playAudio" data-id="${esc(a.audioId)}">${ic('play')} ฟัง</button>` : '<span class="muted small">ไม่มีไฟล์เสียง</span>'}</td></tr>`;
+  }).join('');
+  openModal(`<div class="modal-head"><h3>${esc(d.studentName)} <span class="chip">${esc(d.grade)}/${esc(d.room)}</span> <span class="chip">รหัส ${esc(d.studentId)}</span></h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <p><span class="hanzi">${esc(d.lessonTitle)}</span> · <b class="hanzi">${esc(d.text)}</b> <span class="muted small">${esc(d.pinyin)}</span></p>
+    ${rcSummaryHtml(d)}<h4>รายตัวอักษร</h4>${rcDetailTable(d)}
+    <h4>ประวัติการอ่านทุกครั้ง</h4><div class="table-wrap"><table><thead><tr><th class="num">ครั้งที่</th><th>เวลา</th><th>ที่อ่าน</th><th>ผล</th><th>ได้ยินว่า</th><th>ที่มา</th><th class="num">ถูกรวม</th><th>เสียง</th></tr></thead><tbody>${hist}</tbody></table></div>`);
+};
+ACTIONS.rrCsv = () => {
+  const d = T.rr.d; if (!d || !d.sessions.length) { toast('ไม่มีข้อมูล', 'warn'); return; }
+  const head = ['รหัสนักเรียน', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'บทเรียน', 'ข้อความที่อ่าน', 'จำนวนตัวอักษรทั้งหมด', 'อ่านถูก', 'อ่านผิด', 'รอตรวจสอบ', 'คะแนนรวม', 'ร้อยละ', 'อ่านซ้ำ (ครั้ง)', 'สถานะ', 'วันที่เวลา'];
+  const csvSafe = v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v);
+  downloadFile('read-chars-report.csv', 'text/csv;charset=utf-8', toCsv(head, d.sessions.map(s => [s.studentId, s.studentName, s.grade, s.room, s.lessonTitle, s.text, s.total, s.correct, s.wrong, s.pending, s.score, s.percent, s.retries, s.status, s.updatedAt].map(csvSafe))));
+  toast(`ดาวน์โหลดแล้ว (${d.sessions.length} แถว)`, 'ok');
 };
 /* =====================================================================
    เริ่มต้นระบบ
