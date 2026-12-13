@@ -233,6 +233,7 @@ td.num,th.num{text-align:right}
 .gai .gprompt{font-size:.78rem;color:var(--muted);word-break:break-word;margin-top:4px}
 .gai select,.gai input[type=text]{max-width:100%}
 .gai .gaisub{flex:1 1 220px;min-width:0}
+.gkey{margin-top:10px}.gkey input{width:100%;box-sizing:border-box}
 .gthumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .gthumb{width:88px;height:88px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--g-light);cursor:pointer;position:relative;display:block}
 .gthumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2503,18 +2504,48 @@ function imgSettingsHtml() {
       วิธีรับคีย์ฟรี: สมัคร/เข้าสู่ระบบ <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a> → เมนู AI → Workers AI → <b>Use REST API</b> → คัดลอก <b>Account ID</b> → กด <b>Create a Workers AI API Token</b> แล้วนำทั้งสองค่ามาวางด้านล่าง ·
       คีย์เก็บไว้ที่เซิร์ฟเวอร์ (Script Properties) เท่านั้น ไม่ส่งกลับมาแสดงและไม่อยู่ใน index.html<br>
       <b>สิทธิ์การใช้ภาพ:</b> หน้าโมเดลของ Black Forest Labs ระบุว่า FLUX.1 [schnell] เป็น Apache-2.0 ใช้เชิงพาณิชย์ได้ แต่ห้ามใช้สร้างเนื้อหาผิดกฎหมาย/ละเมิดผู้อื่น · AI ยังวาดตัวอักษรจีนไม่แม่น ระบบจึงสั่งให้ภาพไม่มีตัวอักษร/ลายน้ำ <b>แต่ครูต้องตรวจทุกภาพและติ๊กยืนยันก่อนบันทึก</b> และนักเรียนจะเห็นป้าย “AI” บนภาพ</div>
-    <div class="field-row mt"><div><label for="kCfId">Cloudflare Account ID</label><input id="kCfId" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="${im.enabled ? 'ตั้งค่าแล้ว (กรอกใหม่เพื่อเปลี่ยน)' : 'ตัวอักษร a-f/0-9 จำนวน 32 ตัว'}"></div>
-      <div><label for="kCfTk">Workers AI API Token</label><input id="kCfTk" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="${im.enabled ? 'ตั้งค่าแล้ว (กรอกใหม่เพื่อเปลี่ยน)' : 'วาง API Token'}"></div></div>
-    <div class="row mt" style="align-items:center"><button class="btn sm" data-act="gImgKeys">${ic('check')} บันทึกคีย์</button>${im.enabled ? `<button class="btn sm sec" data-act="gImgKeyClear">ล้างคีย์</button><span class="chip" id="gUsage">โควตาวันนี้ ใช้ไป ${im.used}/${im.cap} ภาพ</span>` : ''}</div></details>`;
+    <div class="gkeys mt">
+      <div class="gkey"><label for="kCfId"><b>ช่องที่ 1: Account ID</b> <span class="muted small">(วางเลข 32 ตัว หรือวางลิงก์หน้า Cloudflare ที่มีเลขนี้ก็ได้)</span></label>
+        <input id="kCfId" type="text" autocomplete="off" spellcheck="false" placeholder="${im.enabled ? 'ตั้งค่าแล้ว — กรอกใหม่เพื่อเปลี่ยน' : 'เช่น 0123456789abcdef0123456789abcdef'}"></div>
+      <div class="gkey"><label for="kCfTk"><b>ช่องที่ 2: API Token</b> <span class="muted small">(วางเฉพาะตัว Token ที่ได้จากปุ่ม Create a Workers AI API Token)</span></label>
+        <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="kCfTk" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc;flex:1;min-width:0" placeholder="${im.enabled ? 'ตั้งค่าแล้ว — กรอกใหม่เพื่อเปลี่ยน' : 'วาง API Token ที่นี่'}">
+          <button type="button" class="btn sm sec" data-act="gTkToggle" aria-label="แสดง/ซ่อน Token">👁 แสดง</button></div>
+        <div class="small muted">ระบบตัดช่องว่าง/เครื่องหมายคำพูด/คำว่า Bearer ให้เอง · Token แสดงครั้งเดียวตอนสร้าง ถ้าหายให้สร้างใหม่</div></div>
+      <div id="gKeyMsg" role="status" aria-live="polite"></div>
+    </div>
+    <div class="row mt" style="align-items:center"><button class="btn sm" data-act="gImgKeys">${ic('check')} บันทึกและตรวจสอบ Token</button>
+      ${im.enabled ? `<button class="btn sm sec" data-act="gImgTest">🎨 ทดสอบสร้างภาพ 1 ภาพ</button><button class="btn sm sec" data-act="gImgKeyClear">ล้างคีย์</button><span class="chip" id="gUsage">โควตาวันนี้ ใช้ไป ${im.used}/${im.cap} ภาพ</span>` : ''}</div></details>`;
 }
+const gKeyMsg = (ok, html) => { const b = $('#gKeyMsg'); if (b) b.innerHTML = html ? `<div class="notice ${ok ? 'info' : 'warn'} small mt">${ok ? '✅' : '❌'} ${html}</div>` : ''; };
+ACTIONS.gTkToggle = el => {
+  const i = $('#kCfTk'); if (!i) return;
+  const show = i.style.webkitTextSecurity !== 'none';
+  i.style.webkitTextSecurity = show ? 'none' : 'disc'; el.textContent = show ? '🙈 ซ่อน' : '👁 แสดง';
+};
+const gCleanId = s => { const m = String(s || '').match(/[A-Fa-f0-9]{32}/); return m ? m[0].toLowerCase() : ''; };
+const gCleanTk = s => String(s || '').replace(/^\s*(authorization:)?\s*bearer\s+/i, '').replace(/[\s"'`]+/g, '');
 ACTIONS.gImgKeys = async el => {
-  const id = $('#kCfId').value.trim(), tk = $('#kCfTk').value.trim();
-  if (!id || !tk) { toast('กรุณากรอก Account ID และ API Token ให้ครบทั้งสองช่อง', 'warn'); return; }
-  el.disabled = true;
-  const r = await callA('saveImageKeys', [{ cfAccountId: id, cfApiToken: tk }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  const raw = $('#kCfId').value, id = gCleanId(raw), tk = gCleanTk($('#kCfTk').value);
+  if (!id) { gKeyMsg(false, 'ช่องที่ 1 ยังไม่ใช่ Account ID — ต้องเป็นตัวอักษร a-f และตัวเลข 0-9 รวม 32 ตัว (ดูในหน้า Workers AI → Use REST API)'); return; }
+  if (tk.length < 20) { gKeyMsg(false, 'ช่องที่ 2 ยังไม่ใช่ API Token — กด Create a Workers AI API Token ใน Cloudflare แล้วคัดลอก Token ทั้งหมดมาวาง'); return; }
+  if (/^[A-Fa-f0-9]{32}$/.test(tk)) { gKeyMsg(false, 'ช่องที่ 2 เป็นเลข 32 ตัวเหมือน Account ID — สองช่องอาจวางสลับกัน Token จะยาวกว่านี้และมีตัวอักษรพิมพ์ใหญ่/ขีด'); return; }
+  el.disabled = true; gKeyMsg(true, 'กำลังตรวจสอบ Token กับ Cloudflare...');
+  try {
+    const r = await callA('saveImageKeys', [{ cfAccountId: id, cfApiToken: tk }], { silent: true, quiet: true });
+    G.st.img = r; drawGenSettings(); $('#gSettings details[open], #gSettings details').open = true;
+    gKeyMsg(true, r.verified ? '<b>Token ใช้ได้</b> และบันทึกแล้ว — กด “ทดสอบสร้างภาพ 1 ภาพ” เพื่อเช็กสิทธิ์ Workers AI (ใช้โควตา 1 ภาพ)' : '<b>บันทึกแล้ว</b> แต่ยังตรวจกับ Cloudflare ไม่ได้ในตอนนี้ — กด “ทดสอบสร้างภาพ 1 ภาพ” เพื่อตรวจ');
+  } catch (e) { gKeyMsg(false, esc(e.message)); }
   el.disabled = false;
-  if (!r) return;
-  G.st.img = r; toast('บันทึกคีย์แล้ว — ลองกด “สร้างภาพ AI” ที่การ์ดคำศัพท์เพื่อทดสอบ', 'ok', 6000); render();
+};
+ACTIONS.gImgTest = async el => {
+  el.disabled = true; gKeyMsg(true, 'กำลังทดสอบสร้างภาพ 1 ภาพ (ใช้เวลาไม่กี่วินาที)...');
+  try {
+    const r = await callA('aiGenImage', [{ subject: 'a red apple', style: 'edu', n: 1 }], { silent: true, quiet: true });
+    G.st.img = r.status; gUsageDraw();
+    const g = r.images[0];
+    gKeyMsg(true, `<b>สร้างภาพได้แล้ว — ตั้งค่าสำเร็จ</b> (ภาพทดสอบ ไม่ถูกบันทึกลงคำศัพท์)<div class="gthumbs"><span class="gthumb on" style="cursor:default"><img alt="ภาพทดสอบแอปเปิลสีแดง" src="${gDataUrl({ b64: g.b64, mime: g.mime })}"></span></div>`);
+  } catch (e) { gKeyMsg(false, esc(e.message)); }
+  el.disabled = false;
 };
 ACTIONS.gImgKeyClear = async () => {
   if (!(await confirmBox('ล้างคีย์สร้างภาพ', 'ล้างคีย์ Cloudflare? จะสร้างภาพด้วย AI ไม่ได้จนกว่าจะตั้งค่าใหม่ (ภาพที่บันทึกแล้วยังอยู่)', 'ล้างคีย์'))) return;
