@@ -227,6 +227,23 @@ td.num,th.num{text-align:right}
 .gcand{display:flex;flex-direction:column;gap:3px;align-items:center;padding:6px;border:2px solid #f0d4cf;border-radius:12px;background:#fff;cursor:pointer;font:inherit}
 .gcand.on{border-color:var(--g);background:var(--g-light)}
 .gcand img{width:100%;height:90px;object-fit:contain}
+/* ภาพประกอบด้วย AI: แผงควบคุม + ตัวเลือกภาพ */
+.gai{grid-column:1/-1;border:1px dashed #e7b3ab;border-radius:12px;padding:10px 12px;margin-top:10px;background:#fffaf9}
+.gai h4{margin:0;font-size:.95rem}
+.gai .gprompt{font-size:.78rem;color:var(--muted);word-break:break-word;margin-top:4px}
+.gai select,.gai input[type=text]{max-width:100%}
+.gai .gaisub{flex:1 1 220px;min-width:0}
+.gthumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gthumb{width:88px;height:88px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--g-light);cursor:pointer;position:relative;display:block}
+.gthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gthumb.on{border-color:var(--g);box-shadow:0 0 0 2px var(--g-light)}
+.gthumb .tg{position:absolute;left:3px;bottom:3px;font-size:.62rem;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px}
+.gpic.sq{width:150px;height:150px}.gpic.sq img{width:100%;height:100%;object-fit:cover}
+.gspin{display:inline-block;animation:gspin 1s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
+/* การ์ดคำศัพท์ของนักเรียน: ภาพ AI ขนาดใหญ่ สัดส่วน 1:1 */
+.vcimg{position:relative;width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:clamp(4rem,22vw,7rem);box-shadow:0 2px 10px rgba(183,28,28,.12)}
+.vcimg img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}
+.aibadge{position:absolute;right:8px;top:8px;font-size:.7rem;font-weight:700;letter-spacing:.03em;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 9px;font-family:inherit}
 @media (max-width:640px){.gcard{grid-template-columns:1fr}.vrow{flex-wrap:wrap}.vrow-btns{width:100%;justify-content:flex-start}.gtools{position:static}}
 
 /* ---------- วิดีโอปฏิสัมพันธ์ (AI Interactive Video Quiz) ---------- */
@@ -657,6 +674,15 @@ function imgHtml(image, big) {
   if (image && /^https:\/\//.test(image)) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" src="${esc(image)}"></div>`;
   return `<div class="vimg ${big ? 'lg' : ''}" aria-hidden="true">${esc(image || '📖')}</div>`;
 }
+/* ภาพบนการ์ดคำศัพท์ของนักเรียน: ใหญ่ สัดส่วน 1:1 (ไม่มีภาพ -> ใช้ไอคอนเล็กแบบเดิม) */
+function vcImg(v) {
+  const im = v && v.image;
+  if (!im) return imgHtml('');
+  const badge = v.imgAi ? '<span class="aibadge" title="ภาพนี้สร้างด้วย AI">AI</span>' : '';
+  if (im.startsWith('media:')) return `<div class="vcimg"><img alt="${esc(v.meaning)}" data-media="${esc(im.slice(6))}" decoding="async">${badge}</div>`;
+  if (/^https:\/\//.test(im)) return `<div class="vcimg"><img alt="${esc(v.meaning)}" src="${esc(im)}" decoding="async"></div>`;
+  return `<div class="vcimg" role="img" aria-label="${esc(v.meaning)}">${esc(im)}</div>`;
+}
 async function loadMediaImages(root) {
   for (const img of $$('img[data-media]', root)) {
     const id = img.dataset.media;
@@ -1041,7 +1067,7 @@ VIEWS.lesson = async (el, p, live) => {
   const L = d.lesson;
   const vcards = d.vocabulary.map((v, i) => `
     <div class="card vcard" data-key="v${i}">
-      ${imgHtml(v.image)}${creditHtml(v)}
+      ${vcImg(v)}${creditHtml(v)}
       <div class="hz hanzi">${esc(v.hanzi)}</div><div class="py">${pyHtml(v.pinyin)}</div><div>${toneBadges(v.tones)}</div><div>${esc(v.meaning)}</div>
       <div class="row" style="justify-content:center">
         <button class="btn sm" data-act="listen" data-k="v" data-i="${i}">${ic('sound')} ฟังเสียง</button>
@@ -2318,7 +2344,8 @@ ACTIONS.docDel = async el => {
    AI สร้างชุดคำศัพท์ (ครู): กรอกคำจีน -> AI วิเคราะห์ (พินอิน/คำแปล/รูป) -> ครูตรวจ -> บันทึกเข้าบทเรียน
    ===================================================================== */
 NAV_GROUP['t-vocabgen'] = 't-lessons';
-const G = { id: null, lesson: null, st: { ai: false, tts: false }, items: [], vocab: [], busy: false, cancel: false, uid: 0, text: '', opt: { img: true, aud: true } };
+const G = { id: null, lesson: null, st: { ai: false, tts: false }, items: [], vocab: [], busy: false, cancel: false, uid: 0, text: '', opt: { img: true, aud: true, gen: false }, style: 'edu', genStop: false };
+try { G.style = localStorage.getItem('acr_img_style') || 'edu'; } catch (e) { /* ใช้ค่าเริ่มต้น */ }
 const G_FATAL = ['NO_AI', 'AI_KEY', 'AI_CREDIT', 'AUTH'];
 const gItem = u => G.items.find(x => x.uid === +u);
 const gHz = s => (String(s).match(/[㐀-鿿]/g) || []).length;
@@ -2328,6 +2355,7 @@ const wikiPage = u => (/^https:\/\/commons\.wikimedia\.org\//.test(u || '') ? u 
 
 /* เครดิตรูปภาพใต้การ์ดคำศัพท์ของนักเรียน (เงื่อนไขของใบอนุญาต CC BY / CC BY-SA ต้องระบุที่มา) */
 function creditHtml(v) {
+  if (v && v.imgAi) return '<div class="credit">ภาพประกอบสร้างด้วย AI</div>';
   const c = v && v.credit; if (!c) return '';
   const who = [c.author, c.license].filter(Boolean).map(esc).join(' · ');
   const pg = wikiPage(c.page);
@@ -2400,8 +2428,12 @@ VIEWS['t-vocabgen'] = async (el, p, live) => {
     <div class="card mt"><h3>1) ใส่คำศัพท์ภาษาจีน</h3>
       <label for="gWords">พิมพ์ทีละคำ หรือวางหลายคำพร้อมกัน (บรรทัดละคำ หรือคั่นด้วยเว้นวรรค , ， 、 ก็ได้) · ถ้าวางข้อความที่มีพินอิน/คำแปลปนมา ระบบจะดึงเฉพาะตัวอักษรจีน</label>
       <textarea id="gWords" rows="5" maxlength="6000" placeholder="雨伞&#10;你好&#10;苹果，香蕉、老师"></textarea><div class="small muted" id="gCount"></div>
-      <div class="row mt"><label class="gchk"><input type="checkbox" id="gOptImg" ${G.opt.img ? 'checked' : ''}> ค้นรูปภาพที่ตรงความหมาย</label>
+      <div class="row mt"><label class="gchk"><input type="checkbox" id="gOptImg" ${G.opt.img ? 'checked' : ''}> ค้นรูปภาพที่ตรงความหมาย (Wikimedia Commons)</label>
+        <label class="gchk"><input type="checkbox" id="gOptGen" ${G.opt.gen && gImgSt().enabled ? 'checked' : ''} ${gImgSt().enabled ? '' : 'disabled'}> สร้างภาพด้วย AI ให้คำที่ไม่พบรูป (ใช้โควตาฟรี ~1 ภาพ/คำ)</label>
         <label class="gchk"><input type="checkbox" id="gOptAud" ${st.tts && G.opt.aud ? 'checked' : ''} ${st.tts ? '' : 'disabled'}> สร้างไฟล์เสียง (Google Cloud TTS) ตอนบันทึก</label></div>
+      <div class="row mt" style="align-items:center"><label for="gStyleSel" class="small" style="margin:0"><b>สไตล์ภาพ AI:</b></label>
+        <select id="gStyleSel" style="max-width:320px">${gStyleList().map(s => `<option value="${esc(s.key)}" ${s.key === G.style ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select>
+        <span class="small muted">${gImgSt().enabled ? 'ครูเลือก/สร้างภาพใหม่/อัปโหลดรูปเองได้ที่การ์ดของแต่ละคำหลังวิเคราะห์' : 'ตั้งค่าบริการสร้างภาพฟรีในส่วน “โหมดการทำงาน” ด้านบนก่อนจึงจะสร้างภาพ AI ได้ (อัปโหลดรูปเองได้เสมอ)'}</span></div>
       ${st.tts ? '' : '<div class="small muted">เสียง: ใช้เสียงภาษาจีน (zh-CN) ของอุปกรณ์นักเรียน ไม่มีค่าใช้จ่าย (หรืออัปโหลดไฟล์เสียงเจ้าของภาษาเองในหน้าแก้ไขบทเรียน)</div>'}
       <div class="row mt" style="justify-content:flex-end"><button class="btn lg" data-act="gRun">${ic('edit')} วิเคราะห์คำศัพท์</button></div></div>
     <div id="gProg"></div>
@@ -2416,6 +2448,7 @@ function drawGenSettings() {
   box.innerHTML = `<div class="row between"><h3>⚙ โหมดการทำงาน</h3><div class="pill-row" style="margin:0">
       <span class="chip ${st.ai ? '' : 'grey'}">${st.ai ? 'AI Claude (มีค่าใช้จ่าย)' : 'โหมดฟรี — ไม่มีค่าใช้จ่าย'}</span><span class="chip ${st.tts ? '' : 'grey'}">${st.tts ? 'เสียง Google TTS พร้อม' : 'เสียง zh-CN ของอุปกรณ์'}</span>${st.ai ? `<span class="chip grey">โมเดล ${esc(st.model)}</span>` : ''}</div></div>
     ${st.ai ? '' : `<div class="notice info small mt"><b>โหมดฟรี (ไม่ต้องใช้คีย์ ไม่มีค่าใช้จ่าย):</b> แปลไทย/อังกฤษด้วย Google Translate ในตัว Apps Script · พินอินสร้างด้วยไลบรารี pinyin-pro ในเบราว์เซอร์ · ค้นรูปจาก Wikimedia Commons (ใบอนุญาตเปิด) และจัดอันดับจากชื่อไฟล์ · เสียงใช้เสียง zh-CN ของอุปกรณ์<br><b>ข้อจำกัด:</b> การแปลคำเดี่ยวอาจไม่แม่นกับคำที่มีหลายความหมาย และไม่ได้ให้ AI ดูภาพ จึงต้องตรวจทุกคำก่อนบันทึก</div>`}
+    ${imgSettingsHtml()}
     <details class="mt"><summary class="small"><b>ตัวเลือกเสริม (ไม่บังคับ): ยกระดับด้วยคีย์ — มีค่าใช้จ่ายตามการใช้งาน</b></summary>
       <div class="notice small mt">ถ้าไม่ต้องการค่าใช้จ่าย ไม่ต้องกรอกอะไรในส่วนนี้ · คีย์เก็บเป็นความลับบนเซิร์ฟเวอร์ (Script Properties) ไม่ถูกส่งกลับมาแสดงและไม่ถูกเก็บใน index.html · Anthropic API key ทำให้ AI วิเคราะห์ความหมายตามบริบทและดูรูปจริง (ค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน) · Google Cloud TTS ให้ไฟล์เสียง Wavenet (ต้องเปิดการเรียกเก็บเงินในบัญชี Google Cloud)</div>
       <div class="field-row mt"><div><label for="kAi">Anthropic API key (จำเป็น) <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="small">สร้างคีย์</a></label>
@@ -2441,6 +2474,181 @@ ACTIONS.gKeyClear = async el => {
   if (!(await confirmBox('ล้างคีย์', ai ? 'ล้างคีย์ AI? ตัวสร้างคำศัพท์จะใช้ไม่ได้จนกว่าจะตั้งคีย์ใหม่' : 'ล้างคีย์เสียง? ระบบจะกลับไปใช้เสียงสังเคราะห์ของเบราว์เซอร์', 'ล้างคีย์'))) return;
   const r = await callA('saveAiKeys', [ai ? { clearAnthropic: true } : { clearTts: true }]).catch(() => null);
   if (r) { S.cfg.cloudTts = r.tts; toast('ล้างคีย์แล้ว', 'ok'); render(); }
+};
+
+/* =====================================================================
+   ภาพประกอบคำศัพท์ด้วย AI (ฟรี): ตั้งค่าบริการ / สไตล์ / พรอมต์ / สร้าง-สร้างใหม่ / เลือก / อัปโหลดเอง
+   ใช้ร่วมกันระหว่างรายการตรวจสอบ (o = item, u = uid) และหน้าแก้ไขคำศัพท์ (o = GE, u = 'E')
+   ===================================================================== */
+const GEN_MAX = 6;
+const gImgSt = () => G.st.img || { enabled: false, styles: [], used: 0, cap: 0, provider: '' };
+const gStyleList = () => (gImgSt().styles && gImgSt().styles.length ? gImgSt().styles : [{ key: 'edu', label: 'Modern Educational Illustration', tpl: '{subject}' }]);
+const gDataUrl = g => `data:${g.mime || 'image/jpeg'};base64,${g.b64}`;
+const gOwner = u => (u === 'E' ? GE : gItem(u));
+const gMode = o => (o === GE ? o.mode : o.imgMode);
+function gSetMode(o, m) { if (o === GE) { o.mode = m; $$('input[name=gvImg]').forEach(r => { r.checked = false; }); } else o.imgMode = m; }
+function gDefSubj(it) {
+  const e = String(it.english || '').toLowerCase().replace(/[^a-z' \-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!e) return '';
+  return /^[a-z]+$/.test(e) ? (/^[aeiou]/.test(e) ? 'an ' : 'a ') + e : e;
+}
+const gSubj = o => (o.imgSubject != null ? o.imgSubject : (o === GE ? '' : gDefSubj(o)));
+const gPromptOf = o => { const k = o.style || G.style, s = gStyleList().find(x => x.key === k) || gStyleList()[0]; return String(s.tpl || '{subject}').replace('{subject}', gSubj(o).trim() || '…'); };
+
+function imgSettingsHtml() {
+  const im = gImgSt();
+  return `<details class="mt" ${im.enabled ? '' : 'open'}><summary class="small"><b>🎨 ภาพประกอบด้วย AI (ฟรี): ${im.enabled ? 'พร้อมใช้งาน' : 'ยังไม่ได้ตั้งค่า'}</b></summary>
+    <div class="notice info small mt"><b>บริการ: Cloudflare Workers AI · โมเดล FLUX.1 [schnell]</b> — แผนฟรีของ Cloudflare ให้ 10,000 Neurons/วัน (ประมาณ 170–260 ภาพ/วัน ขึ้นกับขนาดภาพ รีเซ็ต 07:00 น. เวลาไทย) ระบบจำกัดการสร้างที่ <b>${im.cap || 150} ภาพ/วัน</b> เพื่อไม่ให้เกินโควตาฟรี (ปรับได้ที่ชีต Settings คีย์ <code>IMG_DAILY_CAP</code>) ·
+      บัญชี Workers Free ของ Cloudflare เมื่อใช้ครบโควตาจะหยุดสร้างภาพจนถึงวันถัดไป <b>ไม่คิดเงิน — ห้ามอัปเกรดเป็น Workers Paid หากไม่ต้องการค่าใช้จ่าย</b><br>
+      วิธีรับคีย์ฟรี: สมัคร/เข้าสู่ระบบ <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a> → เมนู AI → Workers AI → <b>Use REST API</b> → คัดลอก <b>Account ID</b> → กด <b>Create a Workers AI API Token</b> แล้วนำทั้งสองค่ามาวางด้านล่าง ·
+      คีย์เก็บไว้ที่เซิร์ฟเวอร์ (Script Properties) เท่านั้น ไม่ส่งกลับมาแสดงและไม่อยู่ใน index.html<br>
+      <b>สิทธิ์การใช้ภาพ:</b> หน้าโมเดลของ Black Forest Labs ระบุว่า FLUX.1 [schnell] เป็น Apache-2.0 ใช้เชิงพาณิชย์ได้ แต่ห้ามใช้สร้างเนื้อหาผิดกฎหมาย/ละเมิดผู้อื่น · AI ยังวาดตัวอักษรจีนไม่แม่น ระบบจึงสั่งให้ภาพไม่มีตัวอักษร/ลายน้ำ <b>แต่ครูต้องตรวจทุกภาพและติ๊กยืนยันก่อนบันทึก</b> และนักเรียนจะเห็นป้าย “AI” บนภาพ</div>
+    <div class="field-row mt"><div><label for="kCfId">Cloudflare Account ID</label><input id="kCfId" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="${im.enabled ? 'ตั้งค่าแล้ว (กรอกใหม่เพื่อเปลี่ยน)' : 'ตัวอักษร a-f/0-9 จำนวน 32 ตัว'}"></div>
+      <div><label for="kCfTk">Workers AI API Token</label><input id="kCfTk" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="${im.enabled ? 'ตั้งค่าแล้ว (กรอกใหม่เพื่อเปลี่ยน)' : 'วาง API Token'}"></div></div>
+    <div class="row mt" style="align-items:center"><button class="btn sm" data-act="gImgKeys">${ic('check')} บันทึกคีย์</button>${im.enabled ? `<button class="btn sm sec" data-act="gImgKeyClear">ล้างคีย์</button><span class="chip" id="gUsage">โควตาวันนี้ ใช้ไป ${im.used}/${im.cap} ภาพ</span>` : ''}</div></details>`;
+}
+ACTIONS.gImgKeys = async el => {
+  const id = $('#kCfId').value.trim(), tk = $('#kCfTk').value.trim();
+  if (!id || !tk) { toast('กรุณากรอก Account ID และ API Token ให้ครบทั้งสองช่อง', 'warn'); return; }
+  el.disabled = true;
+  const r = await callA('saveImageKeys', [{ cfAccountId: id, cfApiToken: tk }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  el.disabled = false;
+  if (!r) return;
+  G.st.img = r; toast('บันทึกคีย์แล้ว — ลองกด “สร้างภาพ AI” ที่การ์ดคำศัพท์เพื่อทดสอบ', 'ok', 6000); render();
+};
+ACTIONS.gImgKeyClear = async () => {
+  if (!(await confirmBox('ล้างคีย์สร้างภาพ', 'ล้างคีย์ Cloudflare? จะสร้างภาพด้วย AI ไม่ได้จนกว่าจะตั้งค่าใหม่ (ภาพที่บันทึกแล้วยังอยู่)', 'ล้างคีย์'))) return;
+  const r = await callA('saveImageKeys', [{ clear: true }]).catch(() => null);
+  if (r) { G.st.img = r; toast('ล้างคีย์แล้ว', 'ok'); render(); }
+};
+function gUsageDraw() { const c = $('#gUsage'); if (c) c.textContent = `โควตาวันนี้ ใช้ไป ${gImgSt().used}/${gImgSt().cap} ภาพ`; }
+
+function aiPanel(o, u) {
+  const im = gImgSt(), mode = gMode(o), busy = o.genState === 'loading', full = o.gen.length >= GEN_MAX;
+  const thumbs = o.gen.map((g, i) => `<button type="button" class="gthumb ${mode === 'ai' && o.gi === i ? 'on' : ''}" data-act="gAiPick" data-u="${u}" data-i="${i}" aria-label="เลือกภาพ AI ตัวเลือกที่ ${i + 1}" aria-pressed="${mode === 'ai' && o.gi === i}"><img alt="" src="${gDataUrl(g)}"><span class="tg">AI ${i + 1}</span></button>`).join('')
+    + (o.upload ? `<button type="button" class="gthumb ${mode === 'upload' ? 'on' : ''}" data-act="gAiPick" data-u="${u}" data-i="up" aria-label="ใช้รูปที่อัปโหลด" aria-pressed="${mode === 'upload'}"><img alt="" src="${gDataUrl(o.upload)}"><span class="tg">อัปโหลด</span></button>` : '');
+  const picked = mode === 'ai' || mode === 'upload';
+  return `<div class="row between" style="align-items:center"><h4>🎨 ภาพประกอบ (AI / อัปโหลดเอง)</h4>${im.enabled ? `<span class="small muted">โควตาวันนี้ ${im.used}/${im.cap}</span>` : ''}</div>
+    ${im.enabled ? `<div class="row mt" style="align-items:center"><select data-ai="style" data-u="${u}" aria-label="สไตล์ภาพ" ${busy ? 'disabled' : ''}>${gStyleList().map(s => `<option value="${esc(s.key)}" ${s.key === (o.style || G.style) ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select>
+      <input type="text" class="gaisub" data-ai="subject" data-u="${u}" value="${esc(gSubj(o))}" maxlength="120" placeholder="คำอธิบายภาพเป็นภาษาอังกฤษ เช่น a colorful umbrella" aria-label="คำอธิบายภาพภาษาอังกฤษ" ${busy ? 'disabled' : ''}></div>
+      <div class="gprompt"><b>Prompt:</b> <span data-ai="prompt">${esc(gPromptOf(o))}</span></div>` : '<div class="small muted mt">ยังไม่ได้ตั้งค่าบริการสร้างภาพ AI (ดูส่วน “ภาพประกอบด้วย AI” ที่ด้านบนของหน้า) — ยังอัปโหลดรูปเองได้</div>'}
+    <div class="row mt" style="align-items:center">
+      ${im.enabled ? `<button class="btn sm" data-act="gAiGen" data-u="${u}" data-n="2" ${busy || full ? 'disabled' : ''}>${busy ? '<span class="gspin">⏳</span> กำลังสร้างภาพ...' : `🎨 ${o.gen.length ? 'สร้างใหม่ (+2 ตัวเลือก)' : 'สร้างภาพ AI (2 ตัวเลือก)'}`}</button>
+      ${o.gen.length ? `<button class="btn sm sec" data-act="gAiGen" data-u="${u}" data-n="1" ${busy || full ? 'disabled' : ''}>+1 ภาพ</button>` : ''}` : ''}
+      <button class="btn sm sec" data-act="gAiUpload" data-u="${u}" ${busy ? 'disabled' : ''}>📁 อัปโหลดรูปจากเครื่อง</button>
+      ${u === 'E' && im.enabled ? `<button class="btn sm sec" data-act="gAiAnalyze" data-u="E" ${busy ? 'disabled' : ''}>วิเคราะห์คำอธิบายจากคำจีน</button>` : ''}
+    </div>
+    ${full ? `<div class="small muted">สร้างครบ ${GEN_MAX} ตัวเลือกแล้ว (จำกัดเพื่อประหยัดโควตาฟรี) — เลือกจากตัวเลือกที่มี หรืออัปโหลดรูปเอง</div>` : ''}
+    ${o.genNote ? `<div class="small err" role="alert">${esc(o.genNote)}</div>` : ''}
+    ${thumbs ? `<div class="gthumbs" role="group" aria-label="ตัวเลือกภาพ">${thumbs}</div>` : ''}
+    ${picked ? `<label class="gchk mt"><input type="checkbox" data-ai="ok" data-u="${u}" ${o.imgOk ? 'checked' : ''}> ${mode === 'ai' ? 'ฉันตรวจภาพนี้แล้ว: ตรงกับความหมายของคำ ไม่มีตัวอักษร/ลายน้ำเพี้ยน และเหมาะกับนักเรียน' : 'ฉันยืนยันว่าเป็นเจ้าของรูปนี้หรือมีสิทธิ์นำมาใช้ในบทเรียน'}</label>` : ''}`;
+}
+function gAiRefresh(u) {
+  if (u === 'E') { const b = $('#gvAi'); if (b) b.innerHTML = aiPanel(GE, 'E'); return; }
+  const it = gItem(u); if (it) drawItem(it);
+}
+/** สร้างภาพหนึ่งชุด (n = 1-2) -> คืน true ถ้าได้ภาพอย่างน้อยหนึ่งภาพ */
+async function gGenerate(o, u, n, sub) {
+  n = Math.min(n, GEN_MAX - o.gen.length); if (n < 1) return false;
+  o.genState = 'loading'; o.genNote = ''; gAiRefresh(u);
+  let got = false;
+  try {
+    const r = await callA('aiGenImage', [{ subject: sub, style: o.style || G.style, n }], { silent: true, quiet: true });
+    const at = o.gen.length;
+    r.images.forEach(g => o.gen.push({ b64: g.b64, mime: g.mime, seed: g.seed, prompt: r.prompt, style: r.style }));
+    o.gi = at; gSetMode(o, 'ai'); o.imgOk = false; o.imgSubject = sub; got = true;
+    if (r.images.length < n) o.genNote = `สร้างได้ ${r.images.length} จาก ${n} ภาพ (บริการไม่ว่างชั่วคราว) — กดสร้างใหม่ได้อีกครั้ง`;
+    if (o !== GE) o.flags = o.flags.filter(f => f.key !== 'img');
+    G.st.img = r.status; gUsageDraw();
+  } catch (e) {
+    o.genNote = e.message;
+    if (!G.busy) toast(e.message, 'err', 7000);
+    if (['NO_IMG', 'IMG_KEY', 'IMG_CAP', 'IMG_QUOTA', 'AUTH'].includes(e.code)) { G.genStop = true; if (G.busy) toast(e.message, 'err', 7000); }
+  }
+  o.genState = 'idle'; gAiRefresh(u);
+  return got;
+}
+ACTIONS.gAiGen = async el => {
+  const u = el.dataset.u, o = gOwner(u); if (!o || o.genState === 'loading') return;
+  let sub = gSubj(o).trim();
+  if (o === GE && !sub) sub = ($('#gvQ') && $('#gvQ').value.trim()) || '';
+  if (sub.length < 2) { toast('กรุณาพิมพ์คำอธิบายภาพเป็นภาษาอังกฤษ เช่น a colorful umbrella', 'warn'); return; }
+  if (o.gen.length >= GEN_MAX) { toast('สร้างครบจำนวนที่กำหนดแล้ว', 'warn'); return; }
+  G.genStop = false;
+  await gGenerate(o, u, +el.dataset.n || 2, sub);
+};
+ACTIONS.gAiPick = el => {
+  const u = el.dataset.u, o = gOwner(u); if (!o) return;
+  const i = el.dataset.i, prev = gMode(o) + ':' + o.gi;
+  if (i === 'up') { if (!o.upload) return; gSetMode(o, 'upload'); } else { o.gi = +i; gSetMode(o, 'ai'); }
+  if (prev !== gMode(o) + ':' + o.gi) o.imgOk = false;
+  gAiRefresh(u);
+};
+ACTIONS.gAiAnalyze = async el => {
+  const h = $('#gvH').value.trim(); if (!h) { toast('กรุณาใส่คำจีนก่อน', 'warn'); return; }
+  el.disabled = true;
+  const r = await callA('aiAnalyzeVocab', [{ lessonId: G.id, words: [h] }], { text: 'กำลังวิเคราะห์คำ...' }).catch(() => null);
+  el.disabled = false;
+  const e = r && r.items && r.items[0] && r.items[0].english;
+  if (!e) { toast('วิเคราะห์คำอธิบายไม่สำเร็จ — พิมพ์เองเป็นภาษาอังกฤษได้', 'warn'); return; }
+  GE.imgSubject = gDefSubj({ english: e }) || e; gAiRefresh('E');
+};
+/** ย่อ/ตัดรูปเป็นสี่เหลี่ยมจัตุรัส 1:1 (พื้นขาวสำหรับ PNG โปร่งใส) -> Blob JPEG */
+function gSquareJpeg(file, size) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const m = Math.min(img.width, img.height), s = Math.min(size, m), c = document.createElement('canvas');
+      c.width = c.height = s;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s);
+      x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => (b ? res(b) : rej(new Error('ย่อรูปไม่สำเร็จ'))), 'image/jpeg', 0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านรูปไม่สำเร็จ (ไฟล์อาจเสียหาย)')); };
+    img.src = url;
+  });
+}
+ACTIONS.gAiUpload = el => {
+  const u = el.dataset.u, o = gOwner(u); if (!o) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast('รองรับเฉพาะไฟล์ JPG, PNG, WebP', 'warn'); return; }
+    if (f.size > 12 * 1024 * 1024) { toast('ไฟล์ใหญ่เกิน 12 MB', 'warn'); return; }
+    try {
+      const blob = await gSquareJpeg(f, 800);
+      o.upload = { b64: await blobB64(blob), mime: 'image/jpeg', name: f.name.replace(/\.[^.]+$/, '').slice(0, 60) };
+      gSetMode(o, 'upload'); o.imgOk = false; o.genNote = ''; gAiRefresh(u);
+    } catch (e) { toast(e.message || 'อ่านรูปไม่สำเร็จ', 'err'); }
+  };
+  inp.click();
+};
+/** สร้างภาพให้หลายคำพร้อมกัน (2 งานขนาน, 1 ภาพ/คำ) */
+async function gGenRun(list) {
+  G.busy = true; G.cancel = false; G.genStop = false;
+  let k = 0, done = 0;
+  const worker = async () => {
+    while (!G.cancel && !G.genStop && k < list.length) {
+      const it = list[k++]; await gGenerate(it, it.uid, 1, gSubj(it).trim()); done++;
+      drawProg(`กำลังสร้างภาพ AI ${done}/${list.length}`, done, list.length);
+    }
+  };
+  drawProg(`กำลังสร้างภาพ AI 0/${list.length}`, 0, list.length);
+  await Promise.all([worker(), worker()]);
+  G.busy = false; drawProg(); drawReview();
+}
+const gGenTodo = auto => G.items.filter(i => i.state === 'ready' && !i.saved && !i.gen.length && i.imgMode === 'none' && (!auto || i.imageable !== false) && gSubj(i).trim().length >= 2);
+ACTIONS.gGenAll = async () => {
+  if (G.busy) return;
+  if (!gImgSt().enabled) { toast('ยังไม่ได้ตั้งค่าบริการสร้างภาพ AI (ดูส่วน “ภาพประกอบด้วย AI” ด้านบน)', 'warn'); return; }
+  const todo = gGenTodo(false);
+  if (!todo.length) { toast('ไม่มีคำที่ยังไม่มีภาพ (หรือยังไม่มีคำอธิบายภาพภาษาอังกฤษ)', 'warn'); return; }
+  const im = gImgSt(), left = Math.max(0, im.cap - im.used), n = Math.min(todo.length, left);
+  if (!n) { toast('โควตาสร้างภาพของวันนี้ครบแล้ว', 'warn'); return; }
+  if (!(await confirmBox('สร้างภาพด้วย AI', `จะสร้างภาพ ${n} ภาพ (1 ภาพ/คำ) ใช้โควตาฟรีวันนี้ ${im.used}/${im.cap} → ${im.used + n}/${im.cap}${todo.length > n ? ` (เหลือ ${todo.length - n} คำที่โควตาไม่พอ)` : ''} ใช้เวลาประมาณ ${Math.ceil(n * 4 / 2)} วินาทีขึ้นไป ดำเนินการต่อ?`, 'สร้างภาพ'))) return;
+  await gGenRun(todo.slice(0, n));
+  toast('สร้างภาพเสร็จแล้ว — กรุณาตรวจแต่ละภาพและติ๊กยืนยันก่อนบันทึก', 'ok', 6000);
 };
 
 /* ---------- ประมวลผล: วิเคราะห์ทีละ 8 คำ แล้วค้นรูปพร้อมกัน 3 งาน ---------- */
@@ -2490,8 +2698,9 @@ ACTIONS.gRun = async () => {
   if (!r.words.length) { toast('ไม่พบตัวอักษรจีนในช่องที่กรอก', 'warn'); return; }
   const pending = G.items.filter(i => !i.saved && i.state === 'ready').length;
   if (pending && !(await confirmBox('เริ่มรอบใหม่', `ในรายการตรวจสอบยังมี ${pending} คำที่ยังไม่ได้บันทึก การวิเคราะห์ครั้งใหม่จะแทนที่รายการเหล่านี้ ดำเนินการต่อ?`, 'เริ่มรอบใหม่'))) return;
-  G.opt.img = $('#gOptImg').checked; G.opt.aud = $('#gOptAud').checked;
-  G.items = r.words.map(w => ({ uid: ++G.uid, input: w, hanzi: w, pinyin: '', meaningTh: '', english: '', flags: [], dup: null, state: 'analyzing', imgState: 'off', imgMode: 'none', cands: [], ci: 0, emoji: '', sel: false, reviewed: false, allowDup: false, saved: false }));
+  G.opt.img = $('#gOptImg').checked; G.opt.aud = $('#gOptAud').checked; G.opt.gen = !!($('#gOptGen') && $('#gOptGen').checked);
+  G.items = r.words.map(w => ({ uid: ++G.uid, input: w, hanzi: w, pinyin: '', meaningTh: '', english: '', flags: [], dup: null, state: 'analyzing', imgState: 'off', imgMode: 'none', cands: [], ci: 0, emoji: '', sel: false, reviewed: false, allowDup: false, saved: false,
+    gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '' }));
   G.busy = true; G.cancel = false; drawReview();
   const total = G.items.length;
   for (let i = 0; i < total && !G.cancel; i += 8) {
@@ -2518,6 +2727,10 @@ ACTIONS.gRun = async () => {
   };
   if (q.length) { drawProg(`กำลังค้นรูปภาพและให้ AI ตรวจ 0/${q.length}`, total, total * 2); await Promise.all([worker(), worker(), worker()]); }
   q.forEach(it => { if (it.imgState === 'queue') it.imgState = 'done'; });
+  if (!G.cancel && G.opt.gen && gImgSt().enabled) {   // สร้างภาพ AI ให้เฉพาะคำที่ยังไม่มีภาพ (และคำที่ภาพเหมาะ) ภายในโควตาที่เหลือ
+    const left = Math.max(0, gImgSt().cap - gImgSt().used), list = gGenTodo(true).slice(0, left);
+    if (list.length) await gGenRun(list);
+  }
   G.busy = false; drawProg(); drawReview();
   const ok = G.items.filter(i => i.state === 'ready');
   toast(ok.length ? `วิเคราะห์เสร็จ ${ok.length} คำ — กรุณาตรวจสอบก่อนบันทึก${ok.some(gNeeds) ? ' (บางรายการติดธงให้ตรวจ)' : ''}` : 'ไม่มีรายการที่วิเคราะห์สำเร็จ', ok.length ? 'ok' : 'warn', 6000);
@@ -2533,7 +2746,10 @@ function gPyPrev(it) {
 }
 function gImgBox(it) {
   let top;
-  if (it.imgState === 'loading' || it.imgState === 'queue') top = '<div class="vimg lg gload">⏳</div><div class="small muted center">กำลังค้นรูป...</div>';
+  if (it.genState === 'loading') top = '<div class="vimg lg gload"><span class="gspin">⏳</span></div><div class="small muted center">กำลังสร้างภาพ AI...</div>';
+  else if (it.imgState === 'loading' || it.imgState === 'queue') top = '<div class="vimg lg gload">⏳</div><div class="small muted center">กำลังค้นรูป...</div>';
+  else if (it.imgMode === 'ai' && it.gen[it.gi]) top = `<div class="gpic sq"><img alt="ภาพ AI ของคำ ${esc(it.hanzi)}" src="${gDataUrl(it.gen[it.gi])}"></div><div class="pill-row" style="margin:4px 0"><span class="chip">ภาพ AI ${it.gi + 1}/${it.gen.length}</span><span class="chip ${it.imgOk ? '' : 'warn'}">${it.imgOk ? 'ตรวจแล้ว' : 'รอตรวจ'}</span></div>`;
+  else if (it.imgMode === 'upload' && it.upload) top = `<div class="gpic sq"><img alt="รูปที่อัปโหลดของคำ ${esc(it.hanzi)}" src="${gDataUrl(it.upload)}"></div><div class="pill-row" style="margin:4px 0"><span class="chip grey">รูปอัปโหลด</span><span class="chip ${it.imgOk ? '' : 'warn'}">${it.imgOk ? 'ยืนยันแล้ว' : 'รอยืนยัน'}</span></div>`;
   else if (it.imgMode === 'wiki' && it.cands[it.ci]) {
     const c = it.cands[it.ci], pg = wikiPage(c.page);
     top = `<div class="gpic"><img alt="" src="${esc(c.thumb)}" referrerpolicy="no-referrer" loading="lazy"></div>
@@ -2565,6 +2781,7 @@ function gCard(it) {
         <div><label>Pinyin (มีวรรณยุกต์)</label><input data-gf="pinyin" data-u="${u}" value="${esc(it.pinyin)}" maxlength="60"><div class="small pyprev">${gPyPrev(it)}</div></div>
         <div><label>ความหมายภาษาไทย</label><input data-gf="meaningTh" data-u="${u}" value="${esc(it.meaningTh)}" maxlength="120"></div></div>
       ${it.flags.length ? `<ul class="gflags">${it.flags.map(f => `<li class="${f.lv}">${f.lv === 'warn' ? '⚠️' : 'ℹ️'} ${esc(f.text)}</li>`).join('')}</ul>` : ''}
+      <div class="gai">${aiPanel(it, u)}</div>
       <div class="row" style="align-items:center">
         <button class="btn sm sec" data-act="gHear" data-u="${u}">${ic('sound')} ฟังเสียง</button>
         ${needs ? `<label class="gchk"><input type="checkbox" data-g="reviewed" data-u="${u}" ${it.reviewed ? 'checked' : ''}> ฉันตรวจสอบแล้ว</label>` : ''}
@@ -2590,6 +2807,7 @@ function drawReview() {
   box.innerHTML = `<div class="section-title"><h2>2) ตรวจสอบและแก้ไข</h2></div>
     <div class="card flat gtools"><div class="small" id="gStats"></div><div class="row">
       <button class="btn sm sec" data-act="gSelOk">เลือกทั้งหมดที่ไม่มีคำเตือน</button><button class="btn sm sec" data-act="gSelNone">ล้างการเลือก</button>
+      ${gImgSt().enabled ? `<button class="btn sm sec" data-act="gGenAll">🎨 สร้างภาพ AI ให้คำที่ยังไม่มีภาพ</button>` : ''}
       <button class="btn" id="gSaveBtn" data-act="gSave">${ic('check')} บันทึกที่เลือก</button></div></div>
     <div class="small muted mt">ฟังเสียงได้ที่ปุ่ม "ฟังเสียง" (ปรับความเร็วด้านล่าง) · รายการที่มี ⚠️ ต้องติ๊ก "ฉันตรวจสอบแล้ว" ก่อนจึงจะบันทึกได้ · ${speedButtons()}</div>
     <div id="gCards">${G.items.map(gCard).join('')}</div>`;
@@ -2609,6 +2827,12 @@ ACTIONS.gImgMore = el => { const it = gItem(el.dataset.u); if (it) gFindImg(it, 
 document.addEventListener('input', e => {
   const t = e.target; if (!t || !t.matches) return;
   if (t.id === 'gWords') { G.text = t.value; gCount(); return; }
+  if (t.dataset && t.dataset.ai === 'subject') {   // พิมพ์คำอธิบายภาพ -> อัปเดต prompt ทันที (ยังไม่เรียกบริการสร้างภาพ)
+    const o = gOwner(t.dataset.u); if (!o) return;
+    o.imgSubject = t.value;
+    const sp = t.closest('.gai').querySelector('[data-ai=prompt]'); if (sp) sp.textContent = gPromptOf(o);
+    return;
+  }
   if (t.matches('[data-gf]')) {
     const it = gItem(t.dataset.u); if (!it) return;
     it[t.dataset.gf] = t.value;
@@ -2619,6 +2843,20 @@ document.addEventListener('change', e => {
   const t = e.target; if (!t || !t.matches) return;
   if (t.id === 'gOptImg') G.opt.img = t.checked;
   if (t.id === 'gOptAud') G.opt.aud = t.checked;
+  if (t.id === 'gOptGen') G.opt.gen = t.checked;
+  if (t.id === 'gStyleSel') { G.style = t.value; try { localStorage.setItem('acr_img_style', G.style); } catch (e) { /* ไม่เก็บค่า */ } return; }
+  if (t.dataset && t.dataset.ai === 'style') {
+    const o = gOwner(t.dataset.u); if (!o) return;
+    o.style = t.value; G.style = t.value; try { localStorage.setItem('acr_img_style', G.style); } catch (e) { /* ไม่เก็บค่า */ }
+    const sp = t.closest('.gai').querySelector('[data-ai=prompt]'); if (sp) sp.textContent = gPromptOf(o);
+    return;
+  }
+  if (t.dataset && t.dataset.ai === 'ok') {
+    const o = gOwner(t.dataset.u); if (!o) return;
+    o.imgOk = t.checked;
+    if (o !== GE) drawItem(o);
+    return;
+  }
   if (!t.matches('[data-g]')) return;
   const it = gItem(t.dataset.u); if (!it) return;
   const k = t.dataset.g;
@@ -2634,6 +2872,7 @@ function gCheck(it) {
   if (!n) return 'พินอินไม่ถูกต้อง';
   if (diff !== 0 && !(diff === 1 && it.hanzi.includes('儿'))) return `จำนวนพยางค์พินอิน (${n}) ไม่ตรงกับจำนวนตัวอักษร (${hz})`;
   if (!it.meaningTh.trim()) return 'กรุณากรอกความหมายภาษาไทย';
+  if ((it.imgMode === 'ai' || it.imgMode === 'upload') && !it.imgOk) return it.imgMode === 'ai' ? 'ติ๊ก “ฉันตรวจภาพนี้แล้ว” ที่ภาพ AI ก่อนบันทึก' : 'ติ๊กยืนยันสิทธิ์ใช้รูปที่อัปโหลดก่อนบันทึก';
   if (it.dup && it.dup.inLesson && !it.allowDup) return 'มีคำนี้ในบทเรียนแล้ว (ติ๊ก "เพิ่มซ้ำ" หากต้องการเพิ่มอีก)';
   if (gNeeds(it) && !it.reviewed) return 'ติ๊ก "ฉันตรวจสอบแล้ว" ก่อน เพราะ AI ไม่มั่นใจในรายการนี้';
   return '';
@@ -2641,6 +2880,8 @@ function gCheck(it) {
 function gPayload(it) {
   let image = null;
   if (it.imgMode === 'wiki' && it.cands[it.ci]) { const c = it.cands[it.ci]; image = { kind: 'wiki', thumb: c.thumb, page: c.page, title: c.title, author: c.author, license: c.license, licenseUrl: c.licenseUrl }; }
+  else if (it.imgMode === 'ai' && it.gen[it.gi]) { const g = it.gen[it.gi]; image = { kind: 'ai', b64: g.b64, prompt: g.prompt, style: g.style, rightsOk: !!it.imgOk }; }
+  else if (it.imgMode === 'upload' && it.upload) image = { kind: 'upload', b64: it.upload.b64, name: it.upload.name, rightsOk: !!it.imgOk };
   else if (it.imgMode === 'emoji' && it.emoji) image = { kind: 'emoji', emoji: it.emoji };
   return { hanzi: it.hanzi, pinyin: it.pinyin, meaning: it.meaningTh, image, audio: G.opt.aud, allowDup: !!it.allowDup, confidence: it.confidence, reviewed: gNeeds(it) ? !!it.reviewed : true, notes: it.flags.map(f => f.text).join(' | ') };
 }
@@ -2655,14 +2896,15 @@ ACTIONS.gSave = async () => {
   const nFree = todo.filter(i => i.mode === 'free').length;
   if (nFree && !(await confirmBox('ยืนยันว่าตรวจสอบแล้ว', `ความหมายของ ${nFree} คำมาจากการแปลอัตโนมัติ ท่านได้ตรวจความหมาย พินอิน (ฟังเสียงแล้ว) และรูปภาพของคำที่เลือกแล้วใช่ไหม? นักเรียนจะเห็นทันทีถ้าบทเรียนเผยแพร่อยู่`, 'ตรวจแล้ว บันทึกเลย'))) return;
   G.busy = true; let saved = 0, failed = 0;
-  for (let i = 0; i < todo.length; i += 6) {
-    const chunk = todo.slice(i, i + 6);
-    drawProg(`กำลังบันทึก ${Math.min(i + 6, todo.length)}/${todo.length} (ดาวน์โหลดรูป/สร้างเสียง)`, i, todo.length);
+  const step = todo.some(i => i.imgMode === 'ai' || i.imgMode === 'upload') ? 3 : 6;   // ภาพ AI/อัปโหลดส่งเป็น base64 -> ลดจำนวนต่อรอบ
+  for (let i = 0; i < todo.length; i += step) {
+    const chunk = todo.slice(i, i + step);
+    drawProg(`กำลังบันทึก ${Math.min(i + step, todo.length)}/${todo.length} (บันทึกรูป/สร้างเสียง)`, i, todo.length);
     try {
       const r = await callA('aiSaveVocab', [{ lessonId: G.id, items: chunk.map(gPayload) }], { silent: true, quiet: true });
       r.results.forEach((res, k) => {
         const it = chunk[k];
-        if (res.status === 'saved') { it.saved = true; it.sel = false; saved++; it.saveMsg = (res.hasImage ? '· มีรูป ' : '· ไม่มีรูป ') + (res.hasAudio ? '· มีไฟล์เสียง ' : '· ใช้เสียงสังเคราะห์ ') + (res.warnings || []).join(' '); }
+        if (res.status === 'saved') { it.saved = true; it.sel = false; saved++; it.gen = []; it.upload = null; it.saveMsg = (res.hasImage ? '· มีรูป ' : '· ไม่มีรูป ') + (res.hasAudio ? '· มีไฟล์เสียง ' : '· ใช้เสียงสังเคราะห์ ') + (res.warnings || []).join(' '); }
         else { failed++; it.sel = false; it.flags.push({ lv: 'warn', text: 'บันทึกไม่สำเร็จ: ' + (res.error || '') }); it.reviewed = false; }
       });
     } catch (e) { failed += chunk.length; toast(e.message, 'err', 7000); if (G_FATAL.includes(e.code)) break; }
@@ -2684,7 +2926,7 @@ function drawCurrent() {
   box.innerHTML = G.vocab.length ? G.vocab.map((v, i) => `<div class="card vrow" data-v="${esc(v.id)}">
       ${imgHtml(v.image)}
       <div class="grow"><div class="hanzi hzs">${esc(v.hanzi)}</div><div class="py">${pyHtml(v.pinyin)}</div><div>${esc(v.meaning)}</div>
-        <div class="pill-row" style="margin:4px 0">${v.audioId ? '<span class="chip">มีไฟล์เสียง</span>' : '<span class="chip grey">เสียงสังเคราะห์</span>'}${v.meta && v.meta.generated ? '<span class="chip grey">สร้างด้วย AI</span>' : ''}${v.meta && v.meta.confidence && v.meta.confidence !== 'high' && !v.meta.reviewed ? '<span class="chip warn">ยังไม่ได้ตรวจ</span>' : ''}</div>${creditHtml(v)}</div>
+        <div class="pill-row" style="margin:4px 0">${v.audioId ? '<span class="chip">มีไฟล์เสียง</span>' : '<span class="chip grey">เสียงสังเคราะห์</span>'}${v.meta && v.meta.generated ? '<span class="chip grey">สร้างด้วย AI</span>' : ''}${v.imgAi ? '<span class="chip grey">ภาพ AI</span>' : ''}${v.meta && v.meta.confidence && v.meta.confidence !== 'high' && !v.meta.reviewed ? '<span class="chip warn">ยังไม่ได้ตรวจ</span>' : ''}</div>${creditHtml(v)}</div>
       <div class="vrow-btns"><button class="btn sm sec" data-act="gvMove" data-id="${esc(v.id)}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button>
         <button class="btn sm sec" data-act="gvMove" data-id="${esc(v.id)}" data-d="1" ${i === G.vocab.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
         <button class="btn sm sec" data-act="gvHear" data-id="${esc(v.id)}">${ic('sound')}</button>
@@ -2709,10 +2951,10 @@ ACTIONS.gvDel = async el => {
   if (r) { toast('ลบคำศัพท์แล้ว', 'ok'); gReloadVocab(); }
 };
 
-const GE = { v: null, mode: 'keep', pick: null, cands: [], emoji: '' };
+const GE = { v: null, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '' };
 ACTIONS.gvEdit = el => {
   const v = gvGet(el.dataset.id); if (!v) return;
-  Object.assign(GE, { v, mode: 'keep', pick: null, cands: [], emoji: '' });
+  Object.assign(GE, { v, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '' });
   openModal(`<h3>แก้ไขคำศัพท์</h3>
     <div class="field-row"><div><label for="gvH">汉字</label><input id="gvH" value="${esc(v.hanzi)}" maxlength="20" class="hanzi"></div>
       <div><label for="gvP">Pinyin</label><input id="gvP" value="${esc(v.pinyin)}" maxlength="60"><div class="small" id="gvPv"></div></div>
@@ -2723,6 +2965,7 @@ ACTIONS.gvEdit = el => {
         <label class="gchk"><input type="radio" name="gvImg" value="emoji"> ใช้อีโมจิ <input id="gvE" maxlength="4" style="width:64px;text-align:center" placeholder="🙂"></label>
         <div class="row mt"><input id="gvQ" placeholder="คำค้นรูปภาษาอังกฤษ เช่น umbrella" style="max-width:260px"><button class="btn sm" data-act="gvFind">${ic('search')} ค้นรูป</button></div></div></div>
       <div id="gvC" class="gcands"></div></div>
+    <div class="gai" id="gvAi">${aiPanel(GE, 'E')}</div>
     <label class="gchk mt"><input type="checkbox" id="gvA" ${G.st.tts ? '' : 'disabled'}> สร้างไฟล์เสียงเจ้าของภาพใหม่ (Google TTS)${G.st.tts ? '' : ' — ยังไม่ได้ตั้งค่า'}</label>
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" data-act="gvSave">${ic('check')} บันทึก</button></div>`);
   loadMediaImages($('#modal'));
@@ -2755,6 +2998,11 @@ ACTIONS.gvSave = async el => {
   if (GE.mode === 'none') image = { kind: 'none' };
   else if (GE.mode === 'emoji') { if (!GE.emoji) { toast('กรุณาใส่อีโมจิ', 'warn'); return; } image = { kind: 'emoji', emoji: GE.emoji }; }
   else if (GE.mode === 'wiki' && GE.pick) { const c = GE.pick; image = { kind: 'wiki', thumb: c.thumb, page: c.page, title: c.title, author: c.author, license: c.license, licenseUrl: c.licenseUrl }; }
+  else if (GE.mode === 'ai' || GE.mode === 'upload') {
+    if (!GE.imgOk) { toast(GE.mode === 'ai' ? 'ติ๊ก “ฉันตรวจภาพนี้แล้ว” ก่อนบันทึก' : 'ติ๊กยืนยันสิทธิ์ใช้รูปที่อัปโหลดก่อนบันทึก', 'warn'); return; }
+    if (GE.mode === 'ai' && GE.gen[GE.gi]) { const g = GE.gen[GE.gi]; image = { kind: 'ai', b64: g.b64, prompt: g.prompt, style: g.style, rightsOk: true }; }
+    else if (GE.mode === 'upload' && GE.upload) image = { kind: 'upload', b64: GE.upload.b64, name: GE.upload.name, rightsOk: true };
+  }
   el.disabled = true;
   const r = await callA('updateVocabItem', [{ vocabId: v.id, hanzi, pinyin, meaning, image, regenAudio: $('#gvA').checked, reviewed: true }], { text: 'กำลังบันทึก...' }).catch(() => null);
   el.disabled = false;
