@@ -2281,6 +2281,42 @@ function gCount() {
   el.textContent = r.words.length ? `พบ ${r.words.length} คำ${r.dups ? ` · ซ้ำกันในรายการที่วาง ${r.dups} คำ (ตัดให้เหลืออย่างละ 1)` : ''}${r.long ? ` · ข้ามข้อความที่ยาวเกิน 12 ตัวอักษร ${r.long} รายการ` : ''}` : '';
 }
 
+/* ---------- โหมดฟรี: พินอินสร้างในเบราว์เซอร์ด้วย pinyin-pro (โหลดจาก CDN เมื่อใช้ครั้งแรก) ---------- */
+const PINYIN_SRC = 'https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js';
+let _pyLib = null;
+function loadPinyinLib() {
+  if (window.pinyinPro && window.pinyinPro.pinyin) return Promise.resolve(window.pinyinPro);
+  if (_pyLib) return _pyLib;
+  _pyLib = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = PINYIN_SRC;
+    s.onload = () => (window.pinyinPro && window.pinyinPro.pinyin ? res(window.pinyinPro) : (_pyLib = null, rej(new Error('lib'))));
+    s.onerror = () => { _pyLib = null; rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+  return _pyLib;
+}
+const gReadings = (lib, c) => { const r = lib.pinyin(c, { multiple: true, type: 'array' }); return (Array.isArray(r) ? r : String(r).split(/\s+/)).filter(Boolean); };
+async function gFillPinyin(items) {
+  const need = items.filter(i => i.state === 'ready' && i.pinyinPending);
+  if (!need.length) return;
+  let lib = null;
+  try { lib = await loadPinyinLib(); } catch (e) { lib = null; }
+  need.forEach(it => {
+    it.pinyinPending = false;
+    if (!lib) { it.flags.push({ lv: 'warn', text: 'สร้างพินอินอัตโนมัติไม่ได้ (โหลดไลบรารีไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต) กรุณากรอกพินอินเอง' }); it.sel = false; return; }
+    try {
+      it.pinyin = lib.pinyin(it.hanzi, { type: 'array' }).join(' ');
+      const chars = [...it.hanzi], poly = [];
+      chars.forEach(c => { const r = gReadings(lib, c); if (r.length > 1) poly.push(c + ' (' + r.join(' / ') + ')'); });
+      if (poly.length) it.flags.push(chars.length === 1
+        ? { lv: 'warn', text: 'ตัวอักษรเดี่ยวนี้อ่านได้หลายเสียง: ' + poly.join(', ') + ' — ระบบเลือก ' + it.pinyin + ' โปรดแก้ให้ตรงความหมายที่ต้องการและกดฟังตรวจ' }
+        : { lv: 'info', text: 'มีตัวอักษรอ่านได้หลายเสียง: ' + poly.join(', ') + ' — ระบบเลือกตามบริบทของคำ ควรกดฟังตรวจ' });
+    } catch (e) { it.flags.push({ lv: 'warn', text: 'สร้างพินอินอัตโนมัติไม่สำเร็จ กรุณากรอกพินอินเอง' }); }
+    if (!it.pinyin) { it.flags.push({ lv: 'warn', text: 'ยังไม่มีพินอิน กรุณากรอก' }); }
+    it.sel = !gNeeds(it);
+  });
+}
+
 VIEWS['t-vocabgen'] = async (el, p, live) => {
   const [d, st] = await Promise.all([callA('getVocabulary', [p.id]), callA('getAiStatus')]);
   if (!live()) return;
@@ -2292,15 +2328,15 @@ VIEWS['t-vocabgen'] = async (el, p, live) => {
     <div class="section-title"><h2>${ic('edit')} AI สร้างชุดคำศัพท์</h2></div>
     <div class="card"><span class="chip">บทที่ ${L.order}</span> ${L.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง (นักเรียนยังไม่เห็น)</span>'}
       <h3 class="hanzi mt">${esc(L.title)}</h3><div class="muted">${esc(L.titleTh)}</div>
-      <div class="notice info small mt">ขั้นตอน: <b>ใส่คำศัพท์จีน</b> → AI วิเคราะห์ความหมาย/พินอิน และค้นรูปจากแหล่งที่ใช้ได้ตามลิขสิทธิ์ (Wikimedia Commons) → <b>ครูตรวจและแก้ไข</b> → บันทึกเข้าบทเรียน → นักเรียนเรียนได้ทันที (รายการที่ AI ไม่มั่นใจจะติดธงให้ครูตรวจก่อนบันทึก)</div></div>
+      <div class="notice info small mt">ขั้นตอน: <b>ใส่คำศัพท์จีน</b> → ระบบหาความหมาย/พินอิน และค้นรูปจากแหล่งที่ใช้ได้ตามลิขสิทธิ์ (Wikimedia Commons) → <b>ครูตรวจและแก้ไข</b> → บันทึกเข้าบทเรียน → นักเรียนเรียนได้ทันที (รายการที่ระบบไม่มั่นใจจะติดธงให้ครูตรวจก่อนบันทึก)</div></div>
     <div class="card mt" id="gSettings"></div>
     <div class="card mt"><h3>1) ใส่คำศัพท์ภาษาจีน</h3>
       <label for="gWords">พิมพ์ทีละคำ หรือวางหลายคำพร้อมกัน (บรรทัดละคำ หรือคั่นด้วยเว้นวรรค , ， 、 ก็ได้) · ถ้าวางข้อความที่มีพินอิน/คำแปลปนมา ระบบจะดึงเฉพาะตัวอักษรจีน</label>
       <textarea id="gWords" rows="5" maxlength="6000" placeholder="雨伞&#10;你好&#10;苹果，香蕉、老师"></textarea><div class="small muted" id="gCount"></div>
-      <div class="row mt"><label class="gchk"><input type="checkbox" id="gOptImg" ${G.opt.img ? 'checked' : ''}> ให้ AI ค้นรูปภาพที่ตรงความหมาย</label>
+      <div class="row mt"><label class="gchk"><input type="checkbox" id="gOptImg" ${G.opt.img ? 'checked' : ''}> ค้นรูปภาพที่ตรงความหมาย</label>
         <label class="gchk"><input type="checkbox" id="gOptAud" ${st.tts && G.opt.aud ? 'checked' : ''} ${st.tts ? '' : 'disabled'}> สร้างไฟล์เสียง (Google Cloud TTS) ตอนบันทึก</label></div>
-      ${st.tts ? '' : '<div class="small muted">ยังไม่ได้ตั้งค่า Google Cloud TTS: นักเรียนจะได้ยินเสียงสังเคราะห์ zh-CN ของอุปกรณ์แทน (หรือครูอัปโหลดไฟล์เสียงเจ้าของภาษาเองในหน้าแก้ไขบทเรียน)</div>'}
-      <div class="row mt" style="justify-content:flex-end"><button class="btn lg" data-act="gRun">${ic('edit')} วิเคราะห์ด้วย AI</button></div></div>
+      ${st.tts ? '' : '<div class="small muted">เสียง: ใช้เสียงภาษาจีน (zh-CN) ของอุปกรณ์นักเรียน ไม่มีค่าใช้จ่าย (หรืออัปโหลดไฟล์เสียงเจ้าของภาษาเองในหน้าแก้ไขบทเรียน)</div>'}
+      <div class="row mt" style="justify-content:flex-end"><button class="btn lg" data-act="gRun">${ic('edit')} วิเคราะห์คำศัพท์</button></div></div>
     <div id="gProg"></div>
     <div id="gReview"></div>
     <div class="section-title"><h2 id="gCurTitle"></h2></div><div id="gCurrent"></div>`;
@@ -2310,10 +2346,11 @@ VIEWS['t-vocabgen'] = async (el, p, live) => {
 
 function drawGenSettings() {
   const st = G.st, box = $('#gSettings'); if (!box) return;
-  box.innerHTML = `<div class="row between"><h3>⚙ ตั้งค่า AI และเสียง</h3><div class="pill-row" style="margin:0">
-      <span class="chip ${st.ai ? '' : 'bad'}">${st.ai ? 'AI พร้อมใช้งาน' : 'ยังไม่ได้ตั้งค่า AI'}</span><span class="chip ${st.tts ? '' : 'grey'}">${st.tts ? 'เสียง Google TTS พร้อม' : 'เสียงสังเคราะห์ของเบราว์เซอร์'}</span><span class="chip grey">โมเดล ${esc(st.model)}</span></div></div>
-    <details ${st.ai ? '' : 'open'} class="mt"><summary class="small"><b>ตั้งค่าคีย์ (ทำครั้งเดียว)</b></summary>
-      <div class="notice small mt">คีย์เก็บเป็นความลับบนเซิร์ฟเวอร์ (Script Properties) ไม่ถูกส่งกลับมาแสดงและไม่ถูกเก็บใน index.html · ค่า AI คิดตามการใช้งานจริงกับบัญชี Anthropic ของท่าน (ราว 1–2 สตางค์ต่อคำ ไม่รวมการให้ AI ดูรูป)</div>
+  box.innerHTML = `<div class="row between"><h3>⚙ โหมดการทำงาน</h3><div class="pill-row" style="margin:0">
+      <span class="chip ${st.ai ? '' : 'grey'}">${st.ai ? 'AI Claude (มีค่าใช้จ่าย)' : 'โหมดฟรี — ไม่มีค่าใช้จ่าย'}</span><span class="chip ${st.tts ? '' : 'grey'}">${st.tts ? 'เสียง Google TTS พร้อม' : 'เสียง zh-CN ของอุปกรณ์'}</span>${st.ai ? `<span class="chip grey">โมเดล ${esc(st.model)}</span>` : ''}</div></div>
+    ${st.ai ? '' : `<div class="notice info small mt"><b>โหมดฟรี (ไม่ต้องใช้คีย์ ไม่มีค่าใช้จ่าย):</b> แปลไทย/อังกฤษด้วย Google Translate ในตัว Apps Script · พินอินสร้างด้วยไลบรารี pinyin-pro ในเบราว์เซอร์ · ค้นรูปจาก Wikimedia Commons (ใบอนุญาตเปิด) และจัดอันดับจากชื่อไฟล์ · เสียงใช้เสียง zh-CN ของอุปกรณ์<br><b>ข้อจำกัด:</b> การแปลคำเดี่ยวอาจไม่แม่นกับคำที่มีหลายความหมาย และไม่ได้ให้ AI ดูภาพ จึงต้องตรวจทุกคำก่อนบันทึก</div>`}
+    <details class="mt"><summary class="small"><b>ตัวเลือกเสริม (ไม่บังคับ): ยกระดับด้วยคีย์ — มีค่าใช้จ่ายตามการใช้งาน</b></summary>
+      <div class="notice small mt">ถ้าไม่ต้องการค่าใช้จ่าย ไม่ต้องกรอกอะไรในส่วนนี้ · คีย์เก็บเป็นความลับบนเซิร์ฟเวอร์ (Script Properties) ไม่ถูกส่งกลับมาแสดงและไม่ถูกเก็บใน index.html · Anthropic API key ทำให้ AI วิเคราะห์ความหมายตามบริบทและดูรูปจริง (ค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน) · Google Cloud TTS ให้ไฟล์เสียง Wavenet (ต้องเปิดการเรียกเก็บเงินในบัญชี Google Cloud)</div>
       <div class="field-row mt"><div><label for="kAi">Anthropic API key (จำเป็น) <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="small">สร้างคีย์</a></label>
           <input id="kAi" type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="${st.ai ? 'ตั้งค่าแล้ว (กรอกใหม่เพื่อเปลี่ยน)' : 'sk-ant-...'}"></div>
         <div><label for="kTts">Google Cloud Text-to-Speech API key (ไม่บังคับ) <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" rel="noopener noreferrer" class="small">เปิดใช้บริการ</a></label>
@@ -2348,6 +2385,7 @@ ACTIONS.gCancel = () => { G.cancel = true; toast('กำลังหยุด...
 
 function gApply(it, o) {
   if (o.error) { it.state = 'error'; it.err = o.error; return; }
+  it.mode = o.mode || 'claude'; it.pinyinPending = !!o.pinyinPending;
   Object.assign(it, { hanzi: o.hanzi, pinyin: o.pinyin, meaningTh: o.meaningTh, english: o.english, pos: o.pos, imageable: o.imageable, imageQueries: o.imageQueries, confidence: o.confidence, flags: o.flags.slice(), dup: o.dup });
   if (o.dup.inLesson) it.flags.push({ lv: 'warn', text: 'มีคำนี้ในบทเรียนนี้แล้ว — จะไม่บันทึกซ้ำ เว้นแต่ติ๊ก "เพิ่มซ้ำ"' });
   if (o.dup.others.length) it.flags.push({ lv: 'info', text: 'มีคำนี้ในบทอื่นแล้ว: ' + o.dup.others.map(x => x.title).join(', ') });
@@ -2359,7 +2397,7 @@ function gApplyImg(it, r, more) {
     const at = more ? it.cands.length : 0;
     it.cands = more ? it.cands.concat(r.candidates) : r.candidates; it.ci = at;
     it.imgMode = 'wiki'; it.imgState = 'done'; it.imgNote = '';
-    if (r.candidates[0].fit !== 'good' && !it.flags.some(f => f.key === 'img')) { it.flags.push({ lv: 'warn', key: 'img', text: 'AI ไม่มั่นใจว่ารูปตรงความหมายเต็มที่ — โปรดดูรูปและเลือก/เปลี่ยนก่อนบันทึก' }); it.sel = false; }
+    if (r.candidates[0].fit !== 'good' && !it.flags.some(f => f.key === 'img')) { it.flags.push({ lv: 'warn', key: 'img', text: 'ยังไม่แน่ใจว่ารูปตรงความหมายเต็มที่ — โปรดดูรูปและเลือก/เปลี่ยนก่อนบันทึก' }); it.sel = false; }
   } else {
     it.imgState = 'done'; if (!more) it.imgMode = 'none';
     it.imgNote = r.note || 'ไม่พบรูปที่ตรงความหมาย';
@@ -2381,7 +2419,6 @@ async function gFindImg(it, more) {
 
 ACTIONS.gRun = async () => {
   if (G.busy) return;
-  if (!G.st.ai) { toast('ยังไม่ได้ตั้งค่า Anthropic API key — ตั้งค่าที่ด้านบนก่อน', 'warn', 6000); $('#gSettings').scrollIntoView({ behavior: 'smooth' }); return; }
   const r = gParseWords($('#gWords').value);
   if (!r.words.length) { toast('ไม่พบตัวอักษรจีนในช่องที่กรอก', 'warn'); return; }
   const pending = G.items.filter(i => !i.saved && i.state === 'ready').length;
@@ -2392,10 +2429,11 @@ ACTIONS.gRun = async () => {
   const total = G.items.length;
   for (let i = 0; i < total && !G.cancel; i += 8) {
     const chunk = G.items.slice(i, i + 8);
-    drawProg(`AI กำลังวิเคราะห์คำศัพท์ ${Math.min(i + 8, total)}/${total}`, i, total * 2);
+    drawProg(`กำลังวิเคราะห์คำศัพท์ ${Math.min(i + 8, total)}/${total}`, i, total * 2);
     try {
       const res = await callA('aiAnalyzeVocab', [{ lessonId: G.id, words: chunk.map(c => c.input) }], { silent: true, quiet: true });
       res.items.forEach((o, k) => gApply(chunk[k], o));
+      await gFillPinyin(chunk);
     } catch (e) {
       chunk.forEach(c => { c.state = 'error'; c.err = e.message; });
       if (G_FATAL.includes(e.code)) { G.cancel = true; toast(e.message, 'err', 8000); }
@@ -2432,7 +2470,7 @@ function gImgBox(it) {
   else if (it.imgMode === 'wiki' && it.cands[it.ci]) {
     const c = it.cands[it.ci], pg = wikiPage(c.page);
     top = `<div class="gpic"><img alt="" src="${esc(c.thumb)}" referrerpolicy="no-referrer" loading="lazy"></div>
-      <div class="pill-row" style="margin:4px 0"><span class="chip ${c.fit === 'good' ? '' : 'warn'}">${c.fit === 'good' ? 'AI: ตรงความหมาย' : 'AI: ตรงบางส่วน'}</span></div>
+      <div class="pill-row" style="margin:4px 0"><span class="chip ${c.fit === 'good' ? '' : 'warn'}">${c.mode === 'title' ? (c.fit === 'good' ? 'ชื่อไฟล์ตรงคำค้น' : 'ผลค้นหา — โปรดตรวจ') : (c.fit === 'good' ? 'AI: ตรงความหมาย' : 'AI: ตรงบางส่วน')}</span></div>
       ${c.reason ? `<div class="small muted">${esc(c.reason)}</div>` : ''}
       <div class="small credit">ภาพ: ${esc(c.author || 'ไม่ระบุผู้สร้าง')} · ${esc(c.license)}${pg ? ` · <a href="${esc(pg)}" target="_blank" rel="noopener noreferrer">ที่มา</a>` : ''}</div>
       ${it.cands.length > 1 ? `<div class="row" style="justify-content:center"><button class="btn sm sec" data-act="gImgStep" data-u="${it.uid}" data-d="-1" aria-label="รูปก่อนหน้า">◀</button><span class="small">${it.ci + 1}/${it.cands.length}</span><button class="btn sm sec" data-act="gImgStep" data-u="${it.uid}" data-d="1" aria-label="รูปถัดไป">▶</button></div>` : ''}`;
@@ -2449,7 +2487,7 @@ function gCard(it) {
   if (it.saved) return `<div class="gcard done" data-u="${u}"><div>✅ บันทึกแล้ว: <b class="hanzi">${esc(it.hanzi)}</b> ${pyHtml(it.pinyin)} — ${esc(it.meaningTh)} ${it.saveMsg ? `<span class="muted small">${esc(it.saveMsg)}</span>` : ''}</div></div>`;
   if (it.state === 'analyzing') return `<div class="gcard wait" data-u="${u}"><b class="hanzi">${esc(it.input)}</b> <span class="muted small">รอ/กำลังวิเคราะห์...</span></div>`;
   if (it.state === 'error') return `<div class="gcard bad" data-u="${u}"><div><b class="hanzi">${esc(it.input)}</b> <span class="small">${esc(it.err)}</span></div><button class="btn sm sec" data-act="gDrop" data-u="${u}">นำออก</button></div>`;
-  const needs = gNeeds(it), conf = { high: ['', 'AI มั่นใจสูง'], medium: ['warn', 'AI มั่นใจปานกลาง'], low: ['bad', 'AI ไม่มั่นใจ'] }[it.confidence] || ['grey', ''];
+  const needs = gNeeds(it), conf = it.mode === 'free' ? ['warn', 'แปลอัตโนมัติ — โปรดตรวจ'] : ({ high: ['', 'AI มั่นใจสูง'], medium: ['warn', 'AI มั่นใจปานกลาง'], low: ['bad', 'AI ไม่มั่นใจ'] }[it.confidence] || ['grey', '']);
   const dupIn = it.dup && it.dup.inLesson;
   return `<div class="gcard ${needs ? 'review' : ''} ${dupIn ? 'dup' : ''}" data-u="${u}">
     <div class="gimg">${gImgBox(it)}</div>
@@ -2547,6 +2585,8 @@ ACTIONS.gSave = async () => {
     const m = gCheck(it);
     if (m) { toast(`${it.hanzi || it.input}: ${m}`, 'warn', 7000); const c = document.querySelector(`.gcard[data-u="${it.uid}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   }
+  const nFree = todo.filter(i => i.mode === 'free').length;
+  if (nFree && !(await confirmBox('ยืนยันว่าตรวจสอบแล้ว', `ความหมายของ ${nFree} คำมาจากการแปลอัตโนมัติ ท่านได้ตรวจความหมาย พินอิน (ฟังเสียงแล้ว) และรูปภาพของคำที่เลือกแล้วใช่ไหม? นักเรียนจะเห็นทันทีถ้าบทเรียนเผยแพร่อยู่`, 'ตรวจแล้ว บันทึกเลย'))) return;
   G.busy = true; let saved = 0, failed = 0;
   for (let i = 0; i < todo.length; i += 6) {
     const chunk = todo.slice(i, i + 6);
@@ -2614,7 +2654,7 @@ ACTIONS.gvEdit = el => {
       <div class="grow"><label class="gchk"><input type="radio" name="gvImg" value="keep" checked> คงรูปเดิม</label>
         <label class="gchk"><input type="radio" name="gvImg" value="none"> ไม่ใช้รูป</label>
         <label class="gchk"><input type="radio" name="gvImg" value="emoji"> ใช้อีโมจิ <input id="gvE" maxlength="4" style="width:64px;text-align:center" placeholder="🙂"></label>
-        <div class="row mt"><input id="gvQ" placeholder="คำค้นรูปภาษาอังกฤษ เช่น umbrella" style="max-width:260px" ${G.st.ai ? '' : 'disabled'}><button class="btn sm" data-act="gvFind" ${G.st.ai ? '' : 'disabled'}>${ic('search')} ให้ AI ค้นรูป</button></div></div></div>
+        <div class="row mt"><input id="gvQ" placeholder="คำค้นรูปภาษาอังกฤษ เช่น umbrella" style="max-width:260px"><button class="btn sm" data-act="gvFind">${ic('search')} ค้นรูป</button></div></div></div>
       <div id="gvC" class="gcands"></div></div>
     <label class="gchk mt"><input type="checkbox" id="gvA" ${G.st.tts ? '' : 'disabled'}> สร้างไฟล์เสียงเจ้าของภาพใหม่ (Google TTS)${G.st.tts ? '' : ' — ยังไม่ได้ตั้งค่า'}</label>
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" data-act="gvSave">${ic('check')} บันทึก</button></div>`);
@@ -2628,12 +2668,12 @@ ACTIONS.gvFind = async el => {
   const q = $('#gvQ').value.trim(), v = GE.v;
   if (!q) { toast('กรุณาพิมพ์คำค้นรูปภาษาอังกฤษ', 'warn'); return; }
   el.disabled = true;
-  const r = await callA('aiFindImage', [{ hanzi: $('#gvH').value, meaningTh: $('#gvM').value, english: q, queries: [q], exclude: GE.cands.map(c => c.thumb) }], { text: 'AI กำลังค้นและตรวจรูปภาพ...' }).catch(() => null);
+  const r = await callA('aiFindImage', [{ hanzi: $('#gvH').value, meaningTh: $('#gvM').value, english: q, queries: [q], exclude: GE.cands.map(c => c.thumb) }], { text: 'กำลังค้นรูปภาพ...' }).catch(() => null);
   el.disabled = false;
   if (!r) return;
   GE.cands = GE.cands.concat(r.candidates || []);
   if (!GE.cands.length) toast(r.note || 'ไม่พบรูปที่เหมาะสม ลองคำค้นอื่น', 'warn', 5000);
-  $('#gvC').innerHTML = GE.cands.map((c, i) => `<button class="gcand ${GE.pick === c ? 'on' : ''}" data-act="gvPick" data-i="${i}"><img alt="" src="${esc(c.thumb)}" referrerpolicy="no-referrer"><span class="chip ${c.fit === 'good' ? '' : 'warn'}">${c.fit === 'good' ? 'ตรงความหมาย' : 'ตรงบางส่วน'}</span><span class="small muted">${esc(c.license)}</span></button>`).join('');
+  $('#gvC').innerHTML = GE.cands.map((c, i) => `<button class="gcand ${GE.pick === c ? 'on' : ''}" data-act="gvPick" data-i="${i}"><img alt="" src="${esc(c.thumb)}" referrerpolicy="no-referrer"><span class="chip ${c.fit === 'good' ? '' : 'warn'}">${c.mode === 'title' ? (c.fit === 'good' ? 'ชื่อไฟล์ตรงคำค้น' : 'โปรดตรวจ') : (c.fit === 'good' ? 'ตรงความหมาย' : 'ตรงบางส่วน')}</span><span class="small muted">${esc(c.license)}</span></button>`).join('');
 };
 ACTIONS.gvPick = el => {
   GE.pick = GE.cands[+el.dataset.i]; GE.mode = 'wiki';
