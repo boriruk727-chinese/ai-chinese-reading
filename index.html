@@ -2567,7 +2567,7 @@ function aiPanel(o, u) {
       ${im.enabled ? `<button class="btn sm" data-act="gAiGen" data-u="${u}" data-n="2" ${busy || full ? 'disabled' : ''}>${busy ? '<span class="gspin">⏳</span> กำลังสร้างภาพ...' : `🎨 ${o.gen.length ? 'สร้างใหม่ (+2 ตัวเลือก)' : 'สร้างภาพ AI (2 ตัวเลือก)'}`}</button>
       ${o.gen.length ? `<button class="btn sm sec" data-act="gAiGen" data-u="${u}" data-n="1" ${busy || full ? 'disabled' : ''}>+1 ภาพ</button>` : ''}` : ''}
       <button class="btn sm sec" data-act="gAiUpload" data-u="${u}" ${busy ? 'disabled' : ''}>📁 อัปโหลดรูปจากเครื่อง</button>
-      ${u === 'E' && im.enabled ? `<button class="btn sm sec" data-act="gAiAnalyze" data-u="E" ${busy ? 'disabled' : ''}>วิเคราะห์คำอธิบายจากคำจีน</button>` : ''}
+      ${u === 'E' && im.enabled ? `<button class="btn sm sec" data-act="gAiAnalyze" data-u="E" ${busy ? 'disabled' : ''}>🔄 แปลคำค้นใหม่จากคำจีน (ฟรี)</button>` : ''}
     </div>
     ${full ? `<div class="small muted">สร้างครบ ${GEN_MAX} ตัวเลือกแล้ว (จำกัดเพื่อประหยัดโควตาฟรี) — เลือกจากตัวเลือกที่มี หรืออัปโหลดรูปเอง</div>` : ''}
     ${o.genNote ? `<div class="small err" role="alert">${esc(o.genNote)}</div>` : ''}
@@ -2615,16 +2615,18 @@ ACTIONS.gAiPick = el => {
   if (prev !== gMode(o) + ':' + o.gi) o.imgOk = false;
   gAiRefresh(u);
 };
-ACTIONS.gAiAnalyze = async el => {
-  const h = $('#gvH').value.trim(); if (!h) { toast('กรุณาใส่คำจีนก่อน', 'warn'); return; }
-  el.disabled = true;
-  const r = await callA('aiAnalyzeVocab', [{ lessonId: G.id, words: [h] }], { text: 'กำลังวิเคราะห์คำ...' }).catch(() => null);
-  el.disabled = false;
-  const e = r && r.items && r.items[0] && r.items[0].english;
-  if (!e) { toast('วิเคราะห์คำอธิบายไม่สำเร็จ — พิมพ์เองเป็นภาษาอังกฤษได้', 'warn'); return; }
-  GE.imgSubject = gDefSubj({ english: e }) || e; gAiRefresh('E');
-};
-/** ย่อ/ตัดรูปเป็นสี่เหลี่ยมจัตุรัส 1:1 (พื้นขาวสำหรับ PNG โปร่งใส) -> Blob JPEG */
+/** แปลคำจีนในหน้าแก้ไข -> ช่อง "คำค้นรูปภาษาอังกฤษ" + คำอธิบายภาพ AI อัตโนมัติ (ฟรี) ไม่ทับสิ่งที่ครูพิมพ์เอง เว้นแต่กดปุ่มแปลใหม่ */
+async function gvAutoEn(force) {
+  const h = $('#gvH') ? $('#gvH').value.trim() : ''; if (!h) return;
+  try {
+    const r = await callA('aiEnglishOf', [{ hanzi: h, meaningTh: $('#gvM') ? $('#gvM').value : '' }], { silent: true, quiet: true });
+    if (!$('#gvQ')) return;   // ปิดหน้าต่างไปแล้ว
+    if (force || !GE.qTouched) { $('#gvQ').value = r.english; GE.qTouched = false; }
+    if (force || !GE.subjTouched) { GE.imgSubject = r.subject; GE.subjTouched = false; gAiRefresh('E'); }
+    GE.autoFor = h;
+  } catch (e) { if (force) toast(e.message, 'warn', 6000); }
+}
+ACTIONS.gAiAnalyze = async el => { el.disabled = true; await gvAutoEn(true); el.disabled = false; };/** ย่อ/ตัดรูปเป็นสี่เหลี่ยมจัตุรัส 1:1 (พื้นขาวสำหรับ PNG โปร่งใส) -> Blob JPEG */
 function gSquareJpeg(file, size) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -2860,7 +2862,7 @@ document.addEventListener('input', e => {
   if (t.id === 'gWords') { G.text = t.value; gCount(); return; }
   if (t.dataset && t.dataset.ai === 'subject') {   // พิมพ์คำอธิบายภาพ -> อัปเดต prompt ทันที (ยังไม่เรียกบริการสร้างภาพ)
     const o = gOwner(t.dataset.u); if (!o) return;
-    o.imgSubject = t.value;
+    o.imgSubject = t.value; if (o === GE) o.subjTouched = true;
     const sp = t.closest('.gai').querySelector('[data-ai=prompt]'); if (sp) sp.textContent = gPromptOf(o);
     return;
   }
@@ -2982,10 +2984,10 @@ ACTIONS.gvDel = async el => {
   if (r) { toast('ลบคำศัพท์แล้ว', 'ok'); gReloadVocab(); }
 };
 
-const GE = { v: null, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '' };
+const GE = { v: null, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '', qTouched: false, subjTouched: false, autoFor: '' };
 ACTIONS.gvEdit = el => {
   const v = gvGet(el.dataset.id); if (!v) return;
-  Object.assign(GE, { v, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '' });
+  Object.assign(GE, { v, mode: 'keep', pick: null, cands: [], emoji: '', gen: [], gi: 0, upload: null, style: null, imgSubject: null, imgOk: false, genState: 'idle', genNote: '', qTouched: false, subjTouched: false, autoFor: '' });
   openModal(`<h3>แก้ไขคำศัพท์</h3>
     <div class="field-row"><div><label for="gvH">汉字</label><input id="gvH" value="${esc(v.hanzi)}" maxlength="20" class="hanzi"></div>
       <div><label for="gvP">Pinyin</label><input id="gvP" value="${esc(v.pinyin)}" maxlength="60"><div class="small" id="gvPv"></div></div>
@@ -2994,7 +2996,7 @@ ACTIONS.gvEdit = el => {
       <div class="grow"><label class="gchk"><input type="radio" name="gvImg" value="keep" checked> คงรูปเดิม</label>
         <label class="gchk"><input type="radio" name="gvImg" value="none"> ไม่ใช้รูป</label>
         <label class="gchk"><input type="radio" name="gvImg" value="emoji"> ใช้อีโมจิ <input id="gvE" maxlength="4" style="width:64px;text-align:center" placeholder="🙂"></label>
-        <div class="row mt"><input id="gvQ" placeholder="คำค้นรูปภาษาอังกฤษ เช่น umbrella" style="max-width:260px"><button class="btn sm" data-act="gvFind">${ic('search')} ค้นรูป</button></div></div></div>
+        <div class="row mt"><input id="gvQ" placeholder="คำค้นรูปภาษาอังกฤษ (แปลจากคำจีนอัตโนมัติ)" style="max-width:260px"><button class="btn sm" data-act="gvFind">${ic('search')} ค้นรูป</button></div></div></div>
       <div id="gvC" class="gcands"></div></div>
     <div class="gai" id="gvAi">${aiPanel(GE, 'E')}</div>
     <label class="gchk mt"><input type="checkbox" id="gvA" ${G.st.tts ? '' : 'disabled'}> สร้างไฟล์เสียงเจ้าของภาพใหม่ (Google TTS)${G.st.tts ? '' : ' — ยังไม่ได้ตั้งค่า'}</label>
@@ -3002,6 +3004,9 @@ ACTIONS.gvEdit = el => {
   loadMediaImages($('#modal'));
   const pv = () => { const p = $('#gvP').value, h = $('#gvH').value, n = gSyl(p), hz = gHz(h), bad = hz && n !== hz && !(h.includes('儿') && hz - n === 1); $('#gvPv').innerHTML = pyHtml(p) + ` <span class="${bad ? 'err' : 'muted'}">(${n} พยางค์ / ${hz} ตัวอักษร)</span>`; };
   $('#gvP').oninput = pv; $('#gvH').oninput = pv; pv();
+  $('#gvQ').oninput = () => { GE.qTouched = true; };
+  $('#gvH').onchange = () => { if ($('#gvH').value.trim() !== GE.autoFor) gvAutoEn(false); };
+  gvAutoEn(false);
   $('#gvE').oninput = () => { GE.emoji = $('#gvE').value.trim(); document.querySelector('input[name=gvImg][value=emoji]').checked = true; GE.mode = 'emoji'; };
   $$('input[name=gvImg]').forEach(r => { r.onchange = () => { GE.mode = r.value; }; });
 };
