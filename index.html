@@ -175,6 +175,28 @@ td.num,th.num{text-align:right}
 .lockbox .big{font-size:2.4rem}
 @media (max-width:560px){.matchrow{grid-template-columns:1fr}.tfrow{grid-template-columns:1fr}.cmp{gap:6px}}
 
+/* ---------- เอกสารประกอบบทเรียน (PDF) ---------- */
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.doccard{display:flex;gap:14px;align-items:flex-start;padding:14px}
+.doccover{flex:none;width:88px;height:118px;border-radius:10px;border:1px solid #cfe2d3;background:var(--g-light);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.doccover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pdfico{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;width:46px;height:58px;padding-bottom:9px;background:var(--g);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.5px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);border-radius:5px 0 5px 5px}
+.pdfico::before{content:"";position:absolute;top:0;right:0;width:14px;height:14px;background:var(--g-dark);clip-path:polygon(0 0,100% 100%,0 100%)}
+.docbody{flex:1;min-width:0}
+.docbody h3{margin:0 0 2px;font-size:1.05rem;overflow-wrap:anywhere}
+.docbody .docfile{overflow-wrap:anywhere}
+.docbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#pdfv{position:fixed;inset:0;z-index:170;background:#e3ebe5;display:flex;flex-direction:column}
+.pdfbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--g-dark);color:#fff;flex-wrap:wrap}
+.pdfbar .ttl{flex:1;min-width:120px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfbar .pgi{font-size:.9rem;opacity:.95;white-space:nowrap}
+.pdfpages{flex:1;overflow-y:scroll;overflow-x:auto;padding:12px 8px 24px;-webkit-overflow-scrolling:touch}
+.pgwrap{margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}
+.pgwrap canvas{display:block}
+.pdfmsg{padding:30px 16px;text-align:center;color:var(--muted)}
+.pdfframe{width:100%;height:100%;border:0;background:#fff;display:block}
+@media (max-width:480px){.doccard{gap:10px;padding:12px}.doccover{width:72px;height:96px}.docgrid{grid-template-columns:1fr}}
+
 /* ---------- overlays ---------- */
 #loading{position:fixed;inset:0;background:rgba(247,250,247,.72);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--g-dark)}
 .spin{width:46px;height:46px;border:5px solid var(--g-light);border-top-color:var(--g);border-radius:50%;animation:sp .8s linear infinite}
@@ -230,6 +252,7 @@ td.num,th.num{text-align:right}
     <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   </defs>
 </svg>
 
@@ -977,6 +1000,7 @@ VIEWS.lesson = async (el, p, live) => {
     <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
   el.innerHTML = `${lesHead(true)}
     ${preCard}
+    ${(d.files || []).length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน</h2></div><div class="docgrid">${d.files.map(f => docCard(f, false)).join('')}</div>` : ''}
     <div class="section-title"><h2>${ic('sound')} ขั้นที่ ${n0 + 1}: เรียนคำศัพท์</h2><div class="grow"></div>${speedButtons()}</div>
     ${learnBar}
     <div class="notice info small mt">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
@@ -990,6 +1014,7 @@ VIEWS.lesson = async (el, p, live) => {
     </div>
     ${postCard}`;
   loadMediaImages(el);
+  loadDocCovers(el);
 };
 function lessonItem(k, i) { const d = S.lessonData; return k === 'v' ? d.vocabulary[i] : d.sentences[i]; }
 const LRN = { pending: [], timer: null, sent: {} };
@@ -1437,13 +1462,13 @@ VIEWS['t-lessons'] = async (el, p, live) => {
     ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th class="num">ข้อสอบ</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td><td class="num">${l.questionCount || 0}</td>
-        <td><div class="row"><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+        <td><div class="row"><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
 };
 ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
 ACTIONS.lessonEdit = el => go('t-lesson-edit', { id: el.dataset.id });
 ACTIONS.lessonDel = async el => {
-  if (!(await confirmBox('ลบบทเรียน', `ลบ "${el.dataset.t}" พร้อมคำศัพท์ ประโยค และข้อสอบทั้งหมดถาวร? (ประวัติคะแนนของนักเรียนจะยังคงอยู่) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
+  if (!(await confirmBox('ลบบทเรียน', `ลบ "${el.dataset.t}" พร้อมคำศัพท์ ประโยค ข้อสอบ และเอกสาร PDF ทั้งหมดถาวร? (ประวัติคะแนนของนักเรียนจะยังคงอยู่) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
   const r = await callA('deleteLesson', [el.dataset.id], { text: 'กำลังลบ...' }).catch(() => null);
   if (r) { toast('ลบบทเรียนแล้ว', 'ok'); render(); }
 };
@@ -1946,6 +1971,250 @@ ACTIONS.tAttempt = async el => {
   const h = r[0];
   openModal(`<div class="modal-head"><h3>${esc(h.fullName)} · ${esc(h.kindLabel)} ครั้งที่ ${h.no} ${scoreChip(h.percent)}%</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
     <p class="muted small">${fmtDate(h.date, h.time)} · ${round1(h.score)}/${round1(h.max)} คะแนน</p>${testDetailHtml(h.detail)}`);
+};
+
+/* =====================================================================
+   ส่วนที่ 7: เอกสารประกอบบทเรียน (PDF)  -  ครูจัดการ / นักเรียนเปิดดูและดาวน์โหลด
+   - ไฟล์อยู่ใน Google Drive (ส่วนตัว) ส่งมาทาง getLessonFileData หลังเซิร์ฟเวอร์ตรวจสิทธิ์เท่านั้น
+   - เปิดดูในหน้าเว็บด้วย pdf.js (ใช้ได้ทั้งมือถือ/แท็บเล็ต/คอมพิวเตอร์) ถ้าโหลดไม่ได้จะใช้ตัวแสดง PDF ของเบราว์เซอร์แทน
+   ===================================================================== */
+const PDFJS_VER = '3.11.174';
+const PDFJS_SRC = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/pdf.min.js`;
+const PDFJS_SRI = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+const PDFJS_WORKER = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/pdf.worker.min.js`;
+const DOC_MAX_BYTES = 8 * 1024 * 1024;
+const DOCS = { files: {}, blobs: {}, covers: {} };
+let pdfjsPromise = null;
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromise) {
+    pdfjsPromise = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = PDFJS_SRC; s.integrity = PDFJS_SRI; s.crossOrigin = 'anonymous';
+      s.onload = () => {
+        if (!window.pdfjsLib) { pdfjsPromise = null; return rej(new Error('pdfjs missing')); }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+        res(window.pdfjsLib);
+      };
+      s.onerror = () => { pdfjsPromise = null; s.remove(); rej(new Error('โหลดตัวแสดง PDF ไม่สำเร็จ')); };
+      document.head.appendChild(s);
+    });
+  }
+  return pdfjsPromise;
+}
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const docDate = d => String(d || '').slice(0, 10) || '–';
+
+/* ---------- การ์ดเอกสาร (ใช้ทั้งฝั่งครูและนักเรียน) ---------- */
+function docCard(f, teacher) {
+  DOCS.files[f.fileId] = f;
+  const meta = `<div class="pill-row"><span class="chip grey">${f.pages ? f.pages + ' หน้า' : 'ไม่ทราบจำนวนหน้า'}</span><span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span><span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span></div>`;
+  const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} ดูเอกสาร PDF</button>
+    <button class="btn sm sec" data-act="docDl" data-id="${esc(f.fileId)}">${ic('download')} ดาวน์โหลด</button>`
+    + (teacher ? `<button class="btn sm sec" data-act="docEdit" data-id="${esc(f.fileId)}">${ic('edit')} แก้ไข / เปลี่ยนไฟล์</button><button class="btn sm danger" data-act="docDel" data-id="${esc(f.fileId)}">${ic('trash')} ลบ</button>` : '');
+  return `<div class="card doccard" data-fid="${esc(f.fileId)}">
+    <div class="doccover" data-cover="${f.hasCover ? esc(f.fileId) : ''}"><span class="pdfico" aria-hidden="true">PDF</span></div>
+    <div class="docbody"><h3>${esc(f.title)}</h3><div class="muted small docfile">${esc(f.fileName)}</div>${meta}<div class="docbtns">${btns}</div></div></div>`;
+}
+async function loadDocCovers(root) {
+  for (const box of $$('.doccover[data-cover]', root)) {
+    const id = box.dataset.cover;
+    if (!id) continue;
+    try {
+      if (!DOCS.covers[id]) { const d = await callA('getLessonFileData', [{ fileId: id, part: 'cover' }], { silent: true, quiet: true }); DOCS.covers[id] = URL.createObjectURL(b64Blob(d.b64, d.mime)); }
+      box.innerHTML = `<img alt="ภาพปกเอกสาร" src="${DOCS.covers[id]}">`;
+    } catch (e) { /* ใช้ไอคอน PDF แทน */ }
+  }
+}
+
+/* ---------- ดึงไฟล์ (ผ่านการตรวจสิทธิ์ที่เซิร์ฟเวอร์) ---------- */
+async function fetchDocBlob(fileId) {
+  if (DOCS.blobs[fileId]) return DOCS.blobs[fileId];
+  const d = await callA('getLessonFileData', [{ fileId, part: 'file' }], { text: 'กำลังเปิดเอกสาร...' });
+  return (DOCS.blobs[fileId] = b64Blob(d.b64, 'application/pdf'));
+}
+function saveBlobAs(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+ACTIONS.docDl = async el => {
+  const f = DOCS.files[el.dataset.id]; if (!f) return;
+  const blob = await fetchDocBlob(f.fileId).catch(() => null);
+  if (!blob) return;
+  saveBlobAs(blob, f.fileName || (f.title + '.pdf'));
+  toast('ดาวน์โหลดเอกสารแล้ว', 'ok');
+};
+
+/* ---------- ตัวเปิดดู PDF ในหน้าเว็บ ---------- */
+const PV = { doc: null, io: null, zoom: 1, f: null, url: null, fileId: null, token: 0 };
+function pdfViewerEl() {
+  let v = $('#pdfv');
+  if (!v) { v = document.createElement('div'); v.id = 'pdfv'; v.className = 'hidden'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); document.body.appendChild(v); }
+  return v;
+}
+function closePdfViewer() {
+  const v = $('#pdfv'); if (!v) return;
+  PV.token++;
+  if (PV.io) { PV.io.disconnect(); PV.io = null; }
+  if (PV.doc) { try { PV.doc.destroy(); } catch (e) { /* ignore */ } PV.doc = null; }
+  if (PV.url) { URL.revokeObjectURL(PV.url); PV.url = null; }
+  v.classList.add('hidden'); v.innerHTML = '';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pdfv') && !$('#pdfv').classList.contains('hidden')) closePdfViewer(); });
+ACTIONS.pdfClose = () => closePdfViewer();
+ACTIONS.pdfZoom = el => { PV.zoom = Math.max(0.5, Math.min(3, PV.zoom + (el.dataset.d === '+' ? 0.25 : -0.25))); drawPdfPages(); };
+ACTIONS.pdfDl = () => { if (PV.fileId && DOCS.blobs[PV.fileId]) { saveBlobAs(DOCS.blobs[PV.fileId], PV.f.fileName || 'document.pdf'); toast('ดาวน์โหลดเอกสารแล้ว', 'ok'); } };
+
+async function drawPdfPages() {
+  const host = $('#pdfpages'); if (!host || !PV.doc) return;
+  const my = PV.token, doc = PV.doc;
+  if (PV.io) PV.io.disconnect();
+  host.innerHTML = '';
+  const cssW = Math.max(200, Math.min(host.clientWidth - 16, 1000)) * PV.zoom;
+  const p1 = await doc.getPage(1), v1 = p1.getViewport({ scale: 1 });
+  if (my !== PV.token) return;
+  const wraps = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const w = document.createElement('div'); w.className = 'pgwrap'; w.dataset.p = n;
+    w.style.width = cssW + 'px'; w.style.height = (cssW * v1.height / v1.width) + 'px';
+    w.innerHTML = '<canvas></canvas>'; host.appendChild(w); wraps.push(w);
+  }
+  const draw = async w => {
+    const page = await doc.getPage(+w.dataset.p); if (my !== PV.token) return;
+    const v0 = page.getViewport({ scale: 1 }), scale = cssW / v0.width, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: scale * dpr }), c = w.querySelector('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    c.style.width = cssW + 'px'; c.style.height = (v0.height * scale) + 'px'; w.style.height = c.style.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  };
+  PV.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { PV.io.unobserve(e.target); draw(e.target).catch(() => {}); } }), { root: host, rootMargin: '700px 0px' });
+  wraps.forEach(w => PV.io.observe(w));
+  const info = $('#pdfpg');
+  const upd = () => {
+    const top = host.getBoundingClientRect().top + host.clientHeight / 3; let cur = 1;
+    for (const w of wraps) { if (w.getBoundingClientRect().top <= top) cur = +w.dataset.p; else break; }
+    if (info) info.textContent = `หน้า ${cur} / ${doc.numPages}`;
+  };
+  host.onscroll = upd; upd();
+}
+async function openPdfViewer(f) {
+  const v = pdfViewerEl(); PV.f = f; PV.fileId = f.fileId; PV.zoom = 1; const my = ++PV.token;
+  v.innerHTML = `<div class="pdfbar"><div class="ttl">${esc(f.title)}</div><span class="pgi" id="pdfpg"></span>
+      <button class="btn sm sec" data-act="pdfZoom" data-d="-" aria-label="ย่อ">−</button><button class="btn sm sec" data-act="pdfZoom" data-d="+" aria-label="ขยาย">+</button>
+      <button class="btn sm sec" data-act="pdfDl">${ic('download')} ดาวน์โหลด</button><button class="btn sm sec" data-act="pdfClose">${ic('x')} ปิด</button></div>
+    <div class="pdfpages" id="pdfpages"><div class="pdfmsg"><div class="spin" style="margin:0 auto 10px"></div>กำลังเปิดเอกสาร...</div></div>`;
+  v.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  const host = $('#pdfpages');
+  let blob;
+  try { blob = await fetchDocBlob(f.fileId); } catch (e) { if (my === PV.token) closePdfViewer(); return; }
+  if (my !== PV.token) return;
+  try {
+    const lib = await loadPdfJs();
+    const buf = await blob.arrayBuffer();
+    if (my !== PV.token) return;
+    PV.doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+    if (my !== PV.token) { PV.doc.destroy(); PV.doc = null; return; }
+    await drawPdfPages();
+  } catch (e) {
+    if (my !== PV.token) return;
+    // สำรอง: ใช้ตัวแสดง PDF ของเบราว์เซอร์ (บางเครื่องมือถือไม่รองรับ ให้กดดาวน์โหลดแทน)
+    PV.url = URL.createObjectURL(blob);
+    host.innerHTML = `<div class="notice info small" style="margin:8px">ตัวแสดงผลในหน้าเว็บใช้ไม่ได้ในขณะนี้ กำลังใช้ตัวแสดง PDF ของเบราว์เซอร์ หากไม่แสดงให้กดปุ่ม ดาวน์โหลด</div><iframe class="pdfframe" style="height:calc(100% - 60px)" src="${PV.url}" title="${esc(f.title)}"></iframe>`;
+  }
+}
+ACTIONS.docView = el => { const f = DOCS.files[el.dataset.id]; if (f) return openPdfViewer(f); };
+
+/* ---------- ครู: จัดการเอกสารของบทเรียน ---------- */
+NAV_GROUP['t-files'] = 't-lessons';
+ACTIONS.files = el => go('t-files', { id: el.dataset.id });
+
+/** อ่านจำนวนหน้า + ทำภาพปก (JPEG ย่อ) จากไฟล์ PDF ในเบราว์เซอร์ของครู; ถ้าทำไม่ได้ให้ข้าม (เซิร์ฟเวอร์ประมาณเอง) */
+async function pdfMeta(file) {
+  try {
+    const lib = await loadPdfJs();
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const out = { pages: doc.numPages, cover: '' };
+    try {
+      const page = await doc.getPage(1), v0 = page.getViewport({ scale: 1 }), sc = 320 / v0.width, vp = page.getViewport({ scale: sc });
+      const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: g, viewport: vp }).promise;
+      const u = c.toDataURL('image/jpeg', 0.7).split(',')[1] || '';
+      if (u.length < 260000) out.cover = u;
+    } catch (e) { /* ไม่มีภาพปกก็ได้ */ }
+    doc.destroy();
+    return out;
+  } catch (e) { return { pages: 0, cover: '' }; }
+}
+function checkPdfFile(file) {
+  if (!file) { toast('กรุณาเลือกไฟล์ PDF', 'warn'); return false; }
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('รองรับเฉพาะไฟล์ PDF', 'warn'); return false; }
+  if (file.size > DOC_MAX_BYTES) { toast(`ไฟล์ใหญ่เกินไป (${fmtSize(file.size)}) สูงสุด 8 MB`, 'warn'); return false; }
+  if (file.size < 100) { toast('ไฟล์ว่างหรือเสียหาย', 'warn'); return false; }
+  return true;
+}
+
+VIEWS['t-files'] = async (el, p, live) => {
+  const d = await callA('getLessonFiles', [p.id]);
+  if (!live()) return;
+  const L = d.lesson;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div>
+    <div class="card"><span class="chip">บทที่ ${L.order}</span> ${L.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง (นักเรียนยังไม่เห็น)</span>'}
+      <h3 class="hanzi mt">${esc(L.title)}</h3><div class="muted">${esc(L.titleTh)}</div></div>
+    <div class="card mt"><h3>${ic('plus')} เพิ่มเอกสาร PDF</h3>
+      <div class="field-row mt"><div><label for="fTitle">ชื่อเอกสาร (ถ้าเว้นว่างจะใช้ชื่อไฟล์)</label><input id="fTitle" type="text" maxlength="120" placeholder="เช่น ใบความรู้ บทที่ 1"></div>
+        <div><label for="fFile">ไฟล์ PDF (ไม่เกิน 8 MB)</label><input id="fFile" type="file" accept="application/pdf,.pdf"></div></div>
+      <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="docAdd" data-id="${esc(L.lessonId)}">${ic('plus')} อัปโหลดเอกสาร</button></div>
+      <p class="muted small">บทเรียนหนึ่งบทแนบได้สูงสุด 20 ไฟล์ · ไฟล์เก็บใน Google Drive แบบส่วนตัว นักเรียนเปิด/ดาวน์โหลดได้เมื่อบทเรียนเผยแพร่แล้ว (และทำ Pre-test แล้ว หากบทนั้นมี Pre-test)</p></div>
+    <div class="section-title"><h2>เอกสารของบทนี้ (${d.files.length})</h2></div>
+    ${d.files.length ? `<div class="docgrid">${d.files.map(f => docCard(f, true)).join('')}</div>` : '<div class="card center muted">ยังไม่มีเอกสาร PDF ในบทเรียนนี้</div>'}`;
+  const fi = $('#fFile', el);
+  fi.onchange = () => { const t = $('#fTitle', el); if (fi.files[0] && !t.value) t.value = fi.files[0].name.replace(/\.pdf$/i, ''); };
+  loadDocCovers(el);
+};
+ACTIONS.docAdd = async el => {
+  const file = $('#fFile').files[0];
+  if (!checkPdfFile(file)) return;
+  el.disabled = true;
+  try {
+    loading(true, 'กำลังเตรียมไฟล์...');
+    let meta, b64;
+    try { meta = await pdfMeta(file); b64 = await blobB64(file); } finally { loading(false); }
+    const r = await callA('addLessonFile', [{ lessonId: el.dataset.id, title: $('#fTitle').value, name: file.name, b64, pages: meta.pages, cover: meta.cover }], { text: 'กำลังอัปโหลดเอกสาร...' }).catch(() => null);
+    if (r) { toast('เพิ่มเอกสารแล้ว', 'ok'); render(); }
+  } finally { el.disabled = false; }
+};
+ACTIONS.docEdit = el => {
+  const f = DOCS.files[el.dataset.id]; if (!f) return;
+  openModal(`<h3>แก้ไขเอกสาร</h3>
+    <label for="eTitle">ชื่อเอกสาร</label><input id="eTitle" type="text" maxlength="120" value="${esc(f.title)}">
+    <label for="eFile" class="mt">เปลี่ยนไฟล์ PDF (ไม่บังคับ — เว้นว่างไว้ถ้าไม่เปลี่ยน)</label><input id="eFile" type="file" accept="application/pdf,.pdf">
+    <p class="muted small">ไฟล์ปัจจุบัน: ${esc(f.fileName)} (${esc(fmtSize(f.sizeBytes))}) — ไฟล์เดิมจะถูกย้ายไปถังขยะของ Drive เมื่อเปลี่ยนไฟล์</p>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" data-act="docEditSave" data-id="${esc(f.fileId)}">${ic('check')} บันทึก</button></div>`, true);
+};
+ACTIONS.docEditSave = async el => {
+  const file = $('#eFile').files[0], title = $('#eTitle').value.trim();
+  if (!title) { toast('กรุณากรอกชื่อเอกสาร', 'warn'); return; }
+  const args = { fileId: el.dataset.id, title };
+  if (file) {
+    if (!checkPdfFile(file)) return;
+    loading(true, 'กำลังเตรียมไฟล์...');
+    try { const meta = await pdfMeta(file); Object.assign(args, { name: file.name, b64: await blobB64(file), pages: meta.pages, cover: meta.cover }); } finally { loading(false); }
+  }
+  el.disabled = true;
+  const r = await callA('updateLessonFile', [args], { text: 'กำลังบันทึก...' }).catch(() => null);
+  el.disabled = false;
+  if (r) { delete DOCS.blobs[args.fileId]; delete DOCS.covers[args.fileId]; closeModal(); toast('บันทึกเอกสารแล้ว', 'ok'); render(); }
+};
+ACTIONS.docDel = async el => {
+  const f = DOCS.files[el.dataset.id]; if (!f) return;
+  if (!(await confirmBox('ลบเอกสาร', `ลบเอกสาร "${f.title}" ออกจากบทเรียน? นักเรียนจะไม่เห็นเอกสารนี้อีก (ไฟล์ใน Drive จะถูกย้ายไปถังขยะ)`, 'ลบเอกสาร'))) return;
+  const r = await callA('deleteLessonFile', [f.fileId], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { delete DOCS.blobs[f.fileId]; delete DOCS.covers[f.fileId]; toast('ลบเอกสารแล้ว', 'ok'); render(); }
 };
 /* =====================================================================
    เริ่มต้นระบบ
