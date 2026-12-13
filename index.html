@@ -220,6 +220,21 @@ td.num,th.num{text-align:right}
 .pdfframe{width:100%;height:100%;border:0;background:#fff;display:block}
 @media (max-width:480px){.doccard{gap:10px;padding:12px}.doccover{width:72px;height:96px}.docgrid{grid-template-columns:1fr}}
 
+/* ---------- ลิงก์แหล่งเรียนรู้เพิ่มเติม ---------- */
+.linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.linkcard{display:flex;gap:14px;align-items:flex-start;padding:14px}
+.linkcard.off{opacity:.62;border-style:dashed}
+.linkico{flex:none;width:48px;height:48px;border-radius:12px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center}
+.linkico .ic{width:24px;height:24px}
+.linkico.t-youtube{background:#c4302b}.linkico.t-drive{background:#d98b00}.linkico.t-docs{background:#1a73e8}.linkico.t-other{background:#7a5a55}
+.linkbody{flex:1;min-width:0}
+.linkbody h3{margin:0 0 4px;font-size:1.05rem;overflow-wrap:anywhere}
+.linkbody p{margin:6px 0 0;overflow-wrap:anywhere}
+.linkurl{display:block;overflow-wrap:anywhere;word-break:break-all;font-size:.8rem;color:var(--muted);margin-top:4px}
+.linkbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.linkbtns .btn.icon-only{padding-left:10px;padding-right:10px}
+@media (max-width:480px){.linkgrid{grid-template-columns:1fr}.linkcard{gap:10px;padding:12px}.linkico{width:42px;height:42px}}
+
 /* ---------- AI สร้างชุดคำศัพท์ ---------- */
 .gchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500}
 .gchk input[type=checkbox],.gchk input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--g)}
@@ -375,6 +390,12 @@ td.num,th.num{text-align:right}
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   </defs>
 </svg>
@@ -1136,6 +1157,7 @@ VIEWS.lesson = async (el, p, live) => {
   el.innerHTML = `${lesHead(true)}
     ${preCard}
     ${(d.files || []).length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน</h2></div><div class="docgrid">${d.files.map(f => docCard(f, false)).join('')}</div>` : ''}
+    ${(d.links || []).length ? `<div class="section-title"><h2>${ic('link')} แหล่งเรียนรู้เพิ่มเติม</h2></div><div class="linkgrid">${d.links.map(x => linkCard(x, false)).join('')}</div>` : ''}
     <div class="section-title"><h2>${ic('sound')} ขั้นที่ ${n0 + 1}: เรียนคำศัพท์</h2><div class="grow"></div>${speedButtons()}</div>
     ${learnBar}
     <div class="notice info small mt">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
@@ -1605,11 +1627,11 @@ VIEWS['t-lessons'] = async (el, p, live) => {
   const ls = await callA('getLessons');
   if (!live()) return;
   T.lessons = ls;
-  el.innerHTML = `<div class="section-title"><h2>${ic('edit')} จัดการบทเรียน</h2><div class="grow"></div><button class="btn" data-act="lessonNew">${ic('plus')} เพิ่มบทเรียนใหม่</button></div>
+  el.innerHTML = `<div class="section-title"><h2>${ic('edit')} จัดการบทเรียน</h2><div class="grow"></div><button class="btn sec" data-act="linkNew">${ic('link')} + เพิ่มลิงก์บทเรียน</button><button class="btn" data-act="lessonNew">${ic('plus')} เพิ่มบทเรียนใหม่</button></div>
     ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th class="num">ข้อสอบ</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td><td class="num">${l.questionCount || 0}</td>
-        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="links" data-id="${esc(l.lessonId)}">${ic('link')} ลิงก์${l.linkCount ? ` (${l.linkCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
 };
 ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
@@ -4121,6 +4143,146 @@ ACTIONS.rrCsv = () => {
   downloadFile('read-chars-report.csv', 'text/csv;charset=utf-8', toCsv(head, d.sessions.map(s => [s.studentId, s.studentName, s.grade, s.room, s.lessonTitle, s.text, s.total, s.correct, s.wrong, s.pending, s.score, s.percent, s.retries, s.status, s.updatedAt].map(csvSafe))));
   toast(`ดาวน์โหลดแล้ว (${d.sessions.length} แถว)`, 'ok');
 };
+
+/* =====================================================================
+   ลิงก์แหล่งเรียนรู้เพิ่มเติมของบทเรียน (LessonLinks)
+   - นักเรียน: หัวข้อ "แหล่งเรียนรู้เพิ่มเติม" ในหน้าบทเรียน (linkCard)
+   - ครู: หน้า t-links (เพิ่ม / แก้ไข / ลบ / เปิด-ปิด / จัดลำดับ) เข้าจากหน้าจัดการบทเรียน
+   ===================================================================== */
+const LK = { data: null, filter: '', byId: {} };
+const LK_ICON = { website: 'globe', youtube: 'play', drive: 'folder', docs: 'file', other: 'link' };
+const LK_TYPES = [['website', 'เว็บไซต์'], ['youtube', 'YouTube'], ['drive', 'Google Drive'], ['docs', 'Google Docs'], ['other', 'แหล่งเรียนรู้อื่น ๆ']];
+const lkSafeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
+
+/** การ์ดลิงก์ (ใช้ทั้งนักเรียนและครู) — เปิดในแท็บใหม่เสมอ */
+function linkCard(x, teacher) {
+  if (teacher) LK.byId[x.linkId] = x;
+  const url = lkSafeUrl(x.url), type = LK_ICON[x.type] ? x.type : 'other';
+  const open = url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('ext')} เปิดบทเรียน</a>` : `<span class="chip bad">ลิงก์ไม่ถูกต้อง</span>`;
+  const mgmt = teacher ? `<button class="btn sm sec icon-only" data-act="linkUp" data-id="${esc(x.linkId)}" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">${ic('up')}</button><button class="btn sm sec icon-only" data-act="linkDown" data-id="${esc(x.linkId)}" aria-label="เลื่อนลง" title="เลื่อนลง">${ic('down')}</button>
+      <button class="btn sm sec" data-act="linkToggle" data-id="${esc(x.linkId)}">${x.status === 'inactive' ? ic('eye') + ' เปิดใช้งาน' : ic('x') + ' ปิดใช้งาน'}</button>
+      <button class="btn sm sec" data-act="linkEdit" data-id="${esc(x.linkId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="linkDel" data-id="${esc(x.linkId)}">${ic('trash')} ลบ</button>` : '';
+  return `<div class="card linkcard${teacher && x.status === 'inactive' ? ' off' : ''}">
+    <div class="linkico t-${type}" aria-hidden="true">${ic(LK_ICON[type])}</div>
+    <div class="linkbody"><h3>${esc(x.title)}</h3>
+      <div class="pill-row"><span class="chip grey">${esc(x.typeLabel || '')}</span>${teacher ? `<span class="chip ${x.status === 'inactive' ? 'grey' : ''}">${x.status === 'inactive' ? 'ปิดใช้งาน (นักเรียนไม่เห็น)' : 'เปิดใช้งาน'}</span><span class="chip grey">ลำดับ ${x.order}</span>` : ''}</div>
+      ${x.description ? `<p class="small">${esc(x.description)}</p>` : ''}
+      ${teacher ? `<span class="linkurl">${esc(x.url)}</span>` : ''}
+      <div class="linkbtns">${open}${mgmt}</div></div></div>`;
+}
+
+/* ---------- ครู: หน้าจัดการลิงก์ ---------- */
+NAV_GROUP['t-links'] = 't-lessons';
+ACTIONS.links = el => go('t-links', { id: el.dataset.id });
+ACTIONS.linkNew = () => go('t-links', { id: '', add: true });
+
+VIEWS['t-links'] = async (el, p, live) => {
+  const filter = p.id || '';
+  const d = await callA('getLessonLinks', [{ lessonId: filter }]);
+  if (!live()) return;
+  LK.data = d; LK.filter = filter; LK.byId = {};
+  const cur = d.lessons.find(l => l.lessonId === filter);
+  const lessonName = l => `บทที่ ${l.order}: ${l.titleTh || l.title}`;
+  const groups = {};
+  d.links.forEach(x => (groups[x.lessonId] = groups[x.lessonId] || []).push(x));
+  const order = d.lessons.map(l => l.lessonId).concat(Object.keys(groups).filter(id => !d.lessons.some(l => l.lessonId === id)));
+  const body = d.links.length
+    ? order.filter(id => groups[id]).map(id => {
+      const l = d.lessons.find(z => z.lessonId === id);
+      return `${filter ? '' : `<div class="section-title"><h2>${l ? esc(lessonName(l)) : '(บทเรียนถูกลบแล้ว)'} <span class="muted small">(${groups[id].length})</span></h2></div>`}
+        <div class="linkgrid">${groups[id].map(x => linkCard(x, true)).join('')}</div>`;
+    }).join('')
+    : `<div class="card center muted">${filter ? 'ยังไม่มีลิงก์ในบทเรียนนี้' : 'ยังไม่มีลิงก์แหล่งเรียนรู้'} กด "+ เพิ่มลิงก์บทเรียน"</div>`;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้เพิ่มเติม</h2><div class="grow"></div>
+      <button class="btn" data-act="linkAdd">${ic('plus')} + เพิ่มลิงก์บทเรียน</button></div>
+    <div class="card"><label for="lkFilter">แสดงลิงก์ของบทเรียน</label>
+      <select id="lkFilter"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === filter ? 'selected' : ''}>${esc(lessonName(l))}${l.status === 'published' ? '' : ' (ฉบับร่าง)'}</option>`).join('')}</select>
+      <p class="muted small">นักเรียนจะเห็นเฉพาะลิงก์ที่ <b>เปิดใช้งาน</b> ในบทเรียนที่เผยแพร่แล้ว ใต้หัวข้อ "แหล่งเรียนรู้เพิ่มเติม" · ลิงก์เปิดในแท็บใหม่ · บทเรียนหนึ่งบทมีได้สูงสุด ${d.max} ลิงก์</p></div>
+    <div class="mt">${body}</div>`;
+  $('#lkFilter', el).onchange = e => go('t-links', { id: e.target.value }, false);
+  if (p.add) { p.add = false; linkForm(null, filter); }
+};
+
+function linkForm(x, lessonId) {
+  const d = LK.data;
+  if (!d || !d.lessons.length) { toast('ต้องมีบทเรียนก่อนจึงจะเพิ่มลิงก์ได้', 'warn'); return; }
+  const sel = x ? x.lessonId : (lessonId || '');
+  openModal(`<h3>${x ? 'แก้ไขลิงก์บทเรียน' : '+ เพิ่มลิงก์บทเรียน'}</h3>
+    <form data-submit="linkSave" autocomplete="off" novalidate>
+      <input type="hidden" name="linkId" value="${esc(x ? x.linkId : '')}">
+      <label for="lkLesson">บทเรียนที่ต้องการเชื่อมโยง <span class="req">*</span></label>
+      <select id="lkLesson" name="lessonId" required><option value="">— เลือกบทเรียน —</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === sel ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
+      <label for="lkTitle" class="mt">ชื่อบทเรียน / ชื่อลิงก์ <span class="req">*</span></label>
+      <input id="lkTitle" name="title" type="text" maxlength="120" required value="${esc(x ? x.title : '')}" placeholder="เช่น วิดีโอสอนออกเสียงวรรณยุกต์">
+      <label for="lkUrl" class="mt">URL ของแหล่งเรียนรู้ <span class="req">*</span></label>
+      <input id="lkUrl" name="url" type="url" inputmode="url" maxlength="2000" required value="${esc(x ? x.url : '')}" placeholder="https://www.example.com/...">
+      <div class="small mt" id="lkUrlMsg" aria-live="polite"></div>
+      <label for="lkDesc" class="mt">คำอธิบายเพิ่มเติม</label>
+      <textarea id="lkDesc" name="description" rows="3" maxlength="400" placeholder="อธิบายสั้น ๆ ว่านักเรียนจะได้อะไรจากลิงก์นี้">${esc(x ? x.description : '')}</textarea>
+      <div class="field-row mt"><div><label for="lkType">ประเภทของลิงก์</label>
+          <select id="lkType" name="type"><option value="">ตรวจจับอัตโนมัติจาก URL</option>${LK_TYPES.map(([k, t]) => `<option value="${k}" ${x && x.type === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div><label for="lkOrder">ลำดับการแสดงผล</label><input id="lkOrder" name="order" type="number" min="1" max="9999" step="1" value="${x ? esc(x.order) : ''}" placeholder="ต่อท้ายอัตโนมัติ"></div>
+        <div><label for="lkStatus">สถานะ</label><select id="lkStatus" name="status"><option value="active" ${!x || x.status !== 'inactive' ? 'selected' : ''}>เปิดใช้งาน</option><option value="inactive" ${x && x.status === 'inactive' ? 'selected' : ''}>ปิดใช้งาน</option></select></div></div>
+      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn">${ic('check')} บันทึก</button></div>
+    </form>`, false);
+  const u = $('#lkUrl'), m = $('#lkUrlMsg');
+  u.oninput = u.onblur = () => { const r = lkCheckUrl(u.value); m.className = 'small mt ' + (r.ok || !u.value.trim() ? 'muted' : 'err'); m.textContent = !u.value.trim() ? '' : (r.ok ? '✓ รูปแบบ URL ถูกต้อง' + (r.fixed ? ' (ระบบเติม https:// ให้)' : '') : '✗ ' + r.msg); };
+  if (x) u.oninput();
+}
+
+/** ตรวจ URL ฝั่งเบราว์เซอร์ (แจ้งเตือนทันที) — เซิร์ฟเวอร์ตรวจซ้ำอีกครั้งก่อนบันทึกเสมอ */
+function lkCheckUrl(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return { ok: false, msg: 'กรุณากรอก URL' };
+  if (/[\s<>"'`\\]/.test(s)) return { ok: false, msg: 'URL ต้องไม่มีช่องว่างหรืออักขระพิเศษ' };
+  let fixed = false;
+  const m = s.match(/^([a-z][a-z0-9+.\-]*):/i);
+  if (m && !/^https?$/i.test(m[1]) && !/^[a-z0-9\-]+(\.[a-z0-9\-]+)+:\d{1,5}([\/?#]|$)/i.test(s)) return { ok: false, msg: 'รองรับเฉพาะลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://' };
+  if (!m || !/^https?$/i.test(m[1])) { s = (s.indexOf('//') === 0 ? 'https:' : 'https://') + s; fixed = true; }
+  let u; try { u = new URL(s); } catch (e) { return { ok: false, msg: 'รูปแบบ URL ไม่ถูกต้อง เช่น https://www.example.com' }; }
+  if (u.username || u.password) return { ok: false, msg: 'ห้ามมีชื่อผู้ใช้/รหัสผ่านในลิงก์' };
+  if (!/^[a-z0-9\-]+(\.[a-z0-9\-]+)+$/i.test(u.hostname) || !/^([a-z]{2,24}|xn--[a-z0-9\-]{2,40})$/i.test(u.hostname.split('.').pop())) return { ok: false, msg: 'ชื่อเว็บไซต์ (โดเมน) ไม่ถูกต้อง เช่น www.example.com' };
+  return { ok: true, fixed };
+}
+
+ACTIONS.linkAdd = () => linkForm(null, LK.filter);
+ACTIONS.linkEdit = el => { const x = LK.byId[el.dataset.id]; if (x) linkForm(x, ''); };
+FORMS.linkSave = async f => {
+  const v = Object.fromEntries(new FormData(f).entries());
+  if (!v.lessonId) { toast('กรุณาเลือกบทเรียนที่ต้องการเชื่อมโยง', 'warn'); return; }
+  if (!String(v.title).trim()) { toast('กรุณากรอกชื่อบทเรียน/ชื่อลิงก์', 'warn'); return; }
+  const chk = lkCheckUrl(v.url);
+  if (!chk.ok) { toast('URL ไม่ถูกต้อง: ' + chk.msg, 'warn', 5200); $('#lkUrl').focus(); return; }
+  const args = { lessonId: v.lessonId, title: v.title, url: v.url, description: v.description, type: v.type, status: v.status };
+  if (String(v.order).trim() !== '') args.order = Number(v.order);
+  let r;
+  if (v.linkId) { args.linkId = v.linkId; r = await callA('updateLessonLink', [args], { text: 'กำลังบันทึก...' }).catch(() => null); }
+  else r = await callA('addLessonLink', [args], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { closeModal(); toast(v.linkId ? 'บันทึกการแก้ไขลิงก์แล้ว' : 'เพิ่มลิงก์แล้ว', 'ok'); render(); }
+};
+ACTIONS.linkToggle = async el => {
+  const x = LK.byId[el.dataset.id]; if (!x) return;
+  const r = await callA('setLessonLinkStatus', [{ linkId: x.linkId, status: x.status === 'inactive' ? 'active' : 'inactive' }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { toast(r.status === 'inactive' ? 'ปิดการแสดงผลลิงก์แล้ว (นักเรียนจะไม่เห็น)' : 'เปิดการแสดงผลลิงก์แล้ว', 'ok'); render(); }
+};
+ACTIONS.linkDel = async el => {
+  const x = LK.byId[el.dataset.id]; if (!x) return;
+  if (!(await confirmBox('ลบลิงก์', `ลบลิงก์ "${x.title}" ออกจากบทเรียน? นักเรียนจะไม่เห็นลิงก์นี้อีก (ลบแล้วกู้คืนไม่ได้)`, 'ลบลิงก์'))) return;
+  const r = await callA('deleteLessonLink', [x.linkId], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบลิงก์แล้ว', 'ok'); render(); }
+};
+async function linkMove(el, dir) {
+  const x = LK.byId[el.dataset.id]; if (!x) return;
+  const ids = LK.data.links.filter(l => l.lessonId === x.lessonId).map(l => l.linkId);
+  const i = ids.indexOf(x.linkId), j = i + dir;
+  if (j < 0 || j >= ids.length) { toast(dir < 0 ? 'เป็นลำดับแรกอยู่แล้ว' : 'เป็นลำดับสุดท้ายอยู่แล้ว', 'warn'); return; }
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const r = await callA('reorderLessonLinks', [{ lessonId: x.lessonId, ids }], { text: 'กำลังจัดลำดับ...' }).catch(() => null);
+  if (r) render();
+}
+ACTIONS.linkUp = el => linkMove(el, -1);
+ACTIONS.linkDown = el => linkMove(el, 1);
 /* =====================================================================
    เริ่มต้นระบบ
    ===================================================================== */
