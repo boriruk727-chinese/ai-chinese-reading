@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C62828">
 <title>AI Chinese Reading | 汉语朗读练习平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --g:#16834A; --g-dark:#0F6B3A; --g-light:#E8F5E9; --bg:#F7FAF7; --text:#26352B; --muted:#66786b;
-  --line:#d5e6d8; --white:#fff; --warn:#B26A00; --warn-bg:#FFF4DD; --bad:#C62828; --bad-bg:#FDE9E9; --ok-bg:#E3F4E7;
-  --r:16px; --shadow:0 2px 10px rgba(22,131,74,.10);
+  --g:#D32F2F; --g-dark:#B71C1C; --g-light:#FFECE7; --bg:#FFF7F5; --text:#33211f; --muted:#7a6360;
+  --grad:linear-gradient(135deg,#B71C1C 0%,#E53935 55%,#FF7043 100%);
+  --line:#f0d4cf; --white:#fff; --warn:#B26A00; --warn-bg:#FFF4DD; --bad:#B00020; --bad-bg:#FDE9E9; --ok-bg:#E3F4E7;
+  --r:16px; --shadow:0 2px 10px rgba(198,40,40,.12);
   --t1:#D32F2F; --t2:#EF6C00; --t3:#2E7D32; --t4:#1565C0; --t0:#6b7a70;
 }
 *{box-sizing:border-box}
@@ -30,7 +32,7 @@ a{color:var(--g-dark)}
 .mt{margin-top:14px} .mb{margin-bottom:14px}
 
 /* ---------- top bar ---------- */
-.topbar{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar{position:sticky;top:0;z-index:50;background:var(--grad);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .topbar-in{max-width:1180px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px}
 .brand{display:flex;flex-direction:column;line-height:1.15;cursor:pointer;user-select:none}
 .brand b{font-size:1.15rem;letter-spacing:.2px}
@@ -50,7 +52,7 @@ a{color:var(--g-dark)}
 main{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
 .card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
 .card.flat{box-shadow:none}
-.card.green{background:linear-gradient(135deg,var(--g) 0%,#1fa561 100%);color:#fff;border:0}
+.card.green{background:var(--grad);color:#fff;border:0}
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
@@ -63,10 +65,10 @@ main{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
 .section-title h2,.section-title h3{margin:0}
 
 /* ---------- controls ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:#fff;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer;transition:.15s;text-decoration:none;min-height:44px}
-.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
-.btn.sec{background:#fff;color:var(--g-dark)} .btn.sec:hover{background:var(--g-light)}
-.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)} .btn.danger:hover{background:var(--bad-bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:2px solid var(--g-dark);background:var(--grad);color:#fff;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer;transition:.15s;text-decoration:none;min-height:44px}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark);box-shadow:0 3px 10px rgba(183,28,28,.3)}
+.btn.sec{background:#fff;color:var(--g-dark);border-color:var(--g)} .btn.sec:hover{background:var(--g-light)}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad);box-shadow:none} .btn.danger:hover{background:var(--bad-bg)}
 .btn.rec{background:#fff;border-color:#C62828;color:#C62828} .btn.rec:hover{background:var(--bad-bg)}
 .btn.rec.live{background:#C62828;color:#fff;animation:pulse 1.2s infinite}
 .btn.sm{padding:5px 11px;min-height:34px;font-size:.9rem;border-radius:10px}
@@ -74,29 +76,29 @@ main{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
 .btn[disabled]{opacity:.45;cursor:not-allowed;animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}70%{box-shadow:0 0 0 12px rgba(198,40,40,0)}100%{box-shadow:0 0 0 0 rgba(198,40,40,0)}}
 label{display:block;font-weight:500;margin:10px 0 4px;font-size:.95rem}
-input,select,textarea{width:100%;font:inherit;color:var(--text);background:#fff;border:1.5px solid #bcd3c0;border-radius:12px;padding:10px 12px;min-height:44px}
-input:focus,select:focus,textarea:focus{outline:3px solid rgba(22,131,74,.22);border-color:var(--g)}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:#fff;border:1.5px solid #e3c3bd;border-radius:12px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(211,47,47,.22);border-color:var(--g)}
 textarea{min-height:80px;resize:vertical}
 .field-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .tabs{display:flex;gap:6px;background:var(--g-light);padding:5px;border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{flex:1;border:0;background:transparent;font:inherit;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--g-dark);font-weight:500;min-width:90px}
 .tabs button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--g-light);color:var(--g-dark);font-size:.82rem;font-weight:500}
-.chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.grey{background:#eceff1;color:#546e7a}
+.chip.ok{background:var(--ok-bg);color:#1B5E20} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.grey{background:#eceff1;color:#546e7a}
 .speed{display:inline-flex;border:1.5px solid var(--g);border-radius:12px;overflow:hidden}
 .speed button{border:0;background:#fff;padding:6px 12px;font:inherit;cursor:pointer;color:var(--g-dark);min-height:34px}
-.speed button.on{background:var(--g);color:#fff;font-weight:700}
+.speed button.on{background:var(--grad);color:#fff;font-weight:700}
 .progress{height:12px;background:var(--g-light);border-radius:999px;overflow:hidden}
-.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#37b26c);border-radius:999px;transition:width .4s}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#B71C1C,#E53935,#FF7043);border-radius:999px;transition:width .4s}
 .card.green .progress{background:rgba(255,255,255,.28)} .card.green .progress>i{background:#fff}
 
 /* ---------- tables ---------- */
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
-th,td{padding:9px 11px;text-align:left;border-bottom:1px solid #e8f0e9;white-space:nowrap}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid #f5e3df;white-space:nowrap}
 th{background:var(--g-light);color:var(--g-dark);position:sticky;top:0;cursor:default}
-th.sortable{cursor:pointer} th.sortable:hover{background:#d4ebd8}
-tr.click{cursor:pointer} tr.click:hover td{background:#f3faf4}
+th.sortable{cursor:pointer} th.sortable:hover{background:#ffd9d1}
+tr.click{cursor:pointer} tr.click:hover td{background:#fff3f0}
 td.num,th.num{text-align:right}
 .wrap-cell{white-space:normal;min-width:180px}
 
@@ -114,28 +116,28 @@ td.num,th.num{text-align:right}
 .tonebadge.t1{background:var(--t1)} .tonebadge.t2{background:var(--t2)} .tonebadge.t3{background:var(--t3)} .tonebadge.t4{background:var(--t4)} .tonebadge.t0{background:var(--t0)}
 .practice-stage{max-width:760px;margin:0 auto}
 .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.dots i{width:12px;height:12px;border-radius:50%;background:#cfe2d3;display:block}
-.dots i.cur{background:var(--g);transform:scale(1.25)} .dots i.done{background:#37b26c}
+.dots i{width:12px;height:12px;border-radius:50%;background:#efd3ce;display:block}
+.dots i.cur{background:var(--g);transform:scale(1.25)} .dots i.done{background:#FF7043}
 .charline{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 .charline span{font-size:2rem;font-weight:700;padding:2px 10px;border-radius:12px;border:2px solid transparent}
-.charline .ok{background:var(--ok-bg);color:var(--g-dark);border-color:#9fd5ae}
+.charline .ok{background:var(--ok-bg);color:#1B5E20;border-color:#9fd5ae}
 .charline .near{background:var(--warn-bg);color:var(--warn);border-color:#f2cf8c}
 .charline .miss{background:var(--bad-bg);color:var(--bad);border-color:#f0a9a9}
-.score-big{font-size:3.2rem;font-weight:700;color:var(--g);line-height:1}
+.score-big{font-size:3.2rem;font-weight:700;color:var(--g);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .scorebar{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
 .scorebar .bar{height:10px;border-radius:99px;background:var(--g-light);overflow:hidden}
-.scorebar .bar i{display:block;height:100%;background:var(--g)}
+.scorebar .bar i{display:block;height:100%;background:#2E7D32}
 .scorebar .bar i.mid{background:#f2a53a} .scorebar .bar i.low{background:#e05555}
 .notice{border-radius:12px;padding:10px 14px;font-size:.92rem;background:var(--warn-bg);color:#6c4a00;border:1px solid #f2d79a}
 .notice.info{background:#E8F1FB;color:#1b3f66;border-color:#bcd5f1}
 .notice.bad{background:var(--bad-bg);color:#7a1b1b;border-color:#f0b5b5}
 .fb li{margin:4px 0}
-.pitch{width:100%;max-width:420px;height:90px;background:#fafdfa;border:1px solid var(--line);border-radius:10px}
+.pitch{width:100%;max-width:420px;height:90px;background:#fffafa;border:1px solid var(--line);border-radius:10px}
 .yt{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .bar-h{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;font-size:.9rem;margin:5px 0}
 .bar-h .b{height:16px;background:var(--g-light);border-radius:6px;overflow:hidden}
-.bar-h .b i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#37b26c)}
+.bar-h .b i{display:block;height:100%;background:linear-gradient(90deg,#B71C1C,#E53935,#FF7043)}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px 10px}
 .hero h1{font-size:2rem;margin:0}
 .hero .zh{font-size:1.3rem;font-weight:700;color:var(--g-dark);margin-top:2px}
@@ -143,7 +145,7 @@ td.num,th.num{text-align:right}
 .err{color:var(--bad);font-size:.9rem;margin-top:6px}
 .lesson-card h3{margin-bottom:2px}
 .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.editor-row{border:1px dashed #b5d3bb;border-radius:12px;padding:10px;margin:8px 0;background:#fcfffc}
+.editor-row{border:1px dashed #e8bdb5;border-radius:12px;padding:10px;margin:8px 0;background:#fffcfb}
 .editor-row .field-row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 
 /* ---------- ข้อสอบ Pre/Post ---------- */
@@ -159,7 +161,7 @@ td.num,th.num{text-align:right}
 .matchrow .lhs{padding:10px 12px;border-radius:12px;background:var(--g-light);font-weight:600}
 .matchrow select,.qcard input[type=text]{width:100%;min-height:44px}
 .tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.keybox{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed #b5d3bb;font-size:.92rem}
+.keybox{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed #e8bdb5;font-size:.92rem}
 .qprog{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .cmp{display:flex;align-items:flex-end;gap:14px;height:160px;padding:6px 4px 0;border-bottom:2px solid var(--line)}
 .cmp .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
@@ -178,7 +180,7 @@ td.num,th.num{text-align:right}
 /* ---------- เอกสารประกอบบทเรียน (PDF) ---------- */
 .docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .doccard{display:flex;gap:14px;align-items:flex-start;padding:14px}
-.doccover{flex:none;width:88px;height:118px;border-radius:10px;border:1px solid #cfe2d3;background:var(--g-light);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.doccover{flex:none;width:88px;height:118px;border-radius:10px;border:1px solid #f0d4cf;background:var(--g-light);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .doccover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .pdfico{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;width:46px;height:58px;padding-bottom:9px;background:var(--g);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.5px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);border-radius:5px 0 5px 5px}
 .pdfico::before{content:"";position:absolute;top:0;right:0;width:14px;height:14px;background:var(--g-dark);clip-path:polygon(0 0,100% 100%,0 100%)}
@@ -186,7 +188,7 @@ td.num,th.num{text-align:right}
 .docbody h3{margin:0 0 2px;font-size:1.05rem;overflow-wrap:anywhere}
 .docbody .docfile{overflow-wrap:anywhere}
 .docbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#pdfv{position:fixed;inset:0;z-index:170;background:#e3ebe5;display:flex;flex-direction:column}
+#pdfv{position:fixed;inset:0;z-index:170;background:#f3e6e3;display:flex;flex-direction:column}
 .pdfbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--g-dark);color:#fff;flex-wrap:wrap}
 .pdfbar .ttl{flex:1;min-width:120px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdfbar .pgi{font-size:.9rem;opacity:.95;white-space:nowrap}
@@ -201,12 +203,12 @@ td.num,th.num{text-align:right}
 .gchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500}
 .gchk input[type=checkbox],.gchk input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--g)}
 .gtools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-.gcard{display:grid;grid-template-columns:170px 1fr;gap:14px;background:#fff;border:1px solid #d6e6d9;border-left:5px solid var(--g);border-radius:14px;padding:14px;margin:10px 0}
+.gcard{display:grid;grid-template-columns:170px 1fr;gap:14px;background:#fff;border:1px solid #f0d4cf;border-left:5px solid var(--g);border-radius:14px;padding:14px;margin:10px 0}
 .gcard.review{border-left-color:#e0a100;background:#fffdf5}
-.gcard.dup{border-left-color:#c62828}
+.gcard.dup{border-left-color:#6d1111}
 .gcard.done{display:block;border-left-color:#9ccfa7;background:#f3faf4;padding:10px 14px}
 .gcard.wait{display:block;opacity:.7}
-.gcard.bad{display:flex;justify-content:space-between;align-items:center;gap:10px;border-left-color:#c62828;background:#fff6f6}
+.gcard.bad{display:flex;justify-content:space-between;align-items:center;gap:10px;border-left-color:#6d1111;background:#fff6f6}
 .gimg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .gpic{width:150px;height:130px;border-radius:12px;background:var(--g-light);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .gpic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
@@ -222,20 +224,71 @@ td.num,th.num{text-align:right}
 .hzs{font-size:1.7rem;font-weight:700;line-height:1.2}
 .vrow-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .gcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;width:100%;margin-top:8px}
-.gcand{display:flex;flex-direction:column;gap:3px;align-items:center;padding:6px;border:2px solid #d6e6d9;border-radius:12px;background:#fff;cursor:pointer;font:inherit}
+.gcand{display:flex;flex-direction:column;gap:3px;align-items:center;padding:6px;border:2px solid #f0d4cf;border-radius:12px;background:#fff;cursor:pointer;font:inherit}
 .gcand.on{border-color:var(--g);background:var(--g-light)}
 .gcand img{width:100%;height:90px;object-fit:contain}
 @media (max-width:640px){.gcard{grid-template-columns:1fr}.vrow{flex-wrap:wrap}.vrow-btns{width:100%;justify-content:flex-start}.gtools{position:static}}
 
+/* ---------- วิดีโอปฏิสัมพันธ์ (AI Interactive Video Quiz) ---------- */
+.vstage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.vhost{position:absolute;inset:0}
+.vhost iframe,.vhost video{width:100%;height:100%;border:0;display:block;background:#000}
+.vclick{position:absolute;inset:0;z-index:2;cursor:pointer}
+.vstage.q .vclick{cursor:default}
+.vstage.q::after{content:"";position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.28);pointer-events:none}
+.vbig{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(40,12,12,.86);padding:14px}
+.vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;background:var(--g-light);border-radius:12px}
+.vbar .iconbtn{background:var(--grad);color:#fff;padding:9px}
+.vtime{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap;min-width:92px}
+.vtrack{position:relative;flex:1 1 200px;min-width:150px;height:30px;cursor:pointer;touch-action:none}
+.vtrack .rail,.vtrack .allow,.vtrack .played{position:absolute;left:0;top:12px;height:6px;border-radius:99px}
+.vtrack .rail{right:0;background:#e6c9c4}
+.vtrack .allow{width:0;background:#f2a89f}
+.vtrack .played{width:0;background:var(--grad)}
+.vtrack .mk{position:absolute;top:5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#6d1111}
+.vtrack .mk.done{background:#2E7D32}
+.vspeed{display:inline-flex;border:1.5px solid var(--g);border-radius:10px;overflow:hidden}
+.vspeed button{border:0;background:#fff;padding:5px 9px;font:inherit;cursor:pointer;color:var(--g-dark);min-height:34px}
+.vspeed button.on{background:var(--g);color:#fff;font-weight:700}
+.vq{background:#fff;border:2px solid var(--g);border-radius:16px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.vq-text{font-size:1.25rem;font-weight:700;margin:10px 0}
+.vopts{display:grid;gap:10px}
+.vopts.tf{grid-template-columns:1fr 1fr}
+.vopt{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font:inherit;color:var(--text);cursor:pointer;min-height:52px}
+.vopts.tf .vopt{justify-content:center;font-size:1.1rem}
+.vopt:hover:not(:disabled){border-color:var(--g);background:var(--g-light)}
+.vopt .lt{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g-light);color:var(--g-dark);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.vopt.wrong{border-color:var(--bad);background:#fff0f0;opacity:.7;text-decoration:line-through}
+.vopt.right{border-color:#2E7D32;background:var(--ok-bg)}
+.vopt:disabled{cursor:not-allowed}
+.vfb{margin-top:12px;padding:10px 14px;border-radius:12px}
+.vfb.ok{background:var(--ok-bg);color:#1B5E20;border:1px solid #9fd5ae}
+.vfb.bad{background:var(--bad-bg);color:#7a1b1b;border:1px solid #f0b5b5}
+.vfb.hint{background:var(--warn-bg);color:#6c4a00;border:1px solid #f2d79a}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.vidcard h3{margin-bottom:2px}
+.vitem{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.vthumb{width:150px;aspect-ratio:16/9;border-radius:10px;background:#2b1a18;color:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vpre{max-width:640px}
+.vqe{border:1px solid var(--line);border-left:5px solid var(--g);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.vqe.warn{border-left-color:#e0a100;background:#fffdf5}
+.optrow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.optrow input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--g);flex:none}
+.optrow input[type=text]{flex:1;min-width:0}
+.tsbox{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tsbox input{width:84px;text-align:center}
+@media (max-width:560px){.vsave{padding:10px}.vsave .muted{display:none}.vsave>.row{justify-content:stretch}.vsave .row .row{width:100%;flex-wrap:nowrap}.vsave .btn{flex:1;padding:8px 6px;min-height:42px;font-size:.88rem}.vopts.tf{grid-template-columns:1fr 1fr}.vthumb{width:100%}.vq-text{font-size:1.1rem}.vspeed{margin-left:auto}}
 /* ---------- overlays ---------- */
-#loading{position:fixed;inset:0;background:rgba(247,250,247,.72);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--g-dark)}
+#loading{position:fixed;inset:0;background:rgba(255,247,245,.78);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--g-dark)}
 .spin{width:46px;height:46px;border:5px solid var(--g-light);border-top-color:var(--g);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
-.toast{padding:12px 16px;border-radius:12px;color:#fff;background:#2b3f31;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:up .25s}
-.toast.ok{background:var(--g)} .toast.err{background:var(--bad)} .toast.warn{background:#a86400}
+.toast{padding:12px 16px;border-radius:12px;color:#fff;background:#3b2523;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:up .25s}
+.toast.ok{background:#2E7D32} .toast.err{background:var(--bad)} .toast.warn{background:#a86400}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-#modal{position:fixed;inset:0;z-index:150;background:rgba(20,40,28,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
+#modal{position:fixed;inset:0;z-index:150;background:rgba(45,20,18,.58);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
 .modal-box{background:#fff;border-radius:18px;max-width:980px;width:100%;padding:18px 18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .modal-box.narrow{max-width:520px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
@@ -282,6 +335,7 @@ td.num,th.num{text-align:right}
     <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   </defs>
 </svg>
@@ -416,9 +470,9 @@ function doLogout() {
 /* ---------- เมนู / เราท์เตอร์ ---------- */
 const NAV = {
   student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['history', 'ประวัติและคะแนน', 'award'], ['scores', 'ผลสอบก่อน-หลังเรียน', 'chart']],
-  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
+  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-vreport', 'รายงานวิดีโอ', 'play'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
 };
-const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
+const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 'video': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history' };
 
 function renderNav() {
   const nav = $('#nav'), chip = $('#userchip'), burger = $('#burger');
@@ -910,14 +964,14 @@ function pitchSvg(f0) {
   const n = pts.length, X = i => 8 + (W - 16) * i / Math.max(1, n - 1), Y = v => H / 2 - Math.max(-12, Math.min(12, v)) * (H / 2 - 8) / 12;
   let d = '', open = false;
   pts.forEach((v, i) => { if (v === null) { open = false; } else { d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); open = true; } });
-  return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้นระดับเสียง"><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#cfe2d3" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="#16834A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้นระดับเสียง"><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#efd3ce" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="#D32F2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 /* =====================================================================
    ส่วนที่ 3: หน้าของนักเรียน
    หน้าแรก / บทเรียน / คำศัพท์ / ฝึกอ่านออกเสียง / ทดสอบ / สรุปคะแนน / ประวัติ
    ===================================================================== */
-function scoreChip(v) { const c = v >= 80 ? '' : v >= 60 ? 'warn' : 'bad'; return `<span class="chip ${c}"><b>${round1(v)}</b></span>`; }
+function scoreChip(v) { const c = v >= 80 ? 'ok' : v >= 60 ? 'warn' : 'bad'; return `<span class="chip ${c}"><b>${round1(v)}</b></span>`; }
 function toneCompare(d) {
   if (!d || !d.length) return '';
   return `<div class="small" style="margin-top:8px"><b>วรรณยุกต์รายพยางค์ (เบื้องต้น)</b><div class="table-wrap" style="margin-top:4px"><table><thead><tr><th>พยางค์</th><th>ควรเป็น</th><th>ตรวจพบ</th><th class="num">คะแนน</th></tr></thead><tbody>${d.map(x =>
@@ -1003,8 +1057,9 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm rec" data-act="qrec" data-k="s" data-i="${i}">${ic('mic')} บันทึก</button>
         <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button></div>
     </div>`).join('');
+  const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
   const exCard = (type, n, desc, count) => `<div class="card"><span class="chip">แบบฝึกหัดที่ ${n}</span><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
-    <button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${count ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button></div>`;
+    ${vGate.locked ? `<div class="notice warn small">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${vGate.pending.length ? `: ${esc(vGate.pending.map(x => x.title).join(', '))}` : ''}</div>` : `<button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${count ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button>`}</div>`;
   const st = d.status || { pre: {}, post: {}, learn: { learned: 0, total: 0 } };
   const lesHead = (yt) => `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
     <div class="card mt"><span class="chip">บทที่ ${L.order}</span><h2 class="hanzi mt">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div><p class="muted">${esc(L.description)}</p>${yt && ytEmbed(L.youtubeUrl) ? `<div class="mt">${ytEmbed(L.youtubeUrl)}</div>` : ''}</div>`;
@@ -1036,6 +1091,9 @@ VIEWS.lesson = async (el, p, live) => {
     <div class="notice info small mt">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
     <div class="grid g3 mt">${vcards || '<div class="card muted">ยังไม่มีคำศัพท์</div>'}</div>
     ${d.sentences.length ? `<div class="section-title"><h2>วลีและประโยค</h2></div><div class="grid">${scards}</div>` : ''}
+    ${vids.length ? `<div class="section-title"><h2>${ic('play')} วิดีโอการเรียนรู้พร้อมคำถาม</h2></div>
+      ${vGate.locked ? '<div class="notice warn small">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัดอ่านออกเสียง</div>' : ''}
+      <div class="grid g2 mt">${vids.map(videoCard).join('')}</div>` : ''}
     <div class="section-title"><h2>${ic('mic')} ขั้นที่ ${n0 + 2}: แบบฝึกหัดอ่านออกเสียง</h2></div>
     <div class="grid g3">
       ${exCard('vocab', 1, 'อ่านคำศัพท์ทีละคำ ฟังเสียงตัวอย่าง บันทึกเสียง และรับคะแนนรายคำ (เต็ม 10 ต่อคำ)', d.vocabulary.length)}
@@ -1046,6 +1104,15 @@ VIEWS.lesson = async (el, p, live) => {
   loadMediaImages(el);
   loadDocCovers(el);
 };
+function videoCard(v) {
+  const g = v.progress || { status: 'new', answered: 0, total: v.questionCount, wrong: 0 }, done = g.status === 'completed';
+  const pct = g.total ? Math.round(g.answered / g.total * 100) : 0;
+  return `<div class="card vidcard ${done ? 'flat' : ''}"><div class="row between"><div class="row"><span class="chip ${done ? 'ok' : g.status === 'watching' ? 'warn' : 'grey'}">${done ? '✓ ดูจบแล้ว' : g.status === 'watching' ? 'กำลังดู' : 'ยังไม่ได้ดู'}</span>${v.required ? '<span class="chip grey">บังคับ</span>' : ''}</div><span class="muted small">${v.duration ? '⏱ ' + mmss(v.duration) : ''}</span></div>
+    <h3 class="mt">${esc(v.title)}</h3><div class="muted small">ตอบถูก ${g.answered} / ${g.total} ข้อ${g.wrong ? ' · ตอบผิดสะสม ' + g.wrong + ' ครั้ง' : ''}</div>
+    <div class="progress mt"><i style="width:${done ? 100 : pct}%"></i></div>
+    <button class="btn mt" data-act="vWatch" data-id="${esc(v.videoId)}">${ic('play')} ${done ? 'ดูทบทวน' : g.status === 'watching' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ'}</button></div>`;
+}
+ACTIONS.vWatch = el => go('video', { id: el.dataset.id });
 function lessonItem(k, i) { const d = S.lessonData; return k === 'v' ? d.vocabulary[i] : d.sentences[i]; }
 const LRN = { pending: [], timer: null, sent: {} };
 function postCardInner(st, L) {
@@ -1492,7 +1559,7 @@ VIEWS['t-lessons'] = async (el, p, live) => {
     ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th class="num">ข้อสอบ</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td><td class="num">${l.questionCount || 0}</td>
-        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
 };
 ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
@@ -2696,6 +2763,772 @@ ACTIONS.gvSave = async el => {
   gReloadVocab();
 };
 ACTIONS.vgen = el => go('t-vocabgen', { id: el.dataset.id });
+
+/* =====================================================================
+   ส่วนที่ 10: วิดีโอปฏิสัมพันธ์ + คำถามอัตโนมัติ (AI Interactive Video Quiz)
+   ครู: จัดการวิดีโอ / ตรวจคำถาม / รายงาน   นักเรียน: ดูวิดีโอ วิดีโอหยุดถาม ตอบถูกจึงดูต่อ
+   เครื่องเล่น: YouTube IFrame Player API หรือ HTML5 <video> (ไฟล์ที่อัปโหลด)
+   ===================================================================== */
+const VIDS = { ytApi: null };
+const ytIdOf = u => {
+  const s = String(u || '').trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/^https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/|(?:www\.)?youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+};
+const mmss = s => {
+  s = Math.max(0, Math.round(Number(s) || 0));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
+};
+/** "1:23" / "83" / "1:02:03" -> วินาที ('' = null, ผิดรูปแบบ = NaN) */
+const parseTime = str => {
+  str = String(str || '').trim().replace(',', '.');
+  if (!str) return null;
+  if (/^\d+(\.\d+)?$/.test(str)) return Number(str);
+  const m = str.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/);
+  return m ? (m[1] ? +m[1] * 3600 : 0) + (+m[2]) * 60 + (+m[3]) : NaN;
+};
+const nl2br = s => esc(s).replace(/\n/g, '<br>');
+const OPT_LT = ['ก', 'ข', 'ค', 'ง'];
+
+document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && ACTIONS[el.dataset.change]) ACTIONS[el.dataset.change](el, e); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && ACTIONS[el.dataset.input]) ACTIONS[el.dataset.input](el, e); });
+
+/* ---------- เครื่องเล่น (YouTube / HTML5) ที่ใช้ร่วมกัน ---------- */
+function loadYtApi() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (VIDS.ytApi) return VIDS.ytApi;
+  VIDS.ytApi = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) { /* ข้าม */ } res(); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+    s.onerror = () => { VIDS.ytApi = null; rej(new Error('โหลดตัวเล่น YouTube ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต')); };
+    document.head.appendChild(s);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) { VIDS.ytApi = null; rej(new Error('โหลดตัวเล่น YouTube ไม่สำเร็จ (หมดเวลา)')); } }, 15000);
+  });
+  return VIDS.ytApi;
+}
+/** src = {kind:'yt', id} | {kind:'file', url}; o.controls = แสดงปุ่มควบคุมเดิม (ใช้ในหน้าตัวอย่างของครูเท่านั้น) */
+async function makePlayer(host, src, o = {}) {
+  host.innerHTML = '';
+  if (src.kind === 'yt') {
+    await loadYtApi();
+    return new Promise((res, rej) => {
+      const div = document.createElement('div');
+      host.appendChild(div);
+      let ready = false;
+      const pl = new YT.Player(div, {
+        width: '100%', height: '100%', videoId: src.id,
+        playerVars: { controls: o.controls ? 1 : 0, disablekb: o.controls ? 0 : 1, rel: 0, modestbranding: 1, playsinline: 1, fs: o.controls ? 1 : 0, iv_load_policy: 3, cc_load_policy: 0 },
+        events: {
+          onReady: () => { ready = true; res(api); },
+          onError: e => { if (!ready) rej(new Error('เปิดวิดีโอ YouTube ไม่ได้ (รหัส ' + e.data + ') วิดีโออาจปิดการฝัง เป็นส่วนตัว หรือลิงก์ไม่ถูกต้อง')); else if (o.onError) o.onError(e.data); }
+        }
+      });
+      const api = {
+        kind: 'yt',
+        play: () => pl.playVideo(), pause: () => pl.pauseVideo(), seek: t => pl.seekTo(t, true),
+        time: () => (pl.getCurrentTime && pl.getCurrentTime()) || 0, duration: () => (pl.getDuration && pl.getDuration()) || 0,
+        rate: r => pl.setPlaybackRate(r),
+        state: () => { const s = pl.getPlayerState ? pl.getPlayerState() : -1; return s === 1 ? 'playing' : s === 3 ? 'buffering' : s === 0 ? 'ended' : s === 2 ? 'paused' : 'idle'; },
+        destroy: () => { try { pl.destroy(); } catch (e) { /* ข้าม */ } }
+      };
+      setTimeout(() => { if (!ready) rej(new Error('เปิดวิดีโอ YouTube ไม่ได้ (หมดเวลา) กรุณาตรวจสอบอินเทอร์เน็ต')); }, 20000);
+    });
+  }
+  const v = document.createElement('video');
+  v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disablePictureInPicture = true;
+  if (o.controls) v.controls = true;
+  v.src = src.url;
+  host.appendChild(v);
+  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('เล่นไฟล์วิดีโอไม่ได้ (รูปแบบไฟล์อาจไม่รองรับบนเบราว์เซอร์นี้)')); });
+  if (!isFinite(v.duration)) {   // ไฟล์ WebM ที่บันทึกจากเบราว์เซอร์มักไม่มีความยาวในไฟล์ -> ให้เบราว์เซอร์คำนวณเอง
+    await new Promise(res => { const done = () => { v.removeEventListener('durationchange', chk); clearTimeout(tm); res(); }, chk = () => { if (isFinite(v.duration)) done(); }, tm = setTimeout(done, 4000); v.addEventListener('durationchange', chk); v.currentTime = 1e7; });
+    v.currentTime = 0;
+  }
+  return {
+    kind: 'file',
+    play: () => { const r = v.play(); if (r && r.catch) r.catch(() => { }); }, pause: () => v.pause(), seek: t => { v.currentTime = t; },
+    time: () => v.currentTime || 0, duration: () => v.duration || 0, rate: r => { v.playbackRate = r; },
+    state: () => v.ended ? 'ended' : v.paused ? 'paused' : (v.readyState < 3 ? 'buffering' : 'playing'),
+    destroy: () => { v.pause(); v.removeAttribute('src'); v.load(); }
+  };
+}
+/** ไฟล์วิดีโอที่อัปโหลด: ดึงทีละส่วน (3 MB) ผ่าน Backend แล้วประกอบเป็น Blob */
+async function fetchVideoBlob(videoId, mime, onProgress) {
+  const parts = [];
+  let total = 1;
+  for (let i = 0; i < total; i++) {
+    const r = await callA('getVideoData', [{ videoId, part: i }], { silent: true });
+    total = r.parts;
+    const bin = atob(r.b64), u8 = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    parts.push(u8);
+    if (onProgress) onProgress((i + 1) / total);
+  }
+  return new Blob(parts, { type: mime });
+}
+const ytThumb = id => `https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg`;
+
+/* =====================================================================
+   นักเรียน: หน้าเล่นวิดีโอ (หยุดถามอัตโนมัติ / ตอบถูกจึงดูต่อ / กรอข้ามไม่ได้)
+   ===================================================================== */
+const V = { gone: true };
+function vWarn(msg) { const n = Date.now(); if (n - (V.warnAt || 0) > 3000) { V.warnAt = n; toast(msg, 'warn'); } }
+function vNextQ() { return V.qs.find(q => !V.answered[q.id]) || null; }
+function vCounts() { return { a: V.qs.filter(q => V.answered[q.id]).length, n: V.qs.length }; }
+
+VIEWS.video = async (el, p, live) => {
+  vCleanup();
+  const d = await callA('videoStart', [{ videoId: p.id }], { text: 'กำลังเตรียมวิดีโอ...' });
+  if (!live()) return;
+  const vd = d.video;
+  Object.assign(V, {
+    gone: false, d, qs: d.questions, answered: Object.assign({}, d.state.answered), front: d.state.maxPos || 0, dur: vd.duration || 0, open: null, lastHb: 0, lastTick: Date.now(),
+    started: false, review: !!d.state.completed, finishing: false, root: null, pl: null, url: null, tick: null, cd: null, rate: 1, busy: false, warnAt: 0
+  });
+  if (V.review) V.front = V.dur;
+  const c = vCounts();
+  el.innerHTML = `<div class="vwrap" id="vwrap">
+    <div class="row"><button class="btn sec sm" data-act="vBack">${ic('left')} กลับไปบทเรียน</button></div>
+    <div class="section-title"><h2>${ic('play')} ${esc(vd.title)}</h2><div class="grow"></div><span class="chip ${V.review ? '' : 'warn'}" id="vChip">${V.review ? '✓ ดูจบแล้ว (โหมดทบทวน)' : `ตอบแล้ว ${c.a}/${c.n} ข้อ`}</span></div>
+    <div class="vstage" id="vStage"><div class="vhost" id="vHost"></div><div class="vclick" data-act="vToggle"></div>
+      <div class="vbig" id="vBig"><div id="vBigMsg"><div class="spin" style="margin:0 auto 8px"></div>กำลังโหลดวิดีโอ...</div></div></div>
+    <div class="vbar">
+      <button class="iconbtn" id="vPlay" data-act="vToggle" aria-label="เล่น/หยุด">${ic('play')}</button>
+      <span class="vtime" id="vTime">0:00 / ${mmss(V.dur)}</span>
+      <div class="vtrack" id="vTrack" data-act="vSeek" role="slider" aria-label="ตำแหน่งวิดีโอ"><div class="rail"></div><div class="allow" id="vAllow"></div><div class="played" id="vPlayed"></div>
+        ${V.review ? '' : V.qs.map(q => `<i class="mk" data-q="${esc(q.id)}" style="left:${V.dur ? Math.min(100, q.ts / V.dur * 100) : 0}%"></i>`).join('')}</div>
+      <div class="vspeed" aria-label="ความเร็ว">${[0.75, 1, 1.25].map(r => `<button data-act="vRate" data-r="${r}" class="${r === 1 ? 'on' : ''}">${r}x</button>`).join('')}</div>
+    </div>
+    <div class="notice info small mt">${V.review ? 'คุณดูวิดีโอนี้จบแล้ว จึงดูทบทวนได้อิสระโดยไม่มีคำถาม' : `วิดีโอนี้มีคำถาม ${c.n} ข้อ วิดีโอจะหยุดเมื่อถึงคำถาม <b>ตอบถูกจึงจะดูต่อได้</b> และกรอข้ามไปข้างหน้าไม่ได้ (ย้อนกลับไปดูซ้ำได้) ต้องดูจนจบและตอบถูกครบทุกข้อจึงจะปลดล็อกแบบฝึกหัด`}</div>
+    <div id="vq"></div></div>`;
+  V.root = $('#vwrap');
+  await vInit();
+};
+
+async function vInit() {
+  const vd = V.d.video, big = (h, raw) => { const b = $('#vBig'); if (b) b.innerHTML = raw ? h : `<div id="vBigMsg">${h}</div>`; };
+  try {
+    let src;
+    if (vd.sourceType === 'youtube') src = { kind: 'yt', id: vd.youtubeId };
+    else {
+      big('<div class="spin" style="margin:0 auto 8px"></div>กำลังโหลดวิดีโอ 0%');
+      const blob = await fetchVideoBlob(vd.videoId, vd.mime, f => big(`<div class="spin" style="margin:0 auto 8px"></div>กำลังโหลดวิดีโอ ${Math.round(f * 100)}%`));
+      if (V.gone) return;
+      V.url = URL.createObjectURL(blob);
+      src = { kind: 'file', url: V.url };
+    }
+    const pl = await makePlayer($('#vHost'), src, {});
+    if (V.gone) { pl.destroy(); return; }
+    V.pl = pl;
+    const du = pl.duration();
+    if (!V.dur && du && isFinite(du)) V.dur = du;
+    big(`<div class="vbig-in"><div style="font-size:1.1rem;font-weight:700">${V.review ? 'พร้อมดูทบทวน' : (V.front > 1 ? `ดูต่อจาก ${mmss(V.front)}` : 'พร้อมเริ่มดูวิดีโอ')}</div>
+      <div class="small" style="opacity:.92;margin:4px 0 12px">${V.review ? '' : 'วิดีโอจะหยุดถามคำถามระหว่างทาง ตอบถูกจึงดูต่อได้'}</div>
+      <button class="btn lg" style="background:#fff;color:var(--g-dark);border-color:#fff" data-act="vStart">${ic('play')} ${V.front > 1 && !V.review ? 'ดูต่อ' : 'เริ่มดู'}</button></div>`, true);
+    V.lastTick = Date.now();
+    V.tick = setInterval(vTick, 200);
+  } catch (e) {
+    big(`<div class="notice bad" style="max-width:420px;margin:0 auto">${esc(e.message)}</div><div class="mt"><button class="btn sec" data-act="reload">ลองใหม่</button></div>`, true);
+  }
+}
+
+ACTIONS.vStart = () => {
+  if (!V.pl || V.gone) return;
+  $('#vBig').classList.add('hidden');
+  V.started = true; V.lastHb = Date.now(); V.lastTick = Date.now();
+  if (!V.review && V.front > 1) V.pl.seek(Math.max(0, V.front - 0.2));
+  V.pl.rate(V.rate);
+  V.pl.play();
+};
+ACTIONS.vToggle = () => {
+  if (!V.pl || !V.started) return;
+  if (V.open) { toast('กรุณาตอบคำถามก่อน จึงจะดูต่อได้', 'warn'); return; }
+  const st = V.pl.state();
+  if (st === 'playing' || st === 'buffering') V.pl.pause();
+  else if (st === 'ended') { if (V.review) { V.pl.seek(0); V.pl.play(); } }
+  else V.pl.play();
+};
+ACTIONS.vRate = el => {
+  V.rate = +el.dataset.r;
+  if (V.pl) V.pl.rate(V.rate);
+  $$('.vspeed button').forEach(b => b.classList.toggle('on', +b.dataset.r === V.rate));
+};
+ACTIONS.vSeek = (el, e) => {
+  if (!V.pl || !V.started) return;
+  if (V.open) { toast('กรุณาตอบคำถามก่อน จึงจะดูต่อได้', 'warn'); return; }
+  const r = $('#vTrack').getBoundingClientRect(), dur = V.dur || V.pl.duration();
+  if (!dur || !r.width) return;
+  const target = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur;
+  if (!V.review && target > V.front + 0.5) { toast('ข้ามไปข้างหน้าไม่ได้ ดูต่อไปตามปกติ (ย้อนกลับไปดูซ้ำได้)', 'warn'); return; }
+  V.pl.seek(target);
+};
+ACTIONS.vBack = () => {
+  const id = V.d && V.d.video.lessonId;
+  vCleanup();
+  const top = S.stack[S.stack.length - 1];
+  if (top && top.view === 'lesson') goBack(); else go('lesson', { id }, false);
+};
+
+function vCleanup() {
+  if (V.gone) return;
+  V.gone = true;
+  clearInterval(V.tick); clearInterval(V.cd);
+  try {
+    if (V.started && !V.review && !V.finishing && S.token && V.pl) callA('videoProgress', [{ videoId: V.d.video.videoId, pos: V.pl.time() }], { silent: true, quiet: true }).catch(() => { });
+  } catch (e) { /* ข้าม */ }
+  try { if (V.pl) V.pl.destroy(); } catch (e) { /* ข้าม */ }
+  if (V.url) { URL.revokeObjectURL(V.url); V.url = null; }
+}
+
+/** ตรวจทุก 0.2 วินาที: กันกรอข้าม / หยุดที่จุดคำถาม / ตรวจจบ / ส่งตำแหน่งให้เซิร์ฟเวอร์ยืนยัน */
+function vTick() {
+  if (V.gone) return;
+  if (!document.body.contains(V.root)) { vCleanup(); return; }
+  const pl = V.pl;
+  if (!pl) return;
+  const now = Date.now(), elapsed = (now - V.lastTick) / 1000;
+  V.lastTick = now;
+  let t = pl.time();
+  const st = pl.state();
+  if (!V.dur) { const du = pl.duration(); if (du && isFinite(du)) V.dur = du; }
+  if (!V.review) {
+    const nq = vNextQ();
+    const cap = nq ? nq.ts : Infinity;
+    if (!V.open && V.started && t > V.front + 0.7 + elapsed * V.rate * 1.1) {          // กรอ/กดข้ามไปข้างหน้า -> ดึงกลับ
+      pl.seek(V.front); t = V.front;
+      vWarn('ข้ามไปข้างหน้าไม่ได้ ดูต่อไปตามปกติ');
+    } else if (!V.open && st === 'playing' && t > V.front) V.front = Math.min(t, cap);
+    if (nq && !V.open && V.started && t >= nq.ts - 0.15) { vStop(nq, t); return; }       // ถึงจุดคำถาม -> หยุด
+    if (V.open) {                                                                         // ระหว่างตอบคำถาม: ค้างที่จุดคำถามเท่านั้น
+      if (st === 'playing') pl.pause();
+      if (Math.abs(t - V.open.ts) > 0.6) { pl.seek(V.open.ts); t = V.open.ts; vWarn('กรุณาตอบคำถามก่อน จึงจะดูต่อได้'); }
+    }
+  }
+  if (st === 'ended' && V.started && !V.open && !V.finishing && !V.review) vFinish();
+  if (st === 'playing' && !V.review && !V.open && now - V.lastHb > 8000) vBeat();
+  vDraw(t, st);
+}
+
+function vDraw(t, st) {
+  const dur = V.dur || 0, tm = $('#vTime');
+  if (!tm) return;
+  tm.textContent = `${mmss(t)} / ${mmss(dur)}`;
+  const pc = dur ? Math.min(100, t / dur * 100) : 0, fr = dur ? Math.min(100, (V.review ? dur : V.front) / dur * 100) : 0;
+  $('#vPlayed').style.width = pc + '%'; $('#vAllow').style.width = fr + '%';
+  const pb = $('#vPlay'), playing = st === 'playing' || st === 'buffering';
+  if (pb && pb.dataset.p !== (playing ? '1' : '0')) { pb.dataset.p = playing ? '1' : '0'; pb.innerHTML = ic(playing ? 'pause' : 'play'); }
+}
+
+async function vBeat(pos) {
+  if (V.review || V.gone || !S.token) return null;
+  V.lastHb = Date.now();
+  try {
+    const r = await callA('videoProgress', [{ videoId: V.d.video.videoId, pos: pos === undefined ? V.pl.time() : pos }], { silent: true, quiet: true });
+    if (V.gone) return r;
+    V.serverFront = r.maxPos;
+    if (!V.open && r.maxPos < V.front - 12) {   // เซิร์ฟเวอร์ยืนยันตำแหน่งได้น้อยกว่าที่หน้าเว็บอ้างมาก -> ถอยกลับ
+      V.front = r.maxPos;
+      if (V.pl.time() > V.front + 1) { V.pl.seek(V.front); vWarn('ระบบตรวจสอบตำแหน่งการดู กรุณาดูต่อจากจุดนี้'); }
+    }
+    return r;
+  } catch (e) { return null; }
+}
+
+function vStop(q, t) {
+  V.open = q;
+  V.pl.pause();
+  if (t > q.ts + 0.3) V.pl.seek(q.ts);
+  V.front = q.ts;
+  $('#vStage').classList.add('q');
+  vDraw(Math.min(t, q.ts + 0.3), 'paused');
+  vShowQ(q);
+  vBeat(q.ts);   // แจ้งเซิร์ฟเวอร์ว่าดูถึงจุดนี้แล้ว (เซิร์ฟเวอร์ตรวจเองว่าเป็นไปได้จริงตามเวลา)
+}
+
+function vShowQ(q) {
+  const idx = V.qs.indexOf(q) + 1, c = vCounts();
+  const opts = q.type === 'tf'
+    ? `<div class="vopts tf">${['ถูก ✓', 'ผิด ✗'].map((x, i) => `<button class="vopt" data-act="vAns" data-i="${i}"><b>${x}</b></button>`).join('')}</div>`
+    : `<div class="vopts">${q.options.map((o, i) => `<button class="vopt" data-act="vAns" data-i="${i}"><span class="lt">${OPT_LT[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+  $('#vq').innerHTML = `<div class="vq" id="vqBox"><div class="row between"><span class="chip">คำถามที่ ${idx} / ${c.n}</span><span class="muted small">ตอบถูกจึงจะดูวิดีโอต่อได้</span></div>
+    ${q.image ? `<div style="text-align:center;margin-top:8px">${imgHtml(q.image, true)}</div>` : ''}
+    <div class="vq-text hanzi">${nl2br(q.question)}</div>${opts}<div id="vqFb" aria-live="polite"></div></div>`;
+  loadMediaImages($('#vq'));
+  $('#vqBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function vFb(html, cls) { const f = $('#vqFb'); if (f) f.innerHTML = html ? `<div class="vfb ${cls}">${html}</div>` : ''; }
+
+ACTIONS.vAns = async el => {
+  const q = V.open;
+  if (!q || V.busy || el.classList.contains('wrong')) return;
+  V.busy = true;
+  const btns = $$('#vq .vopt');
+  btns.forEach(b => { b.disabled = true; });
+  const i = +el.dataset.i;
+  try {
+    let r = null, tries = 0;
+    for (;;) {
+      try { r = await callA('videoCheck', [{ videoId: V.d.video.videoId, qid: q.id, choice: i }], { silent: true, quiet: true }); break; }
+      catch (e) {
+        if (e.code === 'NOT_REACHED' && tries++ < 8 && !V.gone) { vFb('⏳ กำลังยืนยันตำแหน่งวิดีโอกับเซิร์ฟเวอร์ กรุณารอสักครู่...', 'hint'); await sleep(2500); await vBeat(q.ts); continue; }
+        if (e.code === 'RATE') { toast(e.message, 'warn'); r = null; break; }
+        if (e.code !== 'AUTH') toast(e.message, 'err', 5500);
+        r = null; break;
+      }
+    }
+    if (V.gone) return;
+    if (!r) { btns.forEach(b => { if (!b.classList.contains('wrong')) b.disabled = false; }); vFb('', ''); return; }
+    if (r.correct) {
+      el.classList.add('right');
+      V.answered[q.id] = true;
+      const c = vCounts(), chip = $('#vChip');
+      if (chip) chip.textContent = `ตอบแล้ว ${c.a}/${c.n} ข้อ`;
+      const mk = $(`.vtrack .mk[data-q="${CSS.escape(q.id)}"]`); if (mk) mk.classList.add('done');
+      const secs = Math.max(3, Math.min(10, Math.round(2.5 + (r.explanation || '').length / 14)));
+      let left = secs;
+      const last = c.a >= c.n;
+      vFb(`<b>✅ ถูกต้อง!</b>${r.explanation ? `<div class="mt">${nl2br(r.explanation)}</div>` : ''}<div class="row mt"><span class="small" id="vCd">${last ? 'กำลังดูต่อจนจบ' : 'วิดีโอจะเล่นต่อ'}ใน ${left} วินาที</span><button class="btn sm" data-act="vGo">${ic('play')} ${last ? 'ดูต่อจนจบ' : 'เล่นต่อเลย'}</button></div>`, 'ok');
+      clearInterval(V.cd);
+      V.cd = setInterval(() => { left--; const s = $('#vCd'); if (s) s.textContent = `${last ? 'กำลังดูต่อจนจบ' : 'วิดีโอจะเล่นต่อ'}ใน ${left} วินาที`; if (left <= 0) vResume(); }, 1000);
+    } else {
+      el.classList.add('wrong'); el.disabled = true;
+      btns.forEach(b => { if (!b.classList.contains('wrong')) b.disabled = false; });
+      const box = $('#vqBox'); if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+      vFb(`<b>❌ ยังไม่ถูกต้อง</b> ลองคิดอีกครั้งแล้วเลือกใหม่ (ตอบผิดแล้ว ${r.wrong} ครั้ง)${r.hint ? `<div class="vfb hint mt">💡 <b>คำใบ้:</b> ${nl2br(r.hint)}</div>` : ''}`, 'bad');
+    }
+  } finally { V.busy = false; }
+};
+ACTIONS.vGo = () => vResume();
+
+function vResume() {
+  clearInterval(V.cd);
+  if (V.gone || !V.open) return;
+  V.open = null;
+  $('#vq').innerHTML = '';
+  $('#vStage').classList.remove('q');
+  const st = V.pl.state(), t = V.pl.time();
+  if (st === 'ended' || (V.dur && t >= V.dur - 0.3)) { vFinish(); return; }
+  V.lastHb = Date.now(); V.lastTick = Date.now();
+  V.pl.play();
+}
+
+async function vFinish() {
+  if (V.finishing || V.review || V.gone) return;
+  if (vNextQ()) return;
+  V.finishing = true;
+  V.pl.pause();
+  $('#vq').innerHTML = `<div class="vq center"><div class="spin" style="margin:0 auto 8px"></div>กำลังตรวจสอบและบันทึกผลการดูวิดีโอ...</div>`;
+  for (let i = 0; i < 10 && !V.gone; i++) {
+    await vBeat(V.dur || V.pl.time());
+    try {
+      const r = await callA('videoComplete', [{ videoId: V.d.video.videoId, pos: V.dur || V.pl.time() }], { silent: true, quiet: true });
+      if (V.gone) return;
+      vDone(r.summary);
+      return;
+    } catch (e) {
+      if (e.code === 'NOT_FINISHED') { await sleep(2500); continue; }
+      if (e.code !== 'AUTH') toast(e.message, 'err', 6000);
+      break;
+    }
+  }
+  V.finishing = false;
+  if (!V.gone) $('#vq').innerHTML = `<div class="vq center"><div class="notice bad">บันทึกผลการดูจบไม่สำเร็จ กรุณากด "ลองใหม่" (ระบบจะเริ่มจากจุดที่ดูมาแล้ว)</div><div class="mt"><button class="btn" data-act="reload">ลองใหม่</button></div></div>`;
+}
+
+function vDone(sm) {
+  V.review = true; V.finishing = false; V.front = V.dur;
+  const chip = $('#vChip'); if (chip) { chip.className = 'chip'; chip.textContent = '✓ ดูจบแล้ว'; }
+  $('#vStage').classList.remove('q');
+  $('#vq').innerHTML = `<div class="card green center mt"><div style="font-size:2.4rem">🎉</div><h2 style="margin:4px 0">ดูวิดีโอจบแล้ว!</h2>
+    <p>ตอบถูกครบ <b>${sm.correct}/${sm.total}</b> ข้อ · ตอบถูกในครั้งแรก <b>${sm.firstTry}</b> ข้อ · ตอบผิดรวม <b>${sm.wrong}</b> ครั้ง</p>
+    <div class="row" style="justify-content:center"><button class="btn lg" style="background:#fff;color:var(--g-dark);border-color:#fff" data-act="vBack">${ic('book')} กลับไปทำแบบฝึกหัดต่อ</button>
+    <button class="btn lg" style="background:transparent;color:#fff;border-color:#fff" data-act="reload">${ic('repeat')} ดูอีกครั้ง</button></div></div>`;
+  $('#vq').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* =====================================================================
+   ครู: รายการวิดีโอของบทเรียน
+   ===================================================================== */
+const VMODE_NOTE = {
+  free: 'โหมดฟรี (ไม่มีค่าใช้จ่าย): ระบบสร้างคำถามจากทรานสคริปต์ด้วยกฎ + คำศัพท์ของบท ไม่ใช้ AI ภายนอก ครูต้องตรวจทุกข้อก่อนเผยแพร่',
+  claude: 'โหมด AI Claude (มีค่าใช้จ่ายตามการใช้งาน): AI อ่านทรานสคริปต์แล้วสร้างคำถาม ระบบตัดข้อที่อ้างหลักฐานซึ่งไม่มีในทรานสคริปต์จริง ครูยังต้องตรวจก่อนเผยแพร่'
+};
+VIEWS['t-videos'] = async (el, p, live) => {
+  const d = await callA('getVideos', [p.id]);
+  if (!live()) return;
+  const L = d.lesson;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('play')} วิดีโอปฏิสัมพันธ์ — <span class="hanzi">${esc(L.title)}</span></h2><div class="grow"></div><button class="btn" data-act="vNew" data-id="${esc(L.lessonId)}">${ic('plus')} เพิ่มวิดีโอ</button></div>
+    <div class="notice info small">${esc(VMODE_NOTE[d.mode])}<br>นักเรียนต้องดูวิดีโอ<b>ที่ตั้งเป็น "บังคับ"</b>จนจบและตอบถูกครบทุกข้อ จึงจะทำแบบฝึกหัดของบทนี้ได้ · ใช้ลิงก์ YouTube ได้ทุกความยาว หรืออัปโหลดไฟล์สั้นๆ (MP4/WebM ไม่เกิน ${Math.round(d.maxBytes / 1048576)} MB)</div>
+    ${d.videos.length ? d.videos.map(v => `<div class="card vitem"><div class="vthumb">${v.youtubeId ? `<img alt="" loading="lazy" src="${ytThumb(v.youtubeId)}">` : ic('play')}</div>
+      <div class="grow" style="min-width:200px"><h3 style="margin:0">${esc(v.title)}</h3>
+        <div class="pill-row"><span class="chip grey">${v.sourceType === 'youtube' ? 'YouTube' : 'ไฟล์อัปโหลด'}</span><span class="chip grey">${v.duration ? mmss(v.duration) : 'ยังไม่ระบุความยาว'}</span>
+          <span class="chip ${v.questionCount ? 'grey' : 'warn'}">${v.questionCount} คำถาม</span><span class="chip grey">${v.required ? 'บังคับดู' : 'ไม่บังคับ'}</span>
+          ${v.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip warn">ฉบับร่าง</span>'}${v.aiMode ? `<span class="chip grey">สร้างโดย ${v.aiMode === 'claude' ? 'AI Claude' : 'โหมดฟรี'}</span>` : ''}</div></div>
+      <div class="row"><button class="btn sm" data-act="vEdit" data-id="${esc(v.videoId)}" data-l="${esc(L.lessonId)}">${ic('edit')} ตรวจ/แก้ไขคำถาม</button>
+        <button class="btn sm sec" data-act="vRep" data-id="${esc(v.videoId)}" data-l="${esc(L.lessonId)}">${ic('chart')} รายงาน</button>
+        <button class="btn sm danger" data-act="vDel" data-id="${esc(v.videoId)}" data-t="${esc(v.title)}">${ic('trash')} ลบ</button></div></div>`).join('')
+      : '<div class="card center muted mt">ยังไม่มีวิดีโอในบทนี้ กด "เพิ่มวิดีโอ"</div>'}`;
+};
+ACTIONS.vids = el => go('t-videos', { id: el.dataset.id });
+ACTIONS.vNew = el => go('t-video-edit', { lessonId: el.dataset.id, id: null });
+ACTIONS.vEdit = el => go('t-video-edit', { lessonId: el.dataset.l, id: el.dataset.id });
+ACTIONS.vRep = el => go('t-vreport', { lessonId: el.dataset.l, videoId: el.dataset.id });
+ACTIONS.vDel = async el => {
+  if (!(await confirmBox('ลบวิดีโอ', `ลบ "${el.dataset.t}" พร้อมคำถามทั้งหมด? (ผลการดูของนักเรียนยังคงอยู่ในรายงาน) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
+  const r = await callA('deleteVideo', [el.dataset.id], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบวิดีโอแล้ว', 'ok'); render(); }
+};
+
+/* =====================================================================
+   ครู: เพิ่ม/แก้วิดีโอ + สร้างและตรวจคำถาม
+   ===================================================================== */
+const VE = { lessonId: null, id: null, v: {}, qs: [], file: null, mode: 'free', maxBytes: 8388608, pl: null, timer: null, url: null, seed: 0, lessonTitle: '', notes: [] };
+
+function vePrevDestroy() {
+  clearInterval(VE.timer); VE.timer = null;
+  try { if (VE.pl) VE.pl.destroy(); } catch (e) { /* ข้าม */ }
+  VE.pl = null;
+  if (VE.url) { URL.revokeObjectURL(VE.url); VE.url = null; }
+}
+VIEWS['t-video-edit'] = async (el, p, live) => {
+  vePrevDestroy();
+  const [info, ed] = await Promise.all([callA('getVideos', [p.lessonId]), p.id ? callA('getVideoForEdit', [p.id]) : Promise.resolve(null)]);
+  if (!live()) return;
+  Object.assign(VE, { lessonId: p.lessonId, id: p.id || null, mode: info.mode, maxBytes: info.maxBytes, lessonTitle: info.lesson.title, file: null, seed: 0, notes: [] });
+  if (ed) {
+    const v = ed.video;
+    VE.v = { title: v.title, sourceType: v.sourceType, url: v.youtubeId ? 'https://youtu.be/' + v.youtubeId : '', duration: v.duration, transcript: v.transcript, difficulty: v.difficulty, qTarget: v.qTarget || 5, required: v.required, status: v.status, sizeBytes: v.sizeBytes, mime: v.mime, aiMode: v.aiMode };
+    VE.qs = ed.questions.map(q => Object.assign({}, q));
+  } else {
+    VE.v = { title: '', sourceType: 'youtube', url: '', duration: 0, transcript: '', difficulty: 'medium', qTarget: 5, required: true, status: 'draft', sizeBytes: 0, mime: '', aiMode: '' };
+    VE.qs = [];
+  }
+  veDraw();
+};
+
+function veDraw() {
+  const v = VE.v, el = $('#app');
+  const isUp = v.sourceType === 'upload';
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="veBack">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('play')} ${VE.id ? 'ตรวจ/แก้ไขวิดีโอ' : 'เพิ่มวิดีโอ'} <span class="muted small hanzi">· ${esc(VE.lessonTitle)}</span></h2></div>
+    <div class="card"><h3>1. ข้อมูลวิดีโอ</h3>
+      <div class="field-row"><div><label>ชื่อวิดีโอ</label><input id="veTitle" maxlength="120" value="${esc(v.title)}" placeholder="เช่น บทสนทนาแนะนำตัว"></div>
+        <div><label>แหล่งวิดีโอ</label><select id="veSrc" data-change="veSrc"><option value="youtube" ${!isUp ? 'selected' : ''}>ลิงก์ YouTube</option><option value="upload" ${isUp ? 'selected' : ''}>อัปโหลดไฟล์วิดีโอ</option></select></div>
+        <div><label>ความยาววิดีโอ (นาที:วินาที)</label><div class="row" style="flex-wrap:nowrap"><input id="veDur" value="${v.duration ? mmss(v.duration) : ''}" placeholder="เช่น 3:25" style="min-width:90px"><button class="btn sm sec" data-act="veGetDur" title="อ่านความยาวจากตัวอย่างวิดีโอ">อ่านจากตัวอย่าง</button></div></div>
+        <div><label>การบังคับดู</label><select id="veReq"><option value="1" ${v.required ? 'selected' : ''}>บังคับ: ต้องดูจบก่อนทำแบบฝึกหัด</option><option value="0" ${!v.required ? 'selected' : ''}>ไม่บังคับ</option></select></div></div>
+      <div id="veYtBox" class="${isUp ? 'hidden' : ''}"><label>ลิงก์ YouTube</label><input id="veUrl" data-input="veUrlIn" value="${esc(v.url)}" placeholder="https://www.youtube.com/watch?v=... หรือ https://youtu.be/..."></div>
+      <div id="veUpBox" class="${isUp ? '' : 'hidden'}"><label>ไฟล์วิดีโอ (MP4 / WebM / Ogg ไม่เกิน ${Math.round(VE.maxBytes / 1048576)} MB)</label><input id="veFile" type="file" accept="video/mp4,video/webm,video/ogg" data-change="veFileIn">
+        ${VE.id && v.sizeBytes ? `<div class="small muted mt" id="veFileNote">ไฟล์ที่อัปโหลดไว้แล้ว ${(v.sizeBytes / 1048576).toFixed(1)} MB (เลือกไฟล์ใหม่เพื่อแทนที่) · วิดีโอยาวให้ใช้ลิงก์ YouTube แบบไม่แสดงในรายการ (Unlisted)</div>` : '<div class="small muted mt">วิดีโอยาวหรือไฟล์ใหญ่ ให้อัปโหลดขึ้น YouTube แบบ "ไม่แสดงในรายการ" แล้ววางลิงก์แทน</div>'}</div>
+      <h4 class="mt">ตัวอย่างวิดีโอ (ใช้อ่านความยาวและกำหนดเวลาหยุดถาม)</h4><div id="vePrev" class="vpre"></div></div>
+    <div class="card mt"><h3>2. ทรานสคริปต์ / คำบรรยาย</h3>
+      <p class="muted small">AI สร้างคำถามจาก<b>ข้อความที่ปรากฏในวิดีโอ</b>เท่านั้น: วางทรานสคริปต์ (ภาษาจีน) หรือเลือกไฟล์คำบรรยาย .srt / .vtt / .txt — ถ้ามีเวลากำกับ (เช่น <code>0:15 你好</code> หรือไฟล์ SRT) ระบบจะกำหนดจุดหยุดให้ตรงประโยค · ระบบไม่ถอดเสียงจากวิดีโอเอง</p>
+      <textarea id="veTx" rows="8" maxlength="30000" class="hanzi" placeholder="00:00:01,000 --> 00:00:04,000&#10;你好,我叫小明。">${esc(v.transcript)}</textarea>
+      <div class="row mt"><input type="file" id="veTxFile" accept=".srt,.vtt,.txt,text/plain" data-change="veTxFile" style="max-width:340px"><span class="muted small" id="veTxCount"></span></div></div>
+    <div class="card mt"><h3>3. สร้างคำถามอัตโนมัติ</h3>
+      <div class="notice info small">${esc(VMODE_NOTE[VE.mode])}</div>
+      <div class="field-row mt"><div><label>จำนวนคำถาม (1-20)</label><input id="veCount" type="number" min="1" max="20" value="${esc(v.qTarget || 5)}"></div>
+        <div><label>ระดับความยาก</label><select id="veLevel"><option value="easy" ${v.difficulty === 'easy' ? 'selected' : ''}>ง่าย</option><option value="medium" ${v.difficulty === 'medium' ? 'selected' : ''}>ปานกลาง</option><option value="hard" ${v.difficulty === 'hard' ? 'selected' : ''}>ยาก</option></select></div>
+        <div style="align-self:end"><button class="btn" style="width:100%" data-act="veGen">${ic('edit')} สร้างคำถาม</button></div></div>
+      <div id="veNotes"></div></div>
+    <div class="section-title"><h3>4. ตรวจสอบและแก้ไขคำถาม (<span id="veQn">${VE.qs.length}</span> ข้อ)</h3><div class="grow"></div>
+      <button class="btn sm sec" data-act="veSort">เรียงตามเวลา</button><button class="btn sm" data-act="veAddQ">${ic('plus')} เพิ่มคำถามเอง</button></div>
+    <div id="veQs"></div>
+    <div class="card mt vsave" style="position:sticky;bottom:8px;z-index:6"><div class="row between"><div class="muted small">ฉบับร่างนักเรียนไม่เห็น · เผยแพร่ได้เมื่อทุกข้อมีเฉลยและเวลาหยุดถูกต้อง · เฉลยเก็บฝั่งเซิร์ฟเวอร์ นักเรียนไม่เห็นก่อนตอบถูก</div>
+      <div class="row"><button class="btn sec" data-act="veSave" data-s="draft">${ic('check')} บันทึกฉบับร่าง</button><button class="btn" data-act="veSave" data-s="published">${ic('eye')} บันทึกและเผยแพร่</button></div></div></div>`;
+  veDrawQs();
+  veNotes();
+  veTxCount();
+  $('#veTx').addEventListener('input', veTxCount);
+  vePreview();
+}
+function veTxCount() { const t = $('#veTx'), c = $('#veTxCount'); if (t && c) c.textContent = `${t.value.length.toLocaleString()} / 30,000 ตัวอักษร`; }
+function veNotes() {
+  const b = $('#veNotes'); if (!b) return;
+  b.innerHTML = VE.notes.length ? `<div class="mt">${VE.notes.map(n => `<div class="notice small mb">${esc(n)}</div>`).join('')}</div>` : '';
+}
+ACTIONS.veBack = () => { vePrevDestroy(); goBack(); };
+ACTIONS.veSrc = () => { veSyncMeta(); $('#veYtBox').classList.toggle('hidden', VE.v.sourceType === 'upload'); $('#veUpBox').classList.toggle('hidden', VE.v.sourceType !== 'upload'); vePreview(); };
+let veUrlT = null;
+ACTIONS.veUrlIn = () => { clearTimeout(veUrlT); veUrlT = setTimeout(() => { veSyncMeta(); vePreview(); }, 700); };
+ACTIONS.veFileIn = el => {
+  const f = el.files[0];
+  VE.file = null;
+  if (!f) { vePreview(); return; }
+  if (f.size > VE.maxBytes) { toast(`ไฟล์ใหญ่เกิน ${Math.round(VE.maxBytes / 1048576)} MB (ไฟล์นี้ ${(f.size / 1048576).toFixed(1)} MB) กรุณาใช้ลิงก์ YouTube แทน`, 'err', 6000); el.value = ''; vePreview(); return; }
+  VE.file = f; vePreview();
+};
+ACTIONS.veTxFile = el => {
+  const f = el.files[0]; if (!f) return;
+  if (f.size > 400 * 1024) { toast('ไฟล์คำบรรยายใหญ่เกินไป', 'err'); return; }
+  const rd = new FileReader();
+  rd.onload = () => { $('#veTx').value = String(rd.result || '').replace(/^﻿/, '').slice(0, 30000); veTxCount(); toast('โหลดคำบรรยายแล้ว', 'ok'); };
+  rd.onerror = () => toast('อ่านไฟล์ไม่สำเร็จ', 'err');
+  rd.readAsText(f, 'utf-8');
+};
+function veSyncMeta() {
+  const v = VE.v;
+  if (!$('#veTitle')) return;
+  v.title = $('#veTitle').value.trim(); v.sourceType = $('#veSrc').value; v.url = $('#veUrl').value.trim();
+  const d = parseTime($('#veDur').value); v.duration = d === null || isNaN(d) ? 0 : d;
+  v.required = $('#veReq').value === '1'; v.transcript = $('#veTx').value;
+  v.qTarget = Math.max(1, Math.min(20, Math.round(+$('#veCount').value || 5))); v.difficulty = $('#veLevel').value;
+}
+async function vePreview() {
+  const box = $('#vePrev'); if (!box) return;
+  vePrevDestroy();
+  veSyncMeta();
+  const v = VE.v;
+  let src = null;
+  if (v.sourceType === 'youtube') {
+    const id = ytIdOf(v.url);
+    if (!id) { box.innerHTML = '<p class="muted small">วางลิงก์ YouTube ด้านบนเพื่อดูตัวอย่าง</p>'; return; }
+    src = { kind: 'yt', id };
+  } else if (VE.file) { VE.url = URL.createObjectURL(VE.file); src = { kind: 'file', url: VE.url }; }
+  else if (VE.id && v.sizeBytes) { box.innerHTML = `<button class="btn sec" data-act="vePrevLoad">${ic('play')} โหลดตัวอย่างไฟล์ที่อัปโหลดไว้</button>`; return; }
+  else { box.innerHTML = '<p class="muted small">เลือกไฟล์วิดีโอเพื่อดูตัวอย่าง</p>'; return; }
+  box.innerHTML = `<div class="vstage" style="border-radius:14px"><div class="vhost" id="vePHost"></div></div><div class="row mt small"><span id="vePTime" class="chip grey">0:00 / 0:00</span><span class="muted">กำหนดเวลาหยุดถามด้วยปุ่ม "ใช้เวลาปัจจุบัน" ในแต่ละคำถาม</span></div>`;
+  try {
+    const pl = await makePlayer($('#vePHost'), src, { controls: true });
+    if (!$('#vePHost')) { pl.destroy(); return; }
+    VE.pl = pl;
+    VE.timer = setInterval(() => {
+      const tm = $('#vePTime');
+      if (!tm || !VE.pl) { vePrevDestroy(); return; }
+      const d = VE.pl.duration();
+      tm.textContent = `${mmss(VE.pl.time())} / ${mmss(d && isFinite(d) ? d : 0)}`;
+      const di = $('#veDur');
+      if (di && !di.value.trim() && d && isFinite(d) && d > 1) di.value = mmss(d);
+    }, 400);
+  } catch (e) { box.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+}
+ACTIONS.vePrevLoad = async () => {
+  const box = $('#vePrev');
+  box.innerHTML = '<div class="muted"><div class="spin" style="margin:6px 0"></div>กำลังโหลดไฟล์...</div>';
+  try {
+    const blob = await fetchVideoBlob(VE.id, VE.v.mime, f => { box.innerHTML = `<div class="muted">กำลังโหลดไฟล์ ${Math.round(f * 100)}%</div>`; });
+    VE.file = null;
+    VE.url = URL.createObjectURL(blob);
+    box.innerHTML = `<div class="vstage" style="border-radius:14px"><div class="vhost" id="vePHost"></div></div><div class="row mt small"><span id="vePTime" class="chip grey">0:00 / 0:00</span></div>`;
+    VE.pl = await makePlayer($('#vePHost'), { kind: 'file', url: VE.url }, { controls: true });
+    VE.timer = setInterval(() => { const tm = $('#vePTime'); if (!tm || !VE.pl) { vePrevDestroy(); return; } const d = VE.pl.duration(); tm.textContent = `${mmss(VE.pl.time())} / ${mmss(d && isFinite(d) ? d : 0)}`; }, 400);
+  } catch (e) { box.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+};
+ACTIONS.veGetDur = () => {
+  const d = VE.pl ? VE.pl.duration() : 0;
+  if (!d || !isFinite(d)) { toast('ยังอ่านความยาวไม่ได้ กรุณารอให้ตัวอย่างวิดีโอโหลด หรือพิมพ์เอง', 'warn'); return; }
+  $('#veDur').value = mmss(d);
+};
+
+/* ----- รายการคำถาม ----- */
+function veBlankQ() { return { id: '', type: 'mc', question: '', options: ['', '', '', ''], answer: -1, ts: null, explanation: '', hint: '', image: '', evidence: '', source: 'manual' }; }
+function veQHtml(q, i) {
+  const opts = q.type === 'tf'
+    ? ['ถูก', 'ผิด'].map((t, k) => `<label class="optrow gchk"><input type="radio" name="ans${i}" value="${k}" ${q.answer === k ? 'checked' : ''}> <b>${t}</b>${q.answer === k ? ' <span class="chip">เฉลย</span>' : ''}</label>`).join('')
+    : [0, 1, 2, 3].map(k => `<div class="optrow"><input type="radio" name="ans${i}" value="${k}" ${q.answer === k ? 'checked' : ''} aria-label="เลือกเป็นเฉลยข้อ ${OPT_LT[k]}"><span class="lt"><b>${OPT_LT[k]}.</b></span><input type="text" data-f="opt${k}" value="${esc((q.options || [])[k] || '')}" maxlength="120" placeholder="ตัวเลือก ${OPT_LT[k]}"></div>`).join('');
+  const tsTxt = q.ts === null || q.ts === undefined ? '' : mmss(q.ts) + (Math.round(q.ts) !== q.ts ? '.' + String(Math.round((q.ts % 1) * 10)) : '');
+  const flag = q.needsTime || q._badTs || q.ts === null || q.ts === undefined;
+  return `<div class="vqe ${flag ? 'warn' : ''}" data-i="${i}"><div class="row between"><div class="row"><span class="qn" style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:999px;background:var(--g);color:#fff;font-weight:700">${i + 1}</span>
+      <div class="tsbox"><input data-f="ts" value="${esc(q._tsText !== undefined ? q._tsText : tsTxt)}" placeholder="0:00" aria-label="เวลาที่หยุดวิดีโอ" inputmode="decimal"><button class="btn sm sec" data-act="veNow" data-i="${i}" title="ใช้เวลาปัจจุบันของตัวอย่างวิดีโอ">${ic('clock')} ใช้เวลาปัจจุบัน</button><button class="btn sm sec" data-act="veGoTo" data-i="${i}" title="ไปที่เวลานี้ในตัวอย่างวิดีโอ">${ic('play')} ไปที่เวลานี้</button></div>
+      ${q.source === 'ai' ? '<span class="chip grey">สร้างอัตโนมัติ</span>' : ''}${flag ? '<span class="chip warn">⚠ ตั้งเวลาหยุด</span>' : ''}</div>
+      <button class="btn sm danger" data-act="veDelQ" data-i="${i}" aria-label="ลบคำถาม">${ic('trash')}</button></div>
+    <div class="row mt"><label style="margin:0">ชนิดข้อสอบ</label><select data-f="type" data-change="veType" style="max-width:240px"><option value="mc" ${q.type !== 'tf' ? 'selected' : ''}>เลือกตอบ 4 ตัวเลือก</option><option value="tf" ${q.type === 'tf' ? 'selected' : ''}>ถูก / ผิด</option></select></div>
+    <label>คำถาม</label><textarea data-f="question" rows="2" maxlength="300" class="hanzi">${esc(q.question)}</textarea>
+    <label>${q.type === 'tf' ? 'เฉลย (เลือกข้อที่ถูกต้อง)' : 'ตัวเลือก (จุดวงกลม = เฉลย)'}</label><div class="${q.type === 'tf' ? 'row' : ''}">${opts}</div>
+    <div class="field-row"><div><label>คำอธิบายเฉลย (แสดงหลังตอบถูก)</label><textarea data-f="explanation" rows="2" maxlength="500">${esc(q.explanation)}</textarea></div>
+      <div><label>คำใบ้ (แสดงเมื่อตอบผิดตั้งแต่ครั้งที่ 2)</label><textarea data-f="hint" rows="2" maxlength="240">${esc(q.hint)}</textarea></div>
+      <div><label>ภาพประกอบ (อีโมจิ หรืออัปโหลดรูป)</label><div class="row" style="flex-wrap:nowrap"><input data-f="image" value="${esc(q.image && q.image.startsWith('media:') ? '' : q.image || '')}" maxlength="12" placeholder="เช่น 🍎" style="width:80px">
+        <button class="btn sm sec" data-act="veQImg" data-i="${i}">${ic('plus')} รูป</button>${q.image && q.image.startsWith('media:') ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="veQImgClr" data-i="${i}">ลบ</a></span>` : ''}</div></div></div>
+    ${q.evidence ? `<div class="keybox small"><b>หลักฐานในทรานสคริปต์:</b> <span class="hanzi">${esc(q.evidence)}</span></div>` : ''}</div>`;
+}
+function veDrawQs() {
+  const box = $('#veQs'); if (!box) return;
+  box.innerHTML = VE.qs.length ? VE.qs.map(veQHtml).join('') : '<div class="card center muted">ยังไม่มีคำถาม กด "สร้างคำถาม" หรือ "เพิ่มคำถามเอง"</div>';
+  const n = $('#veQn'); if (n) n.textContent = VE.qs.length;
+}
+function veSyncQs() {
+  $$('#veQs .vqe').forEach(card => {
+    const q = VE.qs[+card.dataset.i]; if (!q) return;
+    const f = k => { const e = card.querySelector(`[data-f="${k}"]`); return e ? e.value : ''; };
+    q.type = f('type') === 'tf' ? 'tf' : 'mc';
+    q.question = f('question'); q.explanation = f('explanation'); q.hint = f('hint');
+    const keep = q.image && q.image.startsWith('media:') ? q.image : '';
+    q.image = f('image').trim() || keep;
+    const r = card.querySelector('input[type=radio]:checked');
+    q.answer = r ? +r.value : -1;
+    if (q.type === 'mc') q.options = [0, 1, 2, 3].map(k => f('opt' + k));
+    const raw = f('ts'), t = parseTime(raw);
+    q._tsText = raw; q._badTs = t !== null && isNaN(t);
+    if (t === null) q.ts = null; else if (!isNaN(t)) q.ts = t;
+    if (q._badTs === false) delete q._tsText;
+  });
+}
+function veSort() { VE.qs.sort((a, b) => (a.ts === null || a.ts === undefined ? 1e9 : a.ts) - (b.ts === null || b.ts === undefined ? 1e9 : b.ts)); }
+ACTIONS.veSort = () => { veSyncQs(); veSort(); veDrawQs(); };
+ACTIONS.veAddQ = () => { veSyncQs(); const q = veBlankQ(); if (VE.pl) { const t = VE.pl.time(); if (t > 0.5) q.ts = Math.round(t * 10) / 10; } VE.qs.push(q); veDrawQs(); const cards = $$('#veQs .vqe'); if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+ACTIONS.veDelQ = async el => { veSyncQs(); if (!(await confirmBox('ลบคำถาม', `ลบคำถามข้อที่ ${+el.dataset.i + 1}?`, 'ลบ'))) return; VE.qs.splice(+el.dataset.i, 1); veDrawQs(); };
+ACTIONS.veType = el => { veSyncQs(); const q = VE.qs[+el.closest('.vqe').dataset.i]; if (q) { q.answer = -1; if (q.type === 'mc' && (!q.options || q.options.length !== 4)) q.options = ['', '', '', '']; } veDrawQs(); };
+ACTIONS.veNow = el => {
+  if (!VE.pl) { toast('ยังไม่มีตัวอย่างวิดีโอ กรุณาวางลิงก์/เลือกไฟล์ก่อน', 'warn'); return; }
+  veSyncQs();
+  const q = VE.qs[+el.dataset.i]; q.ts = Math.round(VE.pl.time() * 10) / 10; q.needsTime = false; delete q._tsText; q._badTs = false;
+  veDrawQs();
+};
+ACTIONS.veGoTo = el => {
+  if (!VE.pl) { toast('ยังไม่มีตัวอย่างวิดีโอ', 'warn'); return; }
+  veSyncQs();
+  const q = VE.qs[+el.dataset.i];
+  if (q.ts === null || q.ts === undefined) { toast('ยังไม่ได้กำหนดเวลา', 'warn'); return; }
+  VE.pl.seek(Math.max(0, q.ts - 4)); VE.pl.play();
+  $('#vePrev').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+ACTIONS.veQImgClr = (el, e) => { e.preventDefault(); veSyncQs(); VE.qs[+el.dataset.i].image = ''; veDrawQs(); };
+ACTIONS.veQImg = el => {
+  const i = +el.dataset.i, inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/gif,image/webp';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    veSyncQs();
+    loading(true, 'กำลังอัปโหลด...');
+    try {
+      let blob = f, mime = f.type;
+      if (f.size > 250 * 1024 && mime !== 'image/gif') { blob = await shrinkImage(f); mime = 'image/jpeg'; }
+      const r = await callA('uploadMedia', [{ kind: 'image', name: f.name.replace(/\.[^.]+$/, ''), mime, b64: await blobB64(blob) }], { silent: true });
+      VE.qs[i].image = r.ref; toast('อัปโหลดแล้ว', 'ok');
+    } catch (e) { if (!e.code) toast('อัปโหลดไม่สำเร็จ: ' + e.message, 'err'); }
+    finally { loading(false); veDrawQs(); loadMediaImages($('#veQs')); }
+  };
+  inp.click();
+};
+
+function askReplace(have, add) {
+  return new Promise(res => {
+    openModal(`<h3>มีคำถามอยู่แล้ว ${have} ข้อ</h3><p>ต้องการจัดการกับคำถามชุดใหม่ ${add} ข้ออย่างไร?</p>
+      <div class="row mt" style="justify-content:flex-end"><button class="btn sec" id="arNo">ยกเลิก</button><button class="btn sec" id="arAdd">เพิ่มต่อท้าย</button><button class="btn danger" id="arRep">แทนที่ทั้งหมด</button></div>`, true);
+    $('#arNo').onclick = () => { closeModal(); res(null); };
+    $('#arAdd').onclick = () => { closeModal(); res('add'); };
+    $('#arRep').onclick = () => { closeModal(); res('replace'); };
+  });
+}
+ACTIONS.veGen = async () => {
+  veSyncMeta(); veSyncQs();
+  const v = VE.v;
+  if (v.transcript.trim().length < 20) { toast('กรุณาวางทรานสคริปต์/คำบรรยายของวิดีโอก่อน', 'warn'); return; }
+  VE.seed++;
+  const r = await callA('aiGenerateQuestions', [{ lessonId: VE.lessonId, transcript: v.transcript, count: v.qTarget, difficulty: v.difficulty, duration: v.duration || 0, seed: VE.seed }],
+    { text: VE.mode === 'claude' ? 'AI กำลังอ่านทรานสคริปต์และสร้างคำถาม...' : 'กำลังสร้างคำถามจากทรานสคริปต์...' }).catch(() => null);
+  if (!r) return;
+  let how = 'replace';
+  if (VE.qs.length) { how = await askReplace(VE.qs.length, r.questions.length); if (!how) return; }
+  const incoming = r.questions.map(q => Object.assign({ id: '' }, q));
+  VE.qs = how === 'replace' ? incoming : VE.qs.concat(incoming);
+  VE.v.aiMode = r.mode;
+  VE.notes = r.notes.concat(['กรุณาตรวจทุกข้อให้ตรงกับเนื้อหาในวิดีโอก่อนเผยแพร่ — เฉลยและคำถามสร้างจากทรานสคริปต์โดยอัตโนมัติ อาจไม่สมบูรณ์']);
+  veSort(); veDrawQs(); veNotes();
+  toast(`สร้างคำถาม ${r.questions.length} ข้อแล้ว (${r.mode === 'claude' ? 'AI Claude' : 'โหมดฟรี'}) กรุณาตรวจสอบ`, 'ok', 5000);
+  const t = $('#veQs'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+ACTIONS.veSave = async el => {
+  veSyncMeta(); veSyncQs();
+  const v = VE.v, status = el.dataset.s;
+  if (!v.title) { toast('กรุณาตั้งชื่อวิดีโอ', 'warn'); return; }
+  const payload = { videoId: VE.id, lessonId: VE.lessonId, title: v.title, sourceType: v.sourceType, duration: v.duration, transcript: v.transcript, difficulty: v.difficulty, qTarget: v.qTarget, required: v.required, status, aiMode: v.aiMode };
+  if (v.sourceType === 'youtube') {
+    if (!ytIdOf(v.url)) { toast('ลิงก์ YouTube ไม่ถูกต้อง', 'warn'); return; }
+    payload.url = v.url;
+  } else if (VE.file) {
+    if (VE.file.size > VE.maxBytes) { toast('ไฟล์วิดีโอใหญ่เกินกำหนด', 'err'); return; }
+  } else if (!VE.id || !v.sizeBytes) { toast('กรุณาเลือกไฟล์วิดีโอ', 'warn'); return; }
+  const bad = VE.qs.findIndex(q => q._badTs);
+  if (bad >= 0) { toast(`ข้อ ${bad + 1}: รูปแบบเวลาไม่ถูกต้อง (ใช้ นาที:วินาที เช่น 1:25)`, 'warn'); return; }
+  payload.questions = VE.qs.map(q => ({ id: q.id, type: q.type, question: q.question, options: q.options, answer: q.answer, ts: q.ts === undefined ? null : q.ts, explanation: q.explanation, hint: q.hint, image: q.image, evidence: q.evidence, source: q.source }));
+  if (status === 'published') {
+    const i = VE.qs.findIndex(q => q.answer < 0 || q.ts === null || q.ts === undefined);
+    if (i >= 0) { toast(`ข้อ ${i + 1}: ยังไม่ได้เลือกเฉลยหรือกำหนดเวลาหยุด`, 'warn'); return; }
+  }
+  loading(true, VE.file ? 'กำลังอัปโหลดวิดีโอและบันทึก...' : 'กำลังบันทึก...');
+  try {
+    if (VE.file) payload.upload = { name: VE.file.name, mime: VE.file.type, b64: await blobB64(VE.file) };
+    const r = await callA('saveVideo', [payload], { silent: true });
+    VE.id = r.video.videoId; VE.file = null;
+    Object.assign(VE.v, { status: r.video.status, sizeBytes: r.video.sizeBytes, mime: r.video.mime, sourceType: r.video.sourceType });
+    VE.qs = r.questions.map(q => Object.assign({}, q));
+    toast(status === 'published' ? 'เผยแพร่วิดีโอแล้ว นักเรียนเห็นในหน้าบทเรียน' : 'บันทึกฉบับร่างแล้ว', 'ok', 4500);
+    if (status === 'published') { vePrevDestroy(); go('t-videos', { id: VE.lessonId }, false); }
+    else veDrawQs();
+  } catch (e) { if (!e.code || e.code !== 'AUTH') toast(e.message, 'err', 7000); }
+  finally { loading(false); }
+};
+
+/* =====================================================================
+   ครู: รายงานการดูวิดีโอ
+   ===================================================================== */
+T.vrep = { rows: [], sort: { k: 'updatedAt', dir: -1 }, f: {}, videos: [], summary: [] };
+const VSTAT = { completed: 'ดูจบแล้ว', watching: 'กำลังดู' };
+VIEWS['t-vreport'] = async (el, p) => {
+  if (p && (p.lessonId || p.videoId)) T.vrep.f = Object.assign({}, p.lessonId ? { lessonId: p.lessonId } : {}, p.videoId ? { videoId: p.videoId } : {});
+  await loadVReport();
+};
+async function loadVReport() {
+  const [ls, r] = await Promise.all([callA('getLessons'), callA('getVideoReport', [T.vrep.f])]).catch(() => [null, null]);
+  if (!r) return;
+  T.lessons = ls;
+  T.vrep.rows = r.rows.map(x => Object.assign(x, { when: x.updatedAt })); T.vrep.videos = r.videos; T.vrep.summary = r.summary;
+  const f = T.vrep.f, vids = T.vrep.videos.filter(v => !f.lessonId || v.lessonId === f.lessonId);
+  $('#app').innerHTML = `<div class="section-title"><h2>${ic('play')} รายงานการดูวิดีโอ</h2></div>
+    <form class="card" data-submit="tVRepSearch"><div class="field-row">
+      <div><label>รหัสนักเรียน / ชื่อ</label><input name="q" value="${esc(f.q || '')}"></div>
+      <div><label>ระดับชั้น</label><select name="grade">${gradeOpts(f.grade)}</select></div>
+      <div><label>ห้อง</label><input name="room" type="number" min="1" max="99" value="${esc(f.room || '')}"></div>
+      <div><label>บทเรียน</label><select name="lessonId"><option value="">ทั้งหมด</option>${ls.map(l => `<option value="${esc(l.lessonId)}" ${f.lessonId === l.lessonId ? 'selected' : ''}>${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
+      <div><label>วิดีโอ</label><select name="videoId"><option value="">ทั้งหมด</option>${vids.map(v => `<option value="${esc(v.videoId)}" ${f.videoId === v.videoId ? 'selected' : ''}>${esc(v.title)}</option>`).join('')}</select></div>
+      <div><label>สถานะ</label><select name="status"><option value="">ทั้งหมด</option>${Object.keys(VSTAT).map(k => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${VSTAT[k]}</option>`).join('')}</select></div>
+      <div><label>ตั้งแต่วันที่</label><input name="dateFrom" type="date" value="${esc(f.dateFrom || '')}"></div>
+      <div><label>ถึงวันที่</label><input name="dateTo" type="date" value="${esc(f.dateTo || '')}"></div>
+      <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
+    <div id="vrepBox" class="mt"></div>`;
+  drawVReport();
+}
+FORMS.tVRepSearch = async f => {
+  T.vrep.f = { q: f.q.value.trim(), grade: f.grade.value, room: f.room.value.trim(), lessonId: f.lessonId.value, videoId: f.videoId.value, status: f.status.value, dateFrom: f.dateFrom.value, dateTo: f.dateTo.value };
+  await loadVReport();
+};
+function drawVReport() {
+  const box = $('#vrepBox'); if (!box) return;
+  const all = T.vrep.rows, rows = sortRows(all, T.vrep.sort), done = all.filter(r => r.status === 'completed');
+  const wrong = all.reduce((s, r) => s + r.wrong, 0), avg = done.length ? done.reduce((s, r) => s + r.score, 0) / done.length : 0;
+  const sm = T.vrep.summary;
+  box.innerHTML = `<div class="row between mb"><div class="row"><span class="chip">${all.length} รายการ</span><span class="chip">ดูจบ ${done.length} คน (${all.length ? Math.round(done.length / all.length * 100) : 0}%)</span>
+      <span class="chip">คะแนนตอบถูกครั้งแรกเฉลี่ย ${done.length ? round1(avg) + '%' : '–'}</span><span class="chip ${wrong ? 'warn' : ''}">ตอบผิดรวม ${wrong} ครั้ง</span></div>
+      <button class="btn sec sm" data-act="vRepCsv">${ic('download')} ดาวน์โหลด CSV</button></div>
+    ${sm.length > 1 ? `<h4>สรุปแยกตามวิดีโอ</h4><div class="table-wrap mb"><table><thead><tr><th>วิดีโอ</th><th>บทเรียน</th><th class="num">นักเรียน</th><th class="num">ดูจบ</th><th class="num">ตอบถูกครั้งแรก</th><th class="num">ตอบผิดรวม</th></tr></thead><tbody>${sm.map(s => `<tr><td class="wrap-cell">${esc(s.videoTitle)}</td><td class="wrap-cell hanzi">${esc(s.lessonTitle)}</td><td class="num">${s.students}</td><td class="num">${s.completed}</td><td class="num">${s.total ? Math.round(s.firstTry / s.total * 100) : 0}%</td><td class="num">${s.wrong}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('วันที่', 'vrep', 'date')}${th('รหัส', 'vrep', 'studentId')}${th('ชื่อ-นามสกุล', 'vrep', 'fullName')}${th('ชั้น', 'vrep', 'grade')}${th('ห้อง', 'vrep', 'room')}${th('บทเรียน', 'vrep', 'lessonTitle')}${th('วิดีโอ', 'vrep', 'videoTitle')}${th('สถานะ', 'vrep', 'status')}${th('ตอบถูก', 'vrep', 'correct', 'num')}${th('ถูกครั้งแรก', 'vrep', 'firstTry', 'num')}${th('ตอบผิด (ครั้ง)', 'vrep', 'wrong', 'num')}${th('ดูถึง', 'vrep', 'watchedPct', 'num')}${th('เริ่ม', 'vrep', 'startedAt')}${th('จบ', 'vrep', 'endedAt')}</tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-act="vRepRow" data-sid="${esc(r.studentId)}" data-vid="${esc(r.videoId)}"><td>${esc(r.date)}</td><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="hanzi">${esc(r.lessonTitle)}</td><td>${esc(r.videoTitle)}</td>
+        <td>${r.status === 'completed' ? '<span class="chip ok">ดูจบ</span>' : '<span class="chip warn">กำลังดู</span>'}</td><td class="num">${r.correct}/${r.total}</td><td class="num">${r.firstTry}/${r.total}</td><td class="num">${r.wrong}</td><td class="num">${r.watchedPct}%</td><td>${esc(r.startedAt)}</td><td>${esc(r.endedAt || '–')}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ยังไม่มีข้อมูลการดูวิดีโอตามเงื่อนไข</div>'}`;
+}
+ACTIONS.vRepCsv = () => {
+  const rows = sortRows(T.vrep.rows, T.vrep.sort);
+  if (!rows.length) { toast('ไม่มีข้อมูล', 'warn'); return; }
+  const head = ['รหัสนักเรียน', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'บทเรียน', 'วิดีโอ', 'จำนวนคำถามทั้งหมด', 'ตอบถูก', 'ตอบถูกในครั้งแรก', 'ตอบผิด (ครั้ง)', 'คะแนนตอบถูกครั้งแรก (%)', 'สถานะ', 'ดูถึง (%)', 'เวลาเริ่ม', 'เวลาสิ้นสุด', 'วันที่เรียน'];
+  const csvSafe = v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v);
+  downloadFile('video-report.csv', 'text/csv;charset=utf-8', toCsv(head, rows.map(r => [r.studentId, r.fullName, r.grade, r.room, r.lessonTitle, r.videoTitle, r.total, r.correct, r.firstTry, r.wrong, r.score, VSTAT[r.status], r.watchedPct, r.startedAt, r.endedAt, r.date].map(csvSafe))));
+  toast(`ดาวน์โหลดแล้ว (${rows.length} แถว)`, 'ok');
+};
+ACTIONS.vRepRow = async el => {
+  const d = await callA('getVideoResultDetail', [{ studentId: el.dataset.sid, videoId: el.dataset.vid }]).catch(() => null);
+  if (!d) return;
+  openModal(`<div class="modal-head"><h3>${esc(d.fullName)} <span class="chip">${esc(d.grade)}/${esc(d.room)}</span> <span class="chip">รหัส ${esc(d.studentId)}</span></h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <p><b>${esc(d.videoTitle)}</b> · <span class="hanzi">${esc(d.lessonTitle)}</span><br><span class="muted small">เริ่ม ${esc(d.startedAt)} · จบ ${esc(d.endedAt || '–')} · ดูถึง ${d.watchedPct}% · ${d.status === 'completed' ? 'ดูจบแล้ว' : 'กำลังดู'}</span></p>
+    <div class="row mb"><span class="chip">ตอบถูก ${d.correct}/${d.total}</span><span class="chip">ถูกครั้งแรก ${d.firstTry}</span><span class="chip ${d.wrong ? 'warn' : ''}">ตอบผิด ${d.wrong} ครั้ง</span></div>
+    <div class="table-wrap"><table><thead><tr><th class="num">ข้อ</th><th>เวลา</th><th>คำถาม</th><th class="num">ตอบผิด</th><th>ผล</th></tr></thead><tbody>${d.questions.map((q, i) => `<tr><td class="num">${i + 1}</td><td>${mmss(q.ts)}</td><td class="wrap-cell hanzi">${esc(q.question).slice(0, 120)}</td><td class="num">${q.wrong}</td><td>${q.answered ? (q.firstTry ? '<span class="chip ok">ถูกครั้งแรก</span>' : '<span class="chip warn">ถูกหลังตอบผิด</span>') : '<span class="chip grey">ยังไม่ตอบ</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+};
 /* =====================================================================
    เริ่มต้นระบบ
    ===================================================================== */
