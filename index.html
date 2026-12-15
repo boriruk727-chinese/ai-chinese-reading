@@ -319,7 +319,11 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .gpic.sq{width:150px;height:150px}.gpic.sq img{width:100%;height:100%;object-fit:cover}
 .gspin{display:inline-block;animation:gspin 1s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
 /* การ์ดคำศัพท์ของนักเรียน: ภาพ AI ขนาดใหญ่ สัดส่วน 1:1 */
-.vcimg{position:relative;width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:clamp(4rem,22vw,7rem);box-shadow:0 2px 10px rgba(183,28,28,.12)}
+.vcimg{--vs:104px;position:relative;flex:none;width:var(--vs);height:var(--vs);margin:0 auto;border-radius:14px;overflow:hidden;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:calc(var(--vs) * .52);line-height:1;box-shadow:0 1px 6px rgba(183,28,28,.12)}
+@media (min-width:900px){.vcimg{--vs:112px}}
+@media (max-width:420px){.vcimg{--vs:92px}}
+.vcimg img,.vimg img,.lcover img{background:var(--g-light)}
+.vcimg img:not([src]),.vimg img:not([src]),.lcover img:not([src]){visibility:hidden}
 .vcimg img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}
 .aibadge{position:absolute;right:8px;top:8px;font-size:.7rem;font-weight:700;letter-spacing:.03em;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 9px;font-family:inherit}
 @media (max-width:640px){.gcard{grid-template-columns:1fr}.vrow{flex-wrap:wrap}.vrow-btns{width:100%;justify-content:flex-start}.gtools{position:static}}
@@ -759,8 +763,9 @@ function scoreBar(label, v) {
   return `<div class="scorebar"><span>${label}</span><div class="bar"><i class="${scoreClass(v)}" style="width:${Math.max(2, v)}%"></i></div><b>${Math.round(v)}</b></div>`;
 }
 function imgHtml(image, big) {
-  if (image && image.startsWith('media:')) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" data-media="${esc(image.slice(6))}"></div>`;
-  if (image && /^https:\/\//.test(image)) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" src="${esc(image)}"></div>`;
+  const wh = big ? 'width="130" height="130"' : 'width="84" height="84"';
+  if (image && image.startsWith('media:')) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" ${wh} data-media="${esc(image.slice(6))}" ${big ? '' : 'data-thumb="1"'} decoding="async"></div>`;
+  if (image && /^https:\/\//.test(image)) return `<div class="vimg ${big ? 'lg' : ''}"><img alt="" ${wh} src="${esc(image)}" loading="lazy" decoding="async"></div>`;
   return `<div class="vimg ${big ? 'lg' : ''}" aria-hidden="true">${esc(image || '📖')}</div>`;
 }
 /* ภาพบนการ์ดคำศัพท์ของนักเรียน: ใหญ่ สัดส่วน 1:1 (ไม่มีภาพ -> ใช้ไอคอนเล็กแบบเดิม) */
@@ -768,15 +773,87 @@ function vcImg(v) {
   const im = v && v.image;
   if (!im) return imgHtml('');
   const badge = v.imgAi ? '<span class="aibadge" title="ภาพนี้สร้างด้วย AI">AI</span>' : '';
-  if (im.startsWith('media:')) return `<div class="vcimg"><img alt="${esc(v.meaning)}" data-media="${esc(im.slice(6))}" decoding="async">${badge}</div>`;
-  if (/^https:\/\//.test(im)) return `<div class="vcimg"><img alt="${esc(v.meaning)}" src="${esc(im)}" decoding="async"></div>`;
+  if (im.startsWith('media:')) return `<div class="vcimg"><img alt="${esc(v.meaning)}" width="112" height="112" data-media="${esc(im.slice(6))}" data-thumb="1" decoding="async">${badge}</div>`;
+  if (/^https:\/\//.test(im)) return `<div class="vcimg"><img alt="${esc(v.meaning)}" width="112" height="112" src="${esc(im)}" loading="lazy" decoding="async"></div>`;
   return `<div class="vcimg" role="img" aria-label="${esc(v.meaning)}">${esc(im)}</div>`;
 }
-async function loadMediaImages(root) {
-  for (const img of $$('img[data-media]', root)) {
-    const id = img.dataset.media;
-    try { img.src = await AudioPlay.url(id); } catch (e) { img.replaceWith(document.createTextNode('🖼️')); }
+/* ---------- โหลดภาพสื่อบทเรียน ----------
+   - Lazy: โหลดเฉพาะภาพที่เลื่อนมาใกล้จอ (IntersectionObserver, ล่วงหน้า 400px)
+   - จำกัดการดึงพร้อมกัน 3 รายการ (เดิมดึงทีละภาพตามลำดับทั้งหน้า)
+   - ภาพที่มี data-thumb: ย่อเป็น thumbnail จัตุรัส 224px (WebP ถ้าเบราว์เซอร์รองรับ) แล้วเก็บลง Cache Storage ในเครื่อง
+     เข้าครั้งต่อไปไม่ต้องเรียกเซิร์ฟเวอร์/ดาวน์โหลดภาพต้นฉบับซ้ำ (mediaId ไม่เปลี่ยนค่า จึงแคชได้ปลอดภัย)
+   - ข้อมูลภาพบน Drive/ชีตไม่ถูกแก้ไขหรือเปลี่ยน URL */
+const MEDIA = { q: [], active: 0, MAX: 3, io: null, watch: new Set(), thumbs: {}, store: undefined, webp: null, THUMB: 224 };
+function mediaStore() {
+  if (MEDIA.store === undefined) {
+    try { MEDIA.store = window.caches && caches.open ? caches.open('acr-media-v1').catch(() => null) : Promise.resolve(null); }
+    catch (e) { MEDIA.store = Promise.resolve(null); }
   }
+  return MEDIA.store;
+}
+function mediaWebp() {
+  if (MEDIA.webp === null) { try { MEDIA.webp = document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { MEDIA.webp = false; } }
+  return MEDIA.webp;
+}
+function mediaMakeThumb(blob, size) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const w = im.naturalWidth, h = im.naturalHeight, m = Math.min(w, h);
+      if (!m || m <= size * 1.15) { res(blob); return; }   // เล็กอยู่แล้ว ไม่ต้องย่อ
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const x = c.getContext('2d'), wp = mediaWebp();
+      if (!wp) { x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); }
+      x.drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size);
+      c.toBlob(b => (b ? res(b) : rej(new Error('thumb'))), wp ? 'image/webp' : 'image/jpeg', wp ? 0.8 : 0.82);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    im.src = url;
+  });
+}
+function mediaThumbUrl(id) {
+  if (!MEDIA.thumbs[id]) {
+    MEDIA.thumbs[id] = (async () => {
+      const key = 'https://acr.invalid/media/' + encodeURIComponent(id) + '@' + MEDIA.THUMB;
+      const st = await mediaStore();
+      if (st) { try { const hit = await st.match(key); if (hit) return URL.createObjectURL(await hit.blob()); } catch (e) { /* ข้ามแคช */ } }
+      const d = await callA('getAudioData', [id], { silent: true, quiet: true });
+      const full = b64Blob(d.b64, d.mime);
+      let th = full;
+      try { th = await mediaMakeThumb(full, MEDIA.THUMB); } catch (e) { /* ใช้ภาพเดิม */ }
+      if (st) { try { await st.put(key, new Response(th, { headers: { 'Content-Type': th.type || d.mime } })); } catch (e) { /* เต็ม/ไม่รองรับ */ } }
+      return URL.createObjectURL(th);
+    })();
+    MEDIA.thumbs[id].catch(() => { delete MEDIA.thumbs[id]; });
+  }
+  return MEDIA.thumbs[id];
+}
+function mediaPump() {
+  while (MEDIA.active < MEDIA.MAX && MEDIA.q.length) {
+    const img = MEDIA.q.shift();
+    if (!img.isConnected || img.dataset.mstate === 'done') continue;
+    MEDIA.active++;
+    const id = img.dataset.media;
+    (img.dataset.thumb ? mediaThumbUrl(id) : AudioPlay.url(id))
+      .then(u => { if (img.isConnected) { img.src = u; img.dataset.mstate = 'done'; } },
+            () => { if (img.isConnected) img.replaceWith(document.createTextNode('🖼️')); })
+      .finally(() => { MEDIA.active--; mediaPump(); });
+  }
+}
+function loadMediaImages(root) {
+  const imgs = $$('img[data-media]', root).filter(i => !i.dataset.mstate);
+  imgs.forEach(i => { i.dataset.mstate = 'wait'; });
+  if (!('IntersectionObserver' in window)) { MEDIA.q.push(...imgs); mediaPump(); return Promise.resolve(); }
+  if (!MEDIA.io) {
+    MEDIA.io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { MEDIA.io.unobserve(e.target); MEDIA.watch.delete(e.target); MEDIA.q.push(e.target); } });
+      mediaPump();
+    }, { rootMargin: '400px 0px' });
+  }
+  MEDIA.watch.forEach(i => { if (!i.isConnected) { MEDIA.io.unobserve(i); MEDIA.watch.delete(i); } });   // กันค้างหน่วยความจำจากหน้าที่ถูกเปลี่ยนไปแล้ว
+  imgs.forEach(i => { MEDIA.watch.add(i); MEDIA.io.observe(i); });
+  return Promise.resolve();
 }
 function ytEmbed(url) {
   const m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
@@ -805,11 +882,15 @@ function blobB64(blob) {
 
 /* ---------- เล่นไฟล์เสียงจากเซิร์ฟเวอร์ (เสียงครู / เสียงนักเรียน) ---------- */
 const AudioPlay = {
-  el: null, urls: {},
-  async url(audioId) {
-    if (this.urls[audioId]) return this.urls[audioId];
-    const d = await callA('getAudioData', [audioId], { silent: true, quiet: true });
-    return (this.urls[audioId] = URL.createObjectURL(b64Blob(d.b64, d.mime)));
+  el: null, urls: {}, pend: {},
+  url(audioId) {
+    if (this.urls[audioId]) return Promise.resolve(this.urls[audioId]);
+    if (!this.pend[audioId]) {   // คำขอเดียวกันที่ยังค้างอยู่ ใช้ร่วมกัน ไม่ดึงซ้ำ
+      this.pend[audioId] = callA('getAudioData', [audioId], { silent: true, quiet: true })
+        .then(d => (this.urls[audioId] = URL.createObjectURL(b64Blob(d.b64, d.mime))))
+        .finally(() => { delete this.pend[audioId]; });
+    }
+    return this.pend[audioId];
   },
   stop() { if (this.el) { try { this.el.pause(); } catch (e) { /* ignore */ } this.el = null; } },
   play(url, rate) {
@@ -4339,8 +4420,8 @@ function progBar(pct, label) { return `<div class="progress" role="progressbar" 
 function lessonCover(l) {
   const c = l.cover;
   if (l.locked) return `<div class="lcover lock" aria-hidden="true">🔒</div>`;
-  if (c && c.startsWith('media:')) return `<div class="lcover"><img alt="" data-media="${esc(c.slice(6))}" decoding="async"></div>`;
-  if (c && /^https:\/\//.test(c)) return `<div class="lcover"><img alt="" src="${esc(c)}" decoding="async"></div>`;
+  if (c && c.startsWith('media:')) return `<div class="lcover"><img alt="" width="88" height="88" data-media="${esc(c.slice(6))}" data-thumb="1" decoding="async"></div>`;
+  if (c && /^https:\/\//.test(c)) return `<div class="lcover"><img alt="" width="88" height="88" src="${esc(c)}" loading="lazy" decoding="async"></div>`;
   if (c) return `<div class="lcover emoji" aria-hidden="true">${esc(c)}</div>`;
   return `<div class="lcover hz hanzi" aria-hidden="true">${esc(String(l.title || '').replace(/[^㐀-鿿]/g, '').slice(0, 2) || '汉')}</div>`;
 }
