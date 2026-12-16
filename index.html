@@ -221,24 +221,18 @@ td.num,th.num{text-align:right}
 @media (max-width:480px){.doccard{gap:10px;padding:12px}.doccover{width:72px;height:96px}.docgrid{grid-template-columns:1fr}}
 
 /* ---------- Student Dashboard 3 หมวด ---------- */
-.catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.catcard{display:flex;flex-direction:column;gap:10px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%;padding:18px;border:1px solid #f0d4cf;transition:transform .15s,box-shadow .15s}
-.catcard:hover,.catcard:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(160,30,30,.18)}
-.catcard .cat-ico{width:54px;height:54px;border-radius:16px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center}
-.catcard .cat-ico .ic{width:28px;height:28px}
-.catcard.c-vocab .cat-ico{background:#d9692b}.catcard.c-exercises .cat-ico{background:#9c2742}
-.catcard .cat-t{display:flex;flex-direction:column}.catcard .cat-t b{font-size:1.25rem}.catcard .cat-t small{color:var(--muted)}
-.catcard .cat-stat{font-size:.92rem}
-.catcard .cat-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--g-dark);margin-top:2px}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.homecard{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.homecard:hover,.homecard:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(160,30,30,.18)}
+.homecard:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.homecard .lc-prog{margin-top:auto}
+.lc-desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lc-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--g-dark)}
 .searchcard input{width:100%;margin-top:6px}
 .dashres{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .sr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-align:left;width:100%;padding:8px 12px;border:1px solid #f0d4cf;background:#fff;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
 .sr-row:hover,.sr-row:focus-visible{background:var(--g-light)}
 .sr-hz{font-size:1.3rem;font-weight:700}
-.lprog-list{display:flex;flex-direction:column;gap:8px}
-.lprog{display:grid;grid-template-columns:minmax(120px,1.4fr) auto minmax(80px,1fr) 44px;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #f0d4cf;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;text-align:left}
-.lprog:hover,.lprog:focus-visible{background:var(--g-light)}
-.lprog .lp-n{text-align:right}
 .lessoncard{display:flex;flex-direction:column;gap:10px}
 .lc-top{display:flex;gap:12px;align-items:flex-start}
 .lcover{flex:none;width:88px;height:88px;border-radius:14px;background:var(--g-light);border:1px solid #f0d4cf;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
@@ -258,8 +252,8 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .ex-nums{display:flex;gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}.ex-nums b{color:inherit;color:#3a1d1d}
 .ex-act{display:flex;justify-content:flex-end}
 .exlegend{display:flex;gap:8px;flex-wrap:wrap}
-@media (max-width:900px){.catgrid{grid-template-columns:1fr}.exrow{grid-template-columns:1fr auto}.ex-nums{grid-column:1/-1}.ex-act{grid-column:1/-1;justify-content:flex-start}}
-@media (max-width:520px){.lprog{grid-template-columns:1fr auto;}.lprog .lp-bar{grid-column:1/-1}.lprog .lp-n{display:none}.lcover{width:72px;height:72px;font-size:2rem}.exrow{grid-template-columns:1fr}}
+@media (max-width:900px){.exrow{grid-template-columns:1fr auto}.ex-nums{grid-column:1/-1}.ex-act{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:520px){.lcover{width:72px;height:72px;font-size:2rem}.exrow{grid-template-columns:1fr}}
 
 /* ---------- ลิงก์แหล่งเรียนรู้เพิ่มเติม ---------- */
 .linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -561,12 +555,18 @@ async function call(fn, args = [], o = {}) {
 const callA = (fn, args = [], o) => call(fn, [S.token, ...args], o);
 
 /* ---------- เซสชัน ---------- */
+/* ล้างข้อมูลที่จำไว้ของนักเรียนคนก่อน (เครื่องเดียวกัน สลับบัญชีโดยไม่โหลดหน้าใหม่) */
+function resetStudentCache() {
+  SO.data = null; SO.vocab = null;
+  clearTimeout(LRN.timer); LRN.pending = []; LRN.sent = {};
+}
 function setSession(d) {
+  resetStudentCache();
   S.token = d.token; S.role = d.role; S.profile = d.profile;
   store.set('acr_token', d.token);
 }
 function doLogout() {
-  Rec.abort(); AudioPlay.stop(); TTS.stop();
+  Rec.abort(); AudioPlay.stop(); TTS.stop(); resetStudentCache();
   S.token = null; S.role = null; S.profile = null; S.stack = [];
   store.del('acr_token');
   S.params = {}; S.view = '';
@@ -583,12 +583,15 @@ const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't
 const SO = { data: null, at: 0, vocab: null, vat: 0 };
 const SO_STALE_VIEWS = ['practice', 'result', 'test', 'test-result', 'video', 'charread', 'lesson'];
 
+const HOME_HIDDEN_NAV = ['vocab', 'exercises'];
 function renderNav() {
   const nav = $('#nav'), chip = $('#userchip'), burger = $('#burger');
   nav.classList.remove('open');
   if (!S.token) { nav.innerHTML = ''; chip.classList.add('hidden'); burger.classList.add('hidden'); return; }
   const cur = NAV_GROUP[S.view] || S.view;
-  nav.innerHTML = NAV[S.role].map(n => `<button data-act="nav" data-v="${n[0]}" class="${cur === n[0] ? 'on' : ''}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
+  // หน้าแรกของนักเรียนไม่แสดงเมนูคำศัพท์/แบบฝึกหัด (หน้าอื่นยังแสดงตามเดิม)
+  const items = S.role === 'student' && S.view === 'home' ? NAV.student.filter(n => !HOME_HIDDEN_NAV.includes(n[0])) : NAV[S.role];
+  nav.innerHTML = items.map(n => `<button data-act="nav" data-v="${n[0]}" class="${cur === n[0] ? 'on' : ''}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
   burger.classList.remove('hidden');
   const p = S.profile || {};
   const who = S.role === 'student' ? `${esc(p.fullName)}<small>${esc(p.grade)}/${esc(p.room)} · รหัส ${esc(p.studentId)}</small>` : `${esc(p.name)}<small>ครูผู้สอน</small>`;
@@ -4445,19 +4448,24 @@ ACTIONS.goVocab = el => go('vocab', { lessonId: el.dataset.id });
 ACTIONS.goExercises = el => go('exercises', { lessonId: el.dataset.id });
 ACTIONS.jump = el => { const t = document.getElementById(el.dataset.t); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 
-/* ---------- หน้าแรก (Student Dashboard) ---------- */
+/* ---------- หน้าแรก: รายการบทเรียนทั้งหมด (กดการ์ดแล้วเข้าบทเรียนทันที) ---------- */
+function homeLessonCard(l) {
+  const label = l.studyStatus === 'done' ? '✓ เรียนจบแล้ว' : esc(l.studyLabel);
+  return `<div class="card lessoncard homecard" role="button" tabindex="0" data-act="openLesson" data-id="${esc(l.lessonId)}" aria-label="เข้าสู่บทที่ ${l.order} ${esc(l.titleTh || l.title)}">
+    <div class="lc-top">${lessonCover(l)}
+      <div class="lc-body"><div class="pill-row"><span class="chip">บทที่ ${l.order}</span>${l.hsk ? `<span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''}<span class="chip ${STUDY_CLASS[l.studyStatus]}">${label}</span>${l.locked ? '<span class="chip warn">🔒 ต้องทำ Pre-test ก่อน</span>' : ''}</div>
+        <h3 class="hanzi">${esc(l.title)}</h3><div class="lc-th">${esc(l.titleTh)}</div></div></div>
+    ${l.description ? `<p class="muted small lc-desc clamp">${esc(l.description)}</p>` : ''}
+    <div class="lc-prog"><div class="row between small"><span>ความคืบหน้า</span><b>${l.progress}%</b></div>${progBar(l.progress, 'ความคืบหน้าบทที่ ' + l.order)}</div>
+    <span class="lc-go">${l.studyStatus === 'new' ? 'เริ่มเรียน' : l.studyStatus === 'done' ? 'ทบทวนบทเรียน' : 'เรียนต่อ'} ${ic('right')}</span>
+  </div>`;
+}
 VIEWS.home = async (el, p, live) => {
   const d = await loadOverview(true);
   if (!live()) return;
   S.profile = d.profile; renderNav();
   const s = d.summary, nextL = d.lessons.find(l => l.lessonId === d.nextLessonId);
   const kpi = (icon, v, l, sub) => `<div class="card kpi"><div class="ico">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div></div>`;
-  const cat = (view, cls, icon, th, en, stat, pct) => `<button class="card catcard ${cls}" data-act="nav" data-v="${view}">
-      <span class="cat-ico">${ic(icon)}</span><span class="cat-t"><b>${th}</b><small>${en}</small></span>
-      <span class="cat-stat">${stat}</span>${progBar(pct, th)}<span class="cat-go">เข้าสู่หมวด ${ic('right')}</span></button>`;
-  const vocPct = s.totalVocab ? Math.round(s.learnedVocab / s.totalVocab * 100) : 0;
-  const exPct = s.exercisesTotal ? Math.round(s.exercisesDone / s.exercisesTotal * 100) : 0;
-  const lessPct = s.totalLessons ? Math.round(s.doneLessons / s.totalLessons * 100) : 0;
   el.innerHTML = `
   <div class="card green">
     <div class="row between">
@@ -4473,12 +4481,9 @@ VIEWS.home = async (el, p, live) => {
     <input id="dashQ" type="search" autocomplete="off" placeholder="พิมพ์ตัวอักษรจีน (汉字) / Pinyin / ความหมายภาษาไทย / ชื่อบทเรียน" aria-controls="dashRes">
     <div id="dashRes" class="dashres" aria-live="polite"></div></div>
 
-  <div class="section-title"><h2>เมนูการเรียนรู้</h2></div>
-  <div class="catgrid">
-    ${cat('lessons', 'c-lessons', 'book', 'บทเรียน', 'Lessons · 课程', `${s.totalLessons} บท · เรียนจบ ${s.doneLessons} · กำลังเรียน ${s.learningLessons}`, lessPct)}
-    ${cat('vocab', 'c-vocab', 'vocab', 'คำศัพท์', 'Vocabulary · 词汇', `${s.totalVocab} คำ · เรียนแล้ว ${s.learnedVocab}`, vocPct)}
-    ${cat('exercises', 'c-exercises', 'clip', 'แบบฝึกหัด', 'Exercises · 练习', `${s.exercisesTotal} รายการ · ทำแล้ว ${s.exercisesDone} · ผ่านเกณฑ์ ${s.exercisesPassed}`, exPct)}
-  </div>
+  <div class="section-title"><h2>${ic('book')} บทเรียนทั้งหมด <span class="muted small">课程</span></h2></div>
+  ${d.lessons.length ? `<div class="homegrid" id="homeLessons">${d.lessons.map(homeLessonCard).join('')}</div>`
+    : '<div class="card center muted">ยังไม่มีบทเรียนที่เผยแพร่ กรุณารอครูเพิ่มบทเรียน</div>'}
 
   <div class="section-title"><h2>${ic('chart')} ความก้าวหน้าของฉัน</h2></div>
   <div class="grid g4">
@@ -4486,8 +4491,6 @@ VIEWS.home = async (el, p, live) => {
     ${kpi('vocab', s.learnedVocab, 'คำศัพท์ที่เรียนแล้ว', `จากทั้งหมด ${s.totalVocab} คำ`)}${kpi('clip', s.exercisesDone, 'แบบฝึกหัดที่ทำแล้ว', `จากทั้งหมด ${s.exercisesTotal} รายการ`)}
     ${kpi('award', round1(s.avgScore), 'คะแนนเฉลี่ย (%)', 'เฉลี่ยจากคะแนนสูงสุดของแต่ละรายการ')}${kpi('chart', s.progressPct + '%', 'ความก้าวหน้าโดยรวม')}
   </div>
-  ${d.lessons.length ? `<div class="card mt"><h3 style="margin-top:0">ความก้าวหน้ารายบทเรียน</h3><div class="lprog-list">${d.lessons.map(l => `
-      <button class="lprog" data-act="openLesson" data-id="${esc(l.lessonId)}"><span class="lp-t"><b>บทที่ ${l.order}</b> ${esc(l.titleTh || l.title)}</span>${studyChip(l)}<span class="lp-bar">${progBar(l.progress, 'บทที่ ' + l.order)}</span><b class="lp-n">${l.progress}%</b></button>`).join('')}</div></div>` : ''}
 
   <div class="section-title"><h2>${ic('clock')} ประวัติการเรียนล่าสุด</h2><div class="grow"></div>
     <button class="btn sec sm" data-act="nav" data-v="history">ดูทั้งหมด</button><button class="btn sec sm" data-act="nav" data-v="scores">ผลสอบก่อน-หลังเรียน</button><button class="btn sec sm" data-act="nav" data-v="rc-hist">ผลอ่านรายตัวอักษร</button></div>
@@ -4504,14 +4507,17 @@ VIEWS.home = async (el, p, live) => {
     const ls = d.lessons.filter(l => lessonMatches(l, t)).slice(0, 5);
     const ws = vv ? vv.items.filter(v => vocabMatches(v, t)) : [];
     res.innerHTML = (ls.length || ws.length) ? `${ls.length ? `<div class="small muted">บทเรียน</div>${ls.map(l => `<button class="sr-row" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} <b>บทที่ ${l.order}</b> <span class="hanzi">${esc(l.title)}</span> <span class="muted">${esc(l.titleTh)}</span></button>`).join('')}` : ''}
-      ${ws.length ? `<div class="small muted">คำศัพท์ (${ws.length})</div>${ws.slice(0, 8).map(v => `<button class="sr-row" data-act="vocabFromSearch" data-q="${esc(t)}"><span class="hanzi sr-hz">${esc(v.hanzi)}</span> <span class="py">${pyHtml(v.pinyin)}</span> <span class="muted">${esc(v.meaning)}</span> <span class="chip grey">บทที่ ${v.lessonOrder}</span></button>`).join('')}
-        <button class="btn sm sec" data-act="vocabFromSearch" data-q="${esc(t)}">ดูคำศัพท์ที่ค้นหาทั้งหมด (${ws.length}) ${ic('right')}</button>` : ''}`
+      ${ws.length ? `<div class="small muted">คำศัพท์ (${ws.length}) · กดเพื่อเข้าบทเรียนที่มีคำนั้น</div>${ws.slice(0, 8).map(v => `<button class="sr-row" data-act="openLesson" data-id="${esc(v.lessonId)}"><span class="hanzi sr-hz">${esc(v.hanzi)}</span> <span class="py">${pyHtml(v.pinyin)}</span> <span class="muted">${esc(v.meaning)}</span> <span class="chip grey">บทที่ ${v.lessonOrder}</span></button>`).join('')}` : ''}`
       : `<div class="muted small">ไม่พบผลลัพธ์สำหรับ “${esc(t)}”</div>`;
   }, 250);
   q.addEventListener('input', run);
+  const grid = $('#homeLessons', el);
+  if (grid) grid.addEventListener('keydown', e => {   // การ์ดเป็น role="button": ให้กด Enter / Space ได้
+    const c = e.target.closest('.homecard');
+    if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ACTIONS.openLesson(c); }
+  });
   loadMediaImages(el);
 };
-ACTIONS.vocabFromSearch = el => go('vocab', { q: el.dataset.q || '' });
 
 /* ---------- หมวดที่ 1: บทเรียน ---------- */
 const LS = { q: '', f: 'all' };
