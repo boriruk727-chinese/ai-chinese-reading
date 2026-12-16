@@ -367,13 +367,17 @@ td.num,th.num{text-align:right}
   .txpair{grid-template-columns:1fr auto}
 }
 /* ---------- Student Dashboard 3 หมวด ---------- */
-.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
 .homecard{cursor:pointer;transition:transform .15s,box-shadow .15s}
 .homecard:hover,.homecard:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(160,30,30,.18)}
 .homecard:focus-visible{outline:2px solid var(--g);outline-offset:2px}
-.homecard .lc-prog{margin-top:auto}
-.lc-desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.lc-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--g-dark)}
+.homecard .lcover{position:relative;width:100%;height:auto;aspect-ratio:16/10;font-size:4rem}
+.homecard .lcover img{position:absolute;inset:0;object-fit:contain}
+.homecard .lcover.hz{font-size:3rem}
+.homecard .lcover.lock{font-size:3rem}
+.homecard .lc-body{flex:none}
+.homecard .lc-body h3{margin:0 0 2px;line-height:1.4}
+.homecard .hc-st{margin-top:auto}
 .searchcard input{width:100%;margin-top:6px}
 .dashres{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .sr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-align:left;width:100%;padding:8px 12px;border:1px solid #f0d4cf;background:#fff;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
@@ -5188,13 +5192,10 @@ ACTIONS.goExercises = el => go('exercises', { lessonId: el.dataset.id });
 /* ---------- หน้าแรก: รายการบทเรียนทั้งหมด (กดการ์ดแล้วเข้าบทเรียนทันที) ---------- */
 function homeLessonCard(l) {
   const label = l.studyStatus === 'done' ? '✓ เรียนจบแล้ว' : esc(l.studyLabel);
-  return `<div class="card lessoncard homecard" role="button" tabindex="0" data-act="openLesson" data-id="${esc(l.lessonId)}" aria-label="เข้าสู่บทที่ ${l.order} ${esc(l.titleTh || l.title)}">
-    <div class="lc-top">${lessonCover(l)}
-      <div class="lc-body"><div class="pill-row"><span class="chip">บทที่ ${l.order}</span>${l.hsk ? `<span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''}<span class="chip ${STUDY_CLASS[l.studyStatus]}">${label}</span>${l.locked ? '<span class="chip warn">🔒 ต้องทำ Pre-test ก่อน</span>' : ''}</div>
-        <h3 class="hanzi">${esc(l.title)}</h3><div class="lc-th">${esc(l.titleTh)}</div></div></div>
-    ${l.description ? `<p class="muted small lc-desc clamp">${esc(l.description)}</p>` : ''}
-    <div class="lc-prog"><div class="row between small"><span>ความคืบหน้า</span><b>${l.progress}%</b></div>${progBar(l.progress, 'ความคืบหน้าบทที่ ' + l.order)}</div>
-    <span class="lc-go">${l.studyStatus === 'new' ? 'เริ่มเรียน' : l.studyStatus === 'done' ? 'ทบทวนบทเรียน' : 'เรียนต่อ'} ${ic('right')}</span>
+  return `<div class="card lessoncard homecard" role="button" tabindex="0" data-act="openLesson" data-id="${esc(l.lessonId)}" aria-label="เข้าสู่บทที่ ${l.order} ${esc(l.titleTh || l.title)} สถานะ ${label}${l.locked ? ' ต้องทำ Pre-test ก่อน' : ''}">
+    ${lessonCover(l)}
+    <div class="lc-body"><h3 class="hanzi">${esc(l.title)}</h3><div class="lc-th">${esc(l.titleTh)}</div></div>
+    <div class="pill-row hc-st"><span class="chip ${STUDY_CLASS[l.studyStatus]}">${label}</span>${l.locked ? '<span class="chip warn">🔒 ต้องทำ Pre-test ก่อน</span>' : ''}</div>
   </div>`;
 }
 VIEWS.home = async (el, p, live) => {
