@@ -220,6 +220,38 @@ td.num,th.num{text-align:right}
 .pdfframe{width:100%;height:100%;border:0;background:#fff;display:block}
 @media (max-width:480px){.doccard{gap:10px;padding:12px}.doccover{width:72px;height:96px}.docgrid{grid-template-columns:1fr}}
 
+/* ---------- แถบเมนูหน้าบทเรียนของนักเรียน ---------- */
+.lthead h2{margin:8px 0 2px;overflow-wrap:anywhere}
+.ltabs{position:sticky;top:56px;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 14px;padding:6px;background:#fff;border:1px solid #f0d4cf;border-radius:18px;box-shadow:0 4px 14px rgba(160,30,30,.10)}
+.ltab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px 6px;border:0;border-radius:13px;background:transparent;font:inherit;color:#3a1d1d;cursor:pointer;text-align:center;transition:background .15s,color .15s,box-shadow .15s}
+.ltab:hover{background:var(--g-light)}
+.ltab:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.ltab.on{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(183,28,28,.28)}
+.lt-ico{display:flex}.lt-ico .ic{width:22px;height:22px}
+.lt-th{font-weight:700;font-size:.8rem;line-height:1.25}
+.lt-sub{font-size:.66rem;line-height:1.2;opacity:.75}
+.lt-st{margin-top:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:30px;padding:3px 3px;border-radius:10px;font-size:.62rem;line-height:1.25}
+.lt-st i{font-style:normal}
+.lt-st b{font-size:.64rem}
+.lt-st.s-new,.lt-st.s-info{background:#f3edec;color:#5f4d4d}
+.lt-st.s-learning{background:#fff0c7;color:#6f4e00}
+.lt-st.s-done{background:#e2edfc;color:#1b4a94}
+.lt-st.s-passed{background:#e0f2e2;color:#1c6328}
+.lt-st.s-complete{background:#c9ead0;color:#10501c}
+.lt-st.s-locked{background:#e9e6e6;color:#6f6868}
+.lt-st.s-none{background:transparent;color:#8a7a7a;border:1px dashed #e2d3d0}
+.ltab.on .lt-st.s-none{color:#fff;border-color:rgba(255,255,255,.55)}
+.ltlearn{margin-bottom:12px}
+.lpanel>.section-title:first-child{margin-top:4px}
+.ltempty{padding:28px 14px}.ltempty .ic{width:34px;height:34px;opacity:.6}.ltempty p{margin:8px 0 0}
+.lt-desc{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.excard .ex-nums{margin-top:6px}
+@media (max-width:699px){
+  .ltabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:16px}
+  .ltabs::-webkit-scrollbar{display:none}
+  .ltab{flex:0 0 118px;scroll-snap-align:center;padding:7px 4px 5px}
+  .lt-sub{display:none}
+}
 /* ---------- Student Dashboard 3 หมวด ---------- */
 .homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .homecard{cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -243,9 +275,9 @@ td.num,th.num{text-align:right}
 .lc-desc{margin:0;overflow-wrap:anywhere}
 .lc-prog{display:flex;flex-direction:column;gap:4px}
 .lc-btns{display:flex;gap:8px;flex-wrap:wrap}
-button.chip.filt,button.chip.jump{border:1px solid #f0d4cf;cursor:pointer;font:inherit;background:#fff;color:inherit;padding:6px 12px}
+button.chip.filt{border:1px solid #f0d4cf;cursor:pointer;font:inherit;background:#fff;color:inherit;padding:6px 12px}
 button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
-.section-title{flex-wrap:wrap}.jumpbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.section-title{flex-wrap:wrap}
 .exlesson{display:block}
 .exrows{display:flex;flex-direction:column;gap:8px}
 .exrow{display:grid;grid-template-columns:minmax(160px,1.6fr) auto minmax(180px,1.2fr) auto;gap:10px 14px;align-items:center;padding:10px 12px;border:1px solid #f0d4cf;border-radius:12px;background:#fff}
@@ -557,7 +589,7 @@ const callA = (fn, args = [], o) => call(fn, [S.token, ...args], o);
 /* ---------- เซสชัน ---------- */
 /* ล้างข้อมูลที่จำไว้ของนักเรียนคนก่อน (เครื่องเดียวกัน สลับบัญชีโดยไม่โหลดหน้าใหม่) */
 function resetStudentCache() {
-  SO.data = null; SO.vocab = null;
+  SO.data = null; SO.vocab = null; LT = {};
   clearTimeout(LRN.timer); LRN.pending = []; LRN.sent = {};
 }
 function setSession(d) {
@@ -1190,12 +1222,137 @@ function scoreDetailHtml(s) {
 /* (หน้าแรก / รายการบทเรียน ย้ายไปอยู่ใน idx13: Student Dashboard 3 หมวด) */
 /* ---------- หน้าบทเรียน + คำศัพท์ ---------- */
 const HEARD = {}, QR = { key: null, urls: {} };
+/* ----- แถบเมนูของหน้าบทเรียน -----
+   เพิ่มเมนูใหม่ในอนาคต: เพิ่มรายการใน LESSON_TABS (status(d) คืน {k, note?, label?}) และเพิ่ม panels.<id> ใน VIEWS.lesson */
+let LT = {};   // lessonId -> แท็บล่าสุดที่เปิด (กลับมาจากแบบฝึก/แบบทดสอบแล้วอยู่แท็บเดิม)
+const LT_STATUS = {
+  new: ['○', 'ยังไม่เริ่มเรียน'], learning: ['◐', 'กำลังเรียน'], done: ['●', 'ทำกิจกรรมแล้ว'],
+  passed: ['✓', 'ผ่านเกณฑ์'], complete: ['★', 'เรียนเสร็จสมบูรณ์'], locked: ['🔒', 'ยังไม่ปลดล็อก'],
+  none: ['–', 'ไม่มีในบทนี้'], info: ['●', '']
+};
+function ltLearn(d, kind, items) {
+  if (d.locked) return { k: 'locked' };
+  if (!items.length) return null;
+  const set = new Set(d.activity.learned);
+  const n = items.filter(x => set.has(kind + ':' + x.id)).length;
+  return { k: n === 0 ? 'new' : n < items.length ? 'learning' : 'complete', note: `${n}/${items.length}` };
+}
+function ltExTypes(d) {
+  const v = d.vocabulary.length, s = d.sentences.length;
+  return [['vocab', v], ['sentence', s], ['test', v + s]].filter(x => x[1]).map(x => x[0]);
+}
+const LESSON_TABS = [
+  { id: 'pre', icon: 'clip', th: 'ทดสอบก่อนเรียน', sub: 'Pre-test', status: d => {
+    const p = d.status.pre;
+    if (!p.required) return { k: 'none' };
+    return p.attempts ? { k: 'done', note: p.last ? round1(p.last.percent) + '%' : '' } : { k: 'new' };
+  } },
+  { id: 'lesson', icon: 'book', th: 'บทเรียน', sub: 'Lessons', status: d => ltLearn(d, 's', d.sentences) || { k: 'info', label: 'เนื้อหาบทเรียน' } },
+  { id: 'vocab', icon: 'vocab', th: 'คำศัพท์', sub: 'Vocabulary', status: d => ltLearn(d, 'v', d.vocabulary) || { k: 'none' } },
+  { id: 'exercises', icon: 'mic', th: 'แบบฝึกหัด', sub: 'Exercises', status: d => {
+    if (d.locked || (d.videoGate && d.videoGate.locked)) return { k: 'locked' };
+    const types = ltExTypes(d);
+    if (!types.length) return { k: 'none' };
+    const st = types.map(t => (d.activity.exercises[t] || {}).status || 'notdone');
+    const tried = st.filter(s => s !== 'notdone').length, note = `${tried}/${types.length}`;
+    if (st.every(s => s === 'passed')) return { k: 'passed', note };
+    if (st.every(s => s === 'passed' || s === 'retry')) return { k: 'done', note };
+    return { k: tried ? 'learning' : 'new', note };
+  } },
+  { id: 'post', icon: 'award', th: 'แบบทดสอบหลังเรียน', sub: 'Post-test', status: d => {
+    const p = d.status.post;
+    if (!p.required) return { k: 'none' };
+    if (d.locked) return { k: 'locked' };
+    if (p.attempts && p.best) return { k: p.best.percent >= d.activity.passPercent ? 'passed' : 'done', note: round1(p.best.percent) + '%' };
+    return { k: p.canStart ? 'new' : 'locked' };
+  } },
+  { id: 'more', icon: 'globe', th: 'แหล่งเรียนรู้เพิ่มเติม', sub: 'Resources', status: d => {
+    if (d.locked) return { k: 'locked' };
+    const v = d.videos || [], other = (d.links || []).length + (d.files || []).length;
+    if (v.length) {
+      const done = v.filter(x => x.progress && x.progress.status === 'completed').length;
+      const started = v.some(x => x.progress && x.progress.status !== 'new');
+      return { k: done === v.length ? 'complete' : started ? 'learning' : 'new', note: `วิดีโอ ${done}/${v.length}` };
+    }
+    return other ? { k: 'info', label: other + ' รายการ' } : { k: 'none' };
+  } }
+];
+function ltTabHtml(t, d, cur) {
+  const s = t.status(d), def = LT_STATUS[s.k], on = t.id === cur;
+  return `<button type="button" role="tab" id="lt-${t.id}" class="ltab${on ? ' on' : ''}" aria-selected="${on}" aria-controls="lp-${t.id}" tabindex="${on ? 0 : -1}" data-act="ltab" data-t="${t.id}">
+    <span class="lt-ico">${ic(t.icon)}</span><span class="lt-th">${t.th}</span><span class="lt-sub">${t.sub}</span>
+    <span class="lt-st s-${s.k}"><span><i aria-hidden="true">${def[0]}</i> ${esc(s.label || def[1])}</span>${s.note ? `<b>${esc(s.note)}</b>` : ''}</span></button>`;
+}
+function refreshLessonTabs() {
+  const d = S.lessonData, bar = $('#ltabs');
+  if (!d || !bar || S.view !== 'lesson') return;
+  const left = bar.scrollLeft;
+  bar.innerHTML = LESSON_TABS.map(t => ltTabHtml(t, d, LT[d.lesson.lessonId])).join('');
+  bar.scrollLeft = left;
+}
+function ltStick() {
+  const bar = $('#ltabs'), h = $('.topbar');
+  if (bar && h) bar.style.top = h.offsetHeight + 'px';
+}
+window.addEventListener('resize', ltStick);
+function ltShow(id, user) {
+  const d = S.lessonData, bar = $('#ltabs');
+  if (!d || !bar) return;
+  LT[d.lesson.lessonId] = id;
+  $$('.ltab', bar).forEach(b => {
+    const on = b.dataset.t === id;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    if (on) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: user ? 'smooth' : 'auto' });
+  });
+  $$('.lpanel').forEach(p => p.classList.toggle('hidden', p.id !== 'lp-' + id));
+  const lb = $('#learnbar');
+  if (lb) lb.classList.toggle('hidden', id !== 'lesson' && id !== 'vocab');
+  const panel = $('#lp-' + id);
+  if (id === 'more' && panel && !panel.dataset.covers) { panel.dataset.covers = '1'; loadDocCovers(panel); }   // ปก PDF โหลดเมื่อเปิดแท็บนี้เท่านั้น
+  if (user) {   // ถ้าเลื่อนลงมาแล้ว ให้หัวเนื้อหาของแท็บใหม่อยู่ใต้แถบเมนูพอดี (แถบไม่บังเนื้อหา)
+    const top = $('#ltbody').getBoundingClientRect().top, lim = bar.getBoundingClientRect().bottom;
+    if (top < lim) window.scrollTo(0, window.scrollY + top - lim - 8);
+  }
+}
+ACTIONS.ltab = el => {
+  if (Rec.active) {
+    Rec.abort(); QR.key = null;
+    $$('[data-act=qrec]').forEach(b => { b.classList.remove('live'); b.innerHTML = ic('mic') + ' บันทึกเสียง'; });
+  }
+  TTS.stop(); AudioPlay.stop();
+  ltShow(el.dataset.t, true);
+};
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.ltab');
+  if (!b || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  e.preventDefault();
+  const i = LESSON_TABS.findIndex(t => t.id === b.dataset.t), n = LESSON_TABS.length;
+  const next = $('#lt-' + LESSON_TABS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id);
+  if (next) { next.click(); next.focus({ preventScroll: true }); }
+});
+
 VIEWS.lesson = async (el, p, live) => {
   const d = await callA('getVocabulary', [p.id]);
   if (!live()) return;
   S.lessonData = d;
-  const L = d.lesson;
-  const vcards = d.vocabulary.map((v, i) => `
+  d.activity = Object.assign({ passPercent: 60, learned: [], exercises: {} }, d.activity || {});
+  const L = d.lesson, lid = L.lessonId;
+  const st = d.status || { pre: {}, post: {}, learn: { learned: 0, total: 0 } };
+  const empty = (icon, text) => `<div class="card center muted ltempty">${ic(icon)}<p>${text}</p></div>`;
+  const panels = {};
+  let learnBar = '';
+  if (d.locked) {
+    panels.pre = `<div class="card lockbox"><div class="big">🔒</div><h3>ต้องทำแบบทดสอบก่อนเรียน (Pre-test) ก่อน</h3>
+        <p class="muted">บทนี้มีแบบทดสอบก่อนเรียน ${st.pre.questionCount} ข้อ (${st.pre.points} คะแนน) ทำให้เสร็จก่อนจึงจะเปิดเนื้อหาและแบบฝึกหัดของบทนี้ได้<br>ไม่ต้องกังวลถ้ายังทำไม่ได้ ผลนี้ใช้เปรียบเทียบความก้าวหน้าหลังเรียน</p>
+        <p class="small muted">ทำได้ ${st.pre.max} ครั้ง · ทำไปแล้ว ${st.pre.attempts} ครั้ง</p>
+        <button class="btn lg" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic('clip')} เริ่มทำ Pre-test</button></div>`;
+    const lockedPanel = `<div class="card lockbox"><div class="big">🔒</div><h3>ยังไม่ปลดล็อก</h3>
+        <p class="muted">ทำแบบทดสอบก่อนเรียน (Pre-test) ของบทนี้ให้เสร็จก่อน จึงจะเปิดส่วนนี้ได้</p>
+        <button class="btn" data-act="ltab" data-t="pre">${ic('clip')} ไปที่ทดสอบก่อนเรียน</button></div>`;
+    ['lesson', 'vocab', 'exercises', 'more'].forEach(k => { panels[k] = lockedPanel; });
+    panels.post = st.post.required ? lockedPanel : empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน');
+  } else {
+    const vcards = d.vocabulary.map((v, i) => `
     <div class="card vcard" data-key="v${i}">
       ${vcImg(v)}${creditHtml(v)}
       <div class="hz hanzi">${esc(v.hanzi)}</div><div class="py">${pyHtml(v.pinyin)}</div><div>${toneBadges(v.tones)}</div><div>${esc(v.meaning)}</div>
@@ -1207,7 +1364,7 @@ VIEWS.lesson = async (el, p, live) => {
       </div>
       <button class="btn sm sec qplay hidden" data-act="qplay" data-key="v${i}">${ic('play')} ฟังเสียงของฉัน</button>
     </div>`).join('');
-  const scards = d.sentences.map((s, i) => `
+    const scards = d.sentences.map((s, i) => `
     <div class="card row between" data-key="s${i}">
       <div class="grow"><div class="hz sent hanzi">${esc(s.hanzi)}</div><div class="py">${pyHtml(s.pinyin)} ${toneBadges(s.tones)}</div><div class="muted">${esc(s.meaning)}</div></div>
       <div class="row"><button class="btn sm" data-act="listen" data-k="s" data-i="${i}">${ic('sound')} ฟัง</button>
@@ -1215,58 +1372,58 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button>
         <button class="btn sm" data-act="rcOpen" data-k="s" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button></div>
     </div>`).join('');
-  const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
-  const exCard = (type, n, desc, count) => `<div class="card"><span class="chip">แบบฝึกหัดที่ ${n}</span><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
-    ${vGate.locked ? `<div class="notice warn small">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${vGate.pending.length ? `: ${esc(vGate.pending.map(x => x.title).join(', '))}` : ''}</div>` : `<button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(L.lessonId)}" ${count ? '' : 'disabled'}>${ic('mic')} เริ่มทำ</button>`}</div>`;
-  const st = d.status || { pre: {}, post: {}, learn: { learned: 0, total: 0 } };
-  const lesHead = (yt) => `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
-    <div class="card mt"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi mt">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div><p class="muted">${esc(L.description)}</p>${yt && ytEmbed(L.youtubeUrl) ? `<div class="mt">${ytEmbed(L.youtubeUrl)}</div>` : ''}</div>`;
-  const n0 = st.pre.required ? 1 : 0;
-  if (d.locked) {
-    el.innerHTML = `${lesHead(false)}
-      <div class="card mt lockbox"><div class="big">🔒</div><h3>ต้องทำแบบทดสอบก่อนเรียน (Pre-test) ก่อน</h3>
-        <p class="muted">บทนี้มีแบบทดสอบก่อนเรียน ${st.pre.questionCount} ข้อ (${st.pre.points} คะแนน) ทำให้เสร็จก่อนจึงจะเปิดเนื้อหาและแบบฝึกหัดของบทนี้ได้<br>ไม่ต้องกังวลถ้ายังทำไม่ได้ ผลนี้ใช้เปรียบเทียบความก้าวหน้าหลังเรียน</p>
-        <p class="small muted">ทำได้ ${st.pre.max} ครั้ง · ทำไปแล้ว ${st.pre.attempts} ครั้ง</p>
-        <button class="btn lg" data-act="startTest" data-kind="pre" data-id="${esc(L.lessonId)}">${ic('clip')} เริ่มทำ Pre-test</button></div>`;
-    return;
-  }
-  const attemptTxt = (x, n, max) => x ? `<div class="mt">ทำแล้ว ${n} / ${max} ครั้ง · ครั้งล่าสุด ${scoreChip(x.percent)} <span class="muted small">% (${round1(x.score)}/${round1(x.max)} คะแนน) · ${fmtDate(x.date, x.time)}</span></div>` : '';
-  const preCard = !st.pre.required ? '' : `<div class="section-title"><h2>${ic('clip')} ขั้นที่ 1: แบบทดสอบก่อนเรียน (Pre-test)</h2></div>
+    const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
+    const exChip = { notdone: ['grey', 'ยังไม่ทำ'], doing: ['warn', 'กำลังทำ'], passed: ['ok', 'ผ่านเกณฑ์'], retry: ['bad', 'ต้องฝึกเพิ่มเติม'] };
+    const exCard = (type, n, desc, count) => {
+      const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, c = exChip[r.status] || exChip.notdone;
+      return `<div class="card excard" data-type="${type}"><div class="pill-row"><span class="chip">แบบฝึกหัดที่ ${n}</span>${count ? `<span class="chip ${c[0]}">${c[1]}</span>` : ''}</div><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
+      ${r.attempts ? `<div class="ex-nums"><span>ล่าสุด <b>${pctTxt(r.latest)}</b></span><span>สูงสุด <b>${pctTxt(r.best)}</b></span><span>ทำแล้ว <b>${r.attempts}</b> ครั้ง</span></div>` : ''}
+      ${vGate.locked ? `<div class="notice warn small mt">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${vGate.pending.length ? `: ${esc(vGate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm mt" data-act="ltab" data-t="more">${ic('play')} ไปดูวิดีโอ</button>` : `<div class="mt"><button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(lid)}" ${count ? '' : 'disabled'}>${ic('mic')} ${r.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำ'}</button></div>`}</div>`;
+    };
+    const attemptTxt = (x, n, max) => x ? `<div class="mt">ทำแล้ว ${n} / ${max} ครั้ง · ครั้งล่าสุด ${scoreChip(x.percent)} <span class="muted small">% (${round1(x.score)}/${round1(x.max)} คะแนน) · ${fmtDate(x.date, x.time)}</span></div>` : '';
+    panels.pre = !st.pre.required ? empty('clip', 'บทนี้ไม่มีแบบทดสอบก่อนเรียน เริ่มเรียนได้เลย') : `<div class="section-title"><h2>${ic('clip')} แบบทดสอบก่อนเรียน (Pre-test)</h2></div>
     <div class="card ${st.pre.done ? 'flat' : ''}"><span class="chip">ก่อนเรียน</span> <span class="chip grey">${st.pre.questionCount} ข้อ · ${st.pre.points} คะแนน</span>
-      ${st.pre.done ? `<div class="mt">✅ ทำแล้ว · ครั้งแรก ${scoreChip(st.pre.first.percent)} %</div>${attemptTxt(st.pre.last, st.pre.attempts, st.pre.max)}` : ''}
-      ${st.pre.canStart && st.pre.done ? `<div class="mt"><button class="btn sec" data-act="startTest" data-kind="pre" data-id="${esc(L.lessonId)}">${ic('repeat')} ทำ Pre-test อีกครั้ง</button></div>` : ''}</div>`;
-  const pct = st.learn.total ? Math.round(st.learn.learned / st.learn.total * 100) : 100;
-  const learnBar = st.post.required || st.learn.total ? `<div class="card flat mt" id="learnbar"><div class="row between"><b>ความคืบหน้าการเรียน</b><span class="chip ${st.learn.done ? '' : 'warn'}" id="learnchip">${st.learn.done ? '✓ เรียนครบแล้ว' : `${st.learn.learned} / ${st.learn.total} ข้อ`}</span></div>
-      <div class="progress mt"><i id="learnfill" style="width:${pct}%"></i></div>
-      <div class="small muted mt">กดปุ่ม <b>ฟังเสียง</b> ของทุกคำศัพท์และประโยคให้ครบ ระบบจะปลดล็อก Post-test ให้อัตโนมัติ</div></div>` : '';
-  const postCard = !st.post.required ? '' : `<div class="section-title"><h2>${ic('award')} ขั้นที่ ${n0 + 3}: แบบทดสอบหลังเรียน (Post-test)</h2></div>
-    <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
-  /* ลำดับเนื้อหาในบทเรียน: 1 เนื้อหาบทเรียน → 2 คำศัพท์ → 3 เสียงอ่านและฝึกอ่านออกเสียง → 4 แหล่งเรียนรู้เพิ่มเติม → 5 เอกสาร PDF → 6 วิดีโอ → Post-test */
-  const hasLinks = (d.links || []).length > 0, hasFiles = (d.files || []).length > 0, hasVids = vids.length > 0;
-  const jumpTo = (id, label, on) => on ? `<button class="chip jump" data-act="jump" data-t="${id}">${label}</button>` : '';
-  const jumpBar = `<div class="jumpbar" aria-label="ไปยังหัวข้อ">${jumpTo('sec-vocab', 'คำศัพท์', true)}${jumpTo('sec-read', 'ฝึกอ่านออกเสียง', true)}${jumpTo('sec-links', 'แหล่งเรียนรู้เพิ่มเติม', hasLinks)}${jumpTo('sec-files', 'เอกสาร PDF', hasFiles)}${jumpTo('sec-videos', 'วิดีโอ', hasVids)}${jumpTo('sec-post', 'Post-test', st.post.required)}</div>`;
-  el.innerHTML = `${lesHead(true)}
-    ${jumpBar}
-    ${preCard}
-    <div class="section-title" id="sec-vocab"><h2>${ic('sound')} ขั้นที่ ${n0 + 1}: เรียนคำศัพท์และฟังเสียง</h2><div class="grow"></div>${speedButtons()}</div>
-    ${learnBar}
-    <div class="notice info small mt">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
-    <div class="grid g3 mt">${vcards || '<div class="card muted">ยังไม่มีคำศัพท์</div>'}</div>
-    ${d.sentences.length ? `<div class="section-title"><h2>วลีและประโยค</h2></div><div class="grid">${scards}</div>` : ''}
-    <div class="section-title" id="sec-read"><h2>${ic('mic')} ขั้นที่ ${n0 + 2}: แบบฝึกหัดอ่านออกเสียง</h2></div>
+      ${st.pre.done ? `<div class="mt">✅ ทำแล้ว · ครั้งแรก ${scoreChip(st.pre.first.percent)} %</div>${attemptTxt(st.pre.last, st.pre.attempts, st.pre.max)}` : '<div class="mt muted">ยังไม่ได้ทำ</div>'}
+      ${st.pre.canStart ? `<div class="mt"><button class="btn ${st.pre.done ? 'sec' : ''}" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic(st.pre.done ? 'repeat' : 'clip')} ${st.pre.done ? 'ทำ Pre-test อีกครั้ง' : 'เริ่มทำ Pre-test'}</button></div>` : ''}</div>`;
+    const yt = ytEmbed(L.youtubeUrl);
+    panels.lesson = (L.description || yt || d.sentences.length) ? `
+      ${L.description || yt ? `<div class="card">${L.description ? `<h3 style="margin-top:0">คำอธิบายบทเรียน</h3><p class="lt-desc">${esc(L.description)}</p>` : ''}${yt ? `<div class="mt">${yt}</div>` : ''}</div>` : ''}
+      ${d.sentences.length ? `<div class="section-title"><h2>${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div>` : ''}`
+      : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้');
+    panels.vocab = d.vocabulary.length ? `<div class="section-title"><h2>${ic('sound')} เรียนคำศัพท์และฟังเสียง</h2><div class="grow"></div>${speedButtons()}</div>
+      <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
+      <div class="grid g3 mt">${vcards}</div>` : empty('vocab', 'บทนี้ยังไม่มีคำศัพท์');
+    panels.exercises = ltExTypes(d).length ? `<div class="section-title"><h2>${ic('mic')} แบบฝึกหัดอ่านออกเสียง</h2></div>
     <div class="grid g3">
       ${exCard('vocab', 1, 'อ่านคำศัพท์ทีละคำ ฟังเสียงตัวอย่าง บันทึกเสียง และรับคะแนนรายคำ (เต็ม 10 ต่อคำ)', d.vocabulary.length)}
       ${exCard('sentence', 2, 'อ่านวลีและประโยค ดูพินอิน ฟังเสียง และดูคำที่อ่านผิดหรือไม่ชัด', d.sentences.length)}
       ${exCard('test', 3, 'ทดสอบท้ายบท สุ่มคำศัพท์และประโยค อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ', d.vocabulary.length + d.sentences.length)}
-    </div>
-    ${hasLinks ? `<div class="section-title" id="sec-links"><h2>${ic('link')} แหล่งเรียนรู้เพิ่มเติม</h2></div><div class="linkgrid">${d.links.map(x => linkCard(x, false)).join('')}</div>` : ''}
-    ${hasFiles ? `<div class="section-title" id="sec-files"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div><div class="docgrid">${d.files.map(f => docCard(f, false)).join('')}</div>` : ''}
-    ${hasVids ? `<div class="section-title" id="sec-videos"><h2>${ic('play')} วิดีโอประกอบบทเรียน</h2></div>
-      ${vGate.locked ? '<div class="notice warn small">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัดอ่านออกเสียง</div>' : ''}
-      <div class="grid g2 mt">${vids.map(videoCard).join('')}</div>` : ''}
-    <div id="sec-post">${postCard}</div>`;
+    </div>` : empty('mic', 'บทนี้ยังไม่มีแบบฝึกหัด');
+    panels.post = !st.post.required ? empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน') : `<div class="section-title"><h2>${ic('award')} แบบทดสอบหลังเรียน (Post-test)</h2></div>
+    <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
+    const links = d.links || [], files = d.files || [];
+    panels.more = (links.length || files.length || vids.length) ? `
+      ${links.length ? `<div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้</h2></div><div class="linkgrid">${links.map(x => linkCard(x, false)).join('')}</div>` : ''}
+      ${vids.length ? `<div class="section-title"><h2>${ic('play')} วิดีโอประกอบบทเรียน</h2></div>
+        ${vGate.locked ? '<div class="notice warn small">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัดอ่านออกเสียง</div>' : ''}
+        <div class="grid g2 mt">${vids.map(videoCard).join('')}</div>` : ''}
+      ${files.length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div><div class="docgrid">${files.map(f => docCard(f, false)).join('')}</div>` : ''}`
+      : empty('globe', 'บทนี้ยังไม่มีแหล่งเรียนรู้เพิ่มเติม');
+    const pct = st.learn.total ? Math.round(st.learn.learned / st.learn.total * 100) : 100;
+    learnBar = st.post.required || st.learn.total ? `<div class="card flat ltlearn hidden" id="learnbar"><div class="row between"><b>ความคืบหน้าการเรียน</b><span class="chip ${st.learn.done ? '' : 'warn'}" id="learnchip">${st.learn.done ? '✓ เรียนครบแล้ว' : `${st.learn.learned} / ${st.learn.total} ข้อ`}</span></div>
+      <div class="progress mt"><i id="learnfill" style="width:${pct}%"></i></div>
+      <div class="small muted mt">กดปุ่ม <b>ฟังเสียง</b> ของทุกคำศัพท์และประโยคให้ครบ ระบบจะปลดล็อก Post-test ให้อัตโนมัติ</div></div>` : '';
+  }
+  let cur = d.locked ? 'pre' : LT[lid];
+  if (!LESSON_TABS.some(t => t.id === cur)) cur = st.pre.required && !st.pre.done ? 'pre' : 'lesson';
+  LT[lid] = cur;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div></div>
+    <div class="ltabs" id="ltabs" role="tablist" aria-label="เมนูบทเรียน">${LESSON_TABS.map(t => ltTabHtml(t, d, cur)).join('')}</div>
+    <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
+  ltStick();
+  ltShow(cur, false);
   loadMediaImages(el);
-  loadDocCovers(el);
 };
 function videoCard(v) {
   const g = v.progress || { status: 'new', answered: 0, total: v.questionCount, wrong: 0 }, done = g.status === 'completed';
@@ -1290,6 +1447,7 @@ function postCardInner(st, L) {
     <p class="muted small mt">ทำหลังเรียนจบ เพื่อดูว่าความรู้เพิ่มขึ้นแค่ไหน (เปรียบเทียบกับ Pre-test)</p>
     ${st.post.attempts ? `<div>ทำแล้ว ${st.post.attempts} / ${st.post.max} ครั้ง · ดีที่สุด ${scoreChip(b.percent)} % · ครั้งล่าสุด ${fmtDate(l.date, l.time)}</div>` : ''}
     ${lockMsg ? `<div class="notice mt">${lockMsg}</div>` : ''}
+    ${st.post.lock === 'need_learn' ? `<div class="row mt"><button class="btn sec sm" data-act="ltab" data-t="vocab">${ic('vocab')} ไปที่คำศัพท์</button><button class="btn sec sm" data-act="ltab" data-t="lesson">${ic('book')} ไปที่วลีและประโยค</button></div>` : ''}
     ${st.compare && st.compare.pre && st.compare.post ? `<div class="card green center mt"><div class="small" style="opacity:.9">เปรียบเทียบก่อน → หลังเรียน</div><div style="font-size:1.6rem;font-weight:700">${round1(st.compare.pre.percent)}% → ${round1(st.compare.post.percent)}%</div>
       <div>${st.compare.gain > 0 ? `พัฒนาขึ้น +${round1(st.compare.gain)} จุดเปอร์เซ็นต์ 🎉` : st.compare.gain < 0 ? `ลดลง ${round1(st.compare.gain)} จุดเปอร์เซ็นต์ ลองทบทวนแล้วทำอีกครั้ง 💪` : 'คะแนนเท่าเดิม'}</div></div>` : ''}
     <div class="mt"><button class="btn" data-act="startTest" data-kind="post" data-id="${esc(L.lessonId)}" ${st.post.canStart ? '' : 'disabled'}>${ic('clip')} ${st.post.attempts ? 'ทำ Post-test อีกครั้ง' : 'เริ่มทำ Post-test'}</button></div>`;
@@ -1310,6 +1468,8 @@ async function flushLearned() {
     const r = await callA('markLearned', [{ lessonId, keys }], { silent: true });
     if (S.lessonData !== d) return;
     Object.assign(d.status.learn, r.learn); Object.assign(d.status.post, r.post);
+    keys.forEach(k => { if (!d.activity.learned.includes(k)) d.activity.learned.push(k); });
+    refreshLessonTabs();
     d.status.compare = { pre: d.status.pre.first, post: d.status.post.best, gain: d.status.pre.first && d.status.post.best ? round1(d.status.post.best.percent - d.status.pre.first.percent) : null };
     const fill = $('#learnfill'), chip = $('#learnchip'), pc = $('#postcard');
     if (fill) fill.style.width = (r.learn.total ? Math.round(r.learn.learned / r.learn.total * 100) : 100) + '%';
@@ -4446,7 +4606,6 @@ ACTIONS.startLearning = el => go('lesson', { id: el.dataset.id });
 ACTIONS.openLesson = el => go('lesson', { id: el.dataset.id });
 ACTIONS.goVocab = el => go('vocab', { lessonId: el.dataset.id });
 ACTIONS.goExercises = el => go('exercises', { lessonId: el.dataset.id });
-ACTIONS.jump = el => { const t = document.getElementById(el.dataset.t); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 
 /* ---------- หน้าแรก: รายการบทเรียนทั้งหมด (กดการ์ดแล้วเข้าบทเรียนทันที) ---------- */
 function homeLessonCard(l) {
