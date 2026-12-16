@@ -183,6 +183,22 @@ td.num,th.num{text-align:right}
 .matchrow select,.qcard input[type=text]{width:100%;min-height:44px}
 .tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .keybox{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed #e8bdb5;font-size:.92rem}
+.tinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:center;margin:10px 0}
+.tinfo>div{background:var(--g-light);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.tinfo span{font-size:.78rem;color:var(--muted)} .tinfo b{color:var(--g-dark)}
+.trules{padding-left:20px;line-height:1.7;text-align:left}
+.qcard.qmiss{border-color:#e0a100;box-shadow:0 0 0 3px rgba(224,161,0,.2)}
+#qtimer{font-variant-numeric:tabular-nums}
+.ltprog:not(:empty){margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.ltprog .pill-row{justify-content:center}
+.lt-st.s-finished,.lt-st.s-open{color:var(--g-dark)}
+.cmptable td,.cmptable th{text-align:center}
+.cmpkpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin-bottom:12px}
+.cmpkpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column}
+.cmpkpi span{font-size:.78rem;color:var(--muted)} .cmpkpi b{font-size:1.2rem}
+.cmpkpi b.up{color:var(--g)} .cmpkpi b.down{color:#c0392b}
+.cmpsum{margin:12px 0 6px;padding:10px 12px;border-radius:12px;text-align:center;font-weight:600;background:var(--g-light);color:var(--g-dark)}
+.cmpsum.down{background:#fff4f2;color:#a5281b} .cmpsum.same{background:#f3f4f6;color:#444}
 .qprog{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .cmp{display:flex;align-items:flex-end;gap:14px;height:160px;padding:6px 4px 0;border-bottom:2px solid var(--line)}
 .cmp .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
@@ -1314,7 +1330,7 @@ const HEARD = {}, QR = { key: null, urls: {} };
 let LT = {};   // lessonId -> แท็บล่าสุดที่เปิด (กลับมาจากแบบฝึก/แบบทดสอบแล้วอยู่แท็บเดิม)
 const LT_STATUS = {
   new: ['○', 'ยังไม่เริ่มเรียน'], learning: ['◐', 'กำลังเรียน'], done: ['●', 'ทำกิจกรรมแล้ว'],
-  passed: ['✓', 'ผ่านเกณฑ์'], complete: ['★', 'เรียนเสร็จสมบูรณ์'], locked: ['🔒', 'ยังไม่ปลดล็อก'],
+  passed: ['✓', 'ผ่านเกณฑ์'], finished: ['✓', 'ทำแล้ว'], open: ['🔓', 'ปลดล็อกแล้ว'], complete: ['★', 'เรียนเสร็จสมบูรณ์'], locked: ['🔒', 'ยังไม่ปลดล็อก'],
   none: ['–', 'ไม่มีในบทนี้'], info: ['●', '']
 };
 function ltLearn(d, kind, items) {
@@ -1332,7 +1348,7 @@ const LESSON_TABS = [
   { id: 'pre', icon: 'clip', th: 'ทดสอบก่อนเรียน', sub: 'Pre-test', status: d => {
     const p = d.status.pre;
     if (!p.required) return { k: 'none' };
-    return p.attempts ? { k: 'done', note: p.last ? round1(p.last.percent) + '%' : '' } : { k: 'new' };
+    return p.attempts ? { k: 'finished', note: p.first ? round1(p.first.percent) + '%' : '' } : { k: 'open', label: 'เริ่มทำได้' };
   } },
   { id: 'lesson', icon: 'book', th: 'บทเรียน', sub: 'Lessons', status: d => ltLearn(d, 's', d.sentences) || { k: 'info', label: 'เนื้อหาบทเรียน' } },
   { id: 'vocab', icon: 'vocab', th: 'คำศัพท์', sub: 'Vocabulary', status: d => ltLearn(d, 'v', d.vocabulary) || { k: 'none' } },
@@ -1350,7 +1366,7 @@ const LESSON_TABS = [
     if (!p.required) return { k: 'none' };
     if (d.locked) return { k: 'locked' };
     if (p.attempts && p.best) return { k: p.best.percent >= d.activity.passPercent ? 'passed' : 'done', note: round1(p.best.percent) + '%' };
-    return { k: p.canStart ? 'new' : 'locked' };
+    return p.canStart ? { k: 'open' } : { k: 'locked' };
   } },
   { id: 'more', icon: 'globe', th: 'แหล่งเรียนรู้เพิ่มเติม', sub: 'Resources', status: d => {
     if (d.locked) return { k: 'locked' };
@@ -1369,7 +1385,25 @@ function ltTabHtml(t, d, cur) {
     <span class="lt-ico">${ic(t.icon)}</span><span class="lt-th">${t.th}</span><span class="lt-sub">${t.sub}</span>
     <span class="lt-st s-${s.k}"><span><i aria-hidden="true">${def[0]}</i> ${esc(s.label || def[1])}</span>${s.note ? `<b>${esc(s.note)}</b>` : ''}</span></button>`;
 }
+/** แถบความก้าวหน้าของบท: Pre-test, เนื้อหา, แบบฝึกหัดที่ครูกำหนด, Post-test */
+function ltProgInner(d) {
+  const st = d.status;
+  if (!st || !st.phase) return '';
+  const steps = [];
+  if (st.pre.required) steps.push(st.pre.done ? 1 : 0);
+  if (st.learn.total) steps.push(st.learn.done ? 1 : Math.min(1, st.learn.learned / (st.learn.need || 1)));
+  if (st.exercises.required) steps.push(Math.min(1, st.exercises.done / st.exercises.required));
+  if (st.post.required) steps.push(st.post.done ? 1 : 0);
+  if (!steps.length) return '';
+  const pct = Math.floor(steps.reduce((a, b) => a + b, 0) / steps.length * 100);
+  const sc = (lab, x) => `<span class="chip ${x ? '' : 'grey'}">${lab}: ${x ? `${round1(x.score)}/${round1(x.max)} (${round1(x.percent)}%)` : 'ยังไม่ทำ'}</span>`;
+  return `<div class="row between small"><b>${esc(st.phase.label)}</b><span>ความก้าวหน้า ${pct}%</span></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${st.pre.required ? `<div class="pill-row mt">${sc('Pre-test', st.pre.first)}${sc('Post-test', st.post.best)}</div>` : ''}`;
+}
 function refreshLessonTabs() {
+  const pg = $('#ltprog');
+  if (pg && S.lessonData) pg.innerHTML = ltProgInner(S.lessonData);
   const d = S.lessonData, bar = $('#ltabs');
   if (!d || !bar || S.view !== 'lesson') return;
   const left = bar.scrollLeft;
@@ -1429,7 +1463,8 @@ VIEWS.lesson = async (el, p, live) => {
   let learnBar = '';
   if (d.locked) {
     panels.pre = `<div class="card lockbox"><div class="big">🔒</div><h3>ต้องทำแบบทดสอบก่อนเรียน (Pre-test) ก่อน</h3>
-        <p class="muted">บทนี้มีแบบทดสอบก่อนเรียน ${st.pre.questionCount} ข้อ (${st.pre.points} คะแนน) ทำให้เสร็จก่อนจึงจะเปิดเนื้อหาและแบบฝึกหัดของบทนี้ได้<br>ไม่ต้องกังวลถ้ายังทำไม่ได้ ผลนี้ใช้เปรียบเทียบความก้าวหน้าหลังเรียน</p>
+        <p class="muted">${esc(st.test.description || 'ทำแบบทดสอบให้เสร็จก่อน จึงจะเปิดเนื้อหาและแบบฝึกหัดของบทนี้ได้ ไม่ต้องกังวลถ้ายังทำไม่ได้ ผลนี้ใช้เปรียบเทียบความก้าวหน้าหลังเรียน')}</p>
+        <div class="tinfo"><div><span>บทเรียน</span><b class="hanzi">${esc(L.title)}</b></div><div><span>จำนวนข้อ</span><b>${st.pre.questionCount} ข้อ</b></div><div><span>คะแนนเต็ม</span><b>${round1(st.pre.points)} คะแนน</b></div><div><span>เวลาทำ</span><b>${testTimeTxt(st.test.timeLimitMin * 60)}</b></div></div>
         <p class="small muted">ทำได้ ${st.pre.max} ครั้ง · ทำไปแล้ว ${st.pre.attempts} ครั้ง</p>
         <button class="btn lg" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic('clip')} เริ่มทำ Pre-test</button></div>`;
     const lockedPanel = `<div class="card lockbox"><div class="big">🔒</div><h3>ยังไม่ปลดล็อก</h3>
@@ -1461,8 +1496,9 @@ VIEWS.lesson = async (el, p, live) => {
     const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
     const attemptTxt = (x, n, max) => x ? `<div class="mt">ทำแล้ว ${n} / ${max} ครั้ง · ครั้งล่าสุด ${scoreChip(x.percent)} <span class="muted small">% (${round1(x.score)}/${round1(x.max)} คะแนน) · ${fmtDate(x.date, x.time)}</span></div>` : '';
     panels.pre = !st.pre.required ? empty('clip', 'บทนี้ไม่มีแบบทดสอบก่อนเรียน เริ่มเรียนได้เลย') : `<div class="section-title"><h2>${ic('clip')} แบบทดสอบก่อนเรียน (Pre-test)</h2></div>
-    <div class="card ${st.pre.done ? 'flat' : ''}"><span class="chip">ก่อนเรียน</span> <span class="chip grey">${st.pre.questionCount} ข้อ · ${st.pre.points} คะแนน</span>
-      ${st.pre.done ? `<div class="mt">✅ ทำแล้ว · ครั้งแรก ${scoreChip(st.pre.first.percent)} %</div>${attemptTxt(st.pre.last, st.pre.attempts, st.pre.max)}` : '<div class="mt muted">ยังไม่ได้ทำ</div>'}
+    <div class="card ${st.pre.done ? 'flat' : ''}"><span class="chip">ก่อนเรียน</span> <span class="chip grey">${st.pre.questionCount} ข้อ · ${st.pre.points} คะแนน · ${testTimeTxt(st.test.timeLimitMin * 60)}</span>
+      ${st.test.description ? `<p class="muted small mt lt-desc">${esc(st.test.description)}</p>` : ''}
+      ${st.pre.first ? `<div class="mt">✅ ทำแล้ว · ครั้งแรก ${scoreChip(st.pre.first.percent)} %</div>${attemptTxt(st.pre.last, st.pre.attempts, st.pre.max)}` : '<div class="mt muted">ยังไม่ได้ทำ</div>'}
       ${st.pre.canStart ? `<div class="mt"><button class="btn ${st.pre.done ? 'sec' : ''}" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic(st.pre.done ? 'repeat' : 'clip')} ${st.pre.done ? 'ทำ Pre-test อีกครั้ง' : 'เริ่มทำ Pre-test'}</button></div>` : ''}</div>`;
     const yt = ytEmbed(L.youtubeUrl);
     panels.lesson = (L.description || yt || d.sentences.length) ? `
@@ -1486,13 +1522,14 @@ VIEWS.lesson = async (el, p, live) => {
     const pct = st.learn.total ? Math.round(st.learn.learned / st.learn.total * 100) : 100;
     learnBar = st.post.required || st.learn.total ? `<div class="card flat ltlearn hidden" id="learnbar"><div class="row between"><b>ความคืบหน้าการเรียน</b><span class="chip ${st.learn.done ? '' : 'warn'}" id="learnchip">${st.learn.done ? '✓ เรียนครบแล้ว' : `${st.learn.learned} / ${st.learn.total} ข้อ`}</span></div>
       <div class="progress mt"><i id="learnfill" style="width:${pct}%"></i></div>
-      <div class="small muted mt">กดปุ่ม <b>ฟังเสียง</b> ของทุกคำศัพท์และประโยคให้ครบ ระบบจะปลดล็อก Post-test ให้อัตโนมัติ</div></div>` : '';
+      <div class="small muted mt">กดปุ่ม <b>ฟังเสียง</b> ของคำศัพท์และประโยค${st.learn.percent < 100 ? `อย่างน้อย ${st.learn.need} ข้อ (${st.learn.percent}%)` : 'ให้ครบทุกข้อ'}${st.exercises && st.exercises.required ? ` และทำแบบฝึกหัดให้ครบ ${st.exercises.required} รายการ` : ''} ระบบจะปลดล็อก Post-test ให้อัตโนมัติ</div></div>` : '';
   }
   let cur = d.locked ? 'pre' : LT[lid];
   if (!LESSON_TABS.some(t => t.id === cur)) cur = st.pre.required && !st.pre.done ? 'pre' : 'lesson';
   LT[lid] = cur;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
-    <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div></div>
+    <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div>
+      <div class="ltprog" id="ltprog">${ltProgInner(d)}</div></div>
     <div class="ltabs" id="ltabs" role="tablist" aria-label="เมนูบทเรียน">${LESSON_TABS.map(t => ltTabHtml(t, d, cur)).join('')}</div>
     <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
   ltStick();
@@ -1513,20 +1550,20 @@ const LRN = { pending: [], timer: null, sent: {} };
 function postCardInner(st, L) {
   const lockMsg = {
     need_pre: '🔒 ต้องทำ Pre-test ของบทนี้ก่อน',
-    need_learn: `🔒 ยังเรียนไม่ครบ (${st.learn.learned}/${st.learn.total}) ฟังเสียงคำศัพท์และประโยคให้ครบทุกข้อเพื่อปลดล็อกอัตโนมัติ`,
+    need_learn: `🔒 ยังเรียนไม่ครบ (${st.learn.learned}/${st.learn.need}) ฟังเสียงคำศัพท์และประโยคให้ครบเพื่อปลดล็อกอัตโนมัติ`,
+    need_exercises: `🔒 ครูกำหนดให้ทำแบบฝึกหัดของบทนี้ก่อน (ทำแล้ว ${st.exercises.done}/${st.exercises.required} รายการ)`,
     max_attempts: `ทำครบ ${st.post.max} ครั้งตามที่กำหนดแล้ว`
   }[st.post.lock] || '';
   const b = st.post.best, l = st.post.last;
-  return `<span class="chip warn">หลังเรียน</span> <span class="chip grey">${st.post.questionCount} ข้อ · ${st.post.points} คะแนน · ทำได้ ${st.post.max} ครั้ง</span>
-    <p class="muted small mt">ทำหลังเรียนจบ เพื่อดูว่าความรู้เพิ่มขึ้นแค่ไหน (เปรียบเทียบกับ Pre-test)</p>
+  return `<span class="chip warn">หลังเรียน</span> <span class="chip grey">${st.post.questionCount} ข้อ · ${st.post.points} คะแนน · ${testTimeTxt(st.test.timeLimitMin * 60)} · ทำได้ ${st.post.max} ครั้ง</span>
+    <p class="muted small mt">ข้อสอบชุดเดียวกับ Pre-test ทำหลังเรียนจบ เพื่อดูว่าความรู้เพิ่มขึ้นแค่ไหน</p>
     ${st.post.attempts ? `<div>ทำแล้ว ${st.post.attempts} / ${st.post.max} ครั้ง · ดีที่สุด ${scoreChip(b.percent)} % · ครั้งล่าสุด ${fmtDate(l.date, l.time)}</div>` : ''}
     ${lockMsg ? `<div class="notice mt">${lockMsg}</div>` : ''}
     ${st.post.lock === 'need_learn' ? `<div class="row mt"><button class="btn sec sm" data-act="ltab" data-t="vocab">${ic('vocab')} ไปที่คำศัพท์</button><button class="btn sec sm" data-act="ltab" data-t="lesson">${ic('book')} ไปที่วลีและประโยค</button></div>` : ''}
-    ${st.compare && st.compare.pre && st.compare.post ? `<div class="card green center mt"><div class="small" style="opacity:.9">เปรียบเทียบก่อน → หลังเรียน</div><div style="font-size:1.6rem;font-weight:700">${round1(st.compare.pre.percent)}% → ${round1(st.compare.post.percent)}%</div>
-      <div>${st.compare.gain > 0 ? `พัฒนาขึ้น +${round1(st.compare.gain)} จุดเปอร์เซ็นต์ 🎉` : st.compare.gain < 0 ? `ลดลง ${round1(st.compare.gain)} จุดเปอร์เซ็นต์ ลองทบทวนแล้วทำอีกครั้ง 💪` : 'คะแนนเท่าเดิม'}</div></div>` : ''}
-    <div class="mt"><button class="btn" data-act="startTest" data-kind="post" data-id="${esc(L.lessonId)}" ${st.post.canStart ? '' : 'disabled'}>${ic('clip')} ${st.post.attempts ? 'ทำ Post-test อีกครั้ง' : 'เริ่มทำ Post-test'}</button></div>`;
-}
-function trackLearned(key) {
+    ${st.post.lock === 'need_exercises' ? `<div class="row mt"><button class="btn sec sm" data-act="ltab" data-t="exercises">${ic('mic')} ไปที่แบบฝึกหัด</button></div>` : ''}
+    <div class="mt"><button class="btn" data-act="startTest" data-kind="post" data-id="${esc(L.lessonId)}" ${st.post.canStart ? '' : 'disabled'}>${st.post.canStart ? ic('clip') : '🔒'} ${st.post.attempts ? 'ทำ Post-test อีกครั้ง' : 'เริ่มทำ Post-test'}</button></div>
+    ${cmpBlock(st.compare, L.titleTh || L.title)}`;
+}function trackLearned(key) {
   const d = S.lessonData;
   if (!d || d.locked || !d.status || LRN.sent[d.lesson.lessonId + key]) return;
   LRN.sent[d.lesson.lessonId + key] = true;
@@ -1542,14 +1579,16 @@ async function flushLearned() {
     const r = await callA('markLearned', [{ lessonId, keys }], { silent: true });
     if (S.lessonData !== d) return;
     Object.assign(d.status.learn, r.learn); Object.assign(d.status.post, r.post);
-    keys.forEach(k => { if (!d.activity.learned.includes(k)) d.activity.learned.push(k); });
+    d.status.exercises = r.exercises; d.status.phase = r.phase;
+    const later = r.deferred || [];   // เซิร์ฟเวอร์จำกัดความเร็ว: ข้อที่ยังไม่นับจะส่งใหม่ให้เอง
+    keys.forEach(k => { if (!later.includes(k) && !d.activity.learned.includes(k)) d.activity.learned.push(k); });
+    if (later.length) { LRN.pending.push(...later); clearTimeout(LRN.timer); LRN.timer = setTimeout(flushLearned, 1700); }
     refreshLessonTabs();
-    d.status.compare = { pre: d.status.pre.first, post: d.status.post.best, gain: d.status.pre.first && d.status.post.best ? round1(d.status.post.best.percent - d.status.pre.first.percent) : null };
     const fill = $('#learnfill'), chip = $('#learnchip'), pc = $('#postcard');
     if (fill) fill.style.width = (r.learn.total ? Math.round(r.learn.learned / r.learn.total * 100) : 100) + '%';
     if (chip) { chip.className = 'chip ' + (r.learn.done ? '' : 'warn'); chip.textContent = r.learn.done ? '✓ เรียนครบแล้ว' : `${r.learn.learned} / ${r.learn.total} ข้อ`; }
     if (pc) { pc.className = 'card ' + (r.post.canStart ? '' : 'flat'); pc.innerHTML = postCardInner(d.status, d.lesson); }
-    if (r.justCompleted) toast(d.status.post.required ? 'เรียนครบแล้ว! ปลดล็อก Post-test ให้แล้ว 🎉' : 'เรียนครบทุกข้อแล้ว 🎉', 'ok', 5000);
+    if (r.justCompleted) toast(d.status.post.lock === 'need_exercises' ? 'เรียนเนื้อหาครบแล้ว! ทำแบบฝึกหัดให้ครบเพื่อปลดล็อก Post-test' : d.status.post.canStart ? 'เรียนครบแล้ว! ปลดล็อก Post-test ให้แล้ว 🎉' : 'เรียนครบแล้ว 🎉', 'ok', 5000);
   } catch (e) { LRN.pending.push(...keys); keys.forEach(k => { delete LRN.sent[lessonId + k]; }); }
 }
 ACTIONS.listen = async el => {
@@ -2208,28 +2247,104 @@ function qBody(q, i) {
     return `<input type="text" name="q${i}" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คำตอบ" aria-label="คำตอบข้อ ${i + 1}">`;
   }
   return q.left.map((l, k) => `<div class="matchrow"><div class="lhs hanzi">${esc(l)}</div>
-    <select name="q${i}_${k}" aria-label="จับคู่ ${esc(l)}"><option value="">— เลือกคู่ —</option>${q.right.map((r, j) => `<option value="${j}">${esc(r)}</option>`).join('')}</select></div>`).join('');
+    <select name="q${i}_${k}" data-match="${i}" aria-label="จับคู่ ${esc(l)}"><option value="">— เลือกคู่ —</option>${q.right.map((r, j) => `<option value="${j}">${esc(r)}</option>`).join('')}</select></div>`).join('');
+}
+
+function testTimeTxt(sec) { return sec > 0 ? `${Math.round(sec / 60)} นาที` : 'ไม่จำกัดเวลา'; }
+function testIntroHtml(d, p) {
+  const pre = p.kind === 'pre';
+  return `<div class="practice-stage">
+    <div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="card green mt"><span class="chip" style="background:rgba(255,255,255,.22);color:#fff">${esc(d.kindLabel)}</span>
+      <h2 class="hanzi mt">${esc(d.lesson.title)}</h2><div>${esc(d.lesson.titleTh)}</div></div>
+    <div class="card mt"><h3 style="margin-top:0">${esc(d.name || (pre ? 'แบบทดสอบก่อนเรียน' : 'แบบทดสอบหลังเรียน'))}</h3>
+      <p class="lt-desc">${esc(d.description || (pre ? 'ทำก่อนเริ่มเรียน เพื่อวัดความรู้เดิม ไม่ต้องกังวลถ้ายังทำไม่ได้ เมื่อส่งแล้วเนื้อหาบทเรียนจะเปิดทันที' : 'ข้อสอบชุดเดียวกับ Pre-test เพื่อเปรียบเทียบว่าหลังเรียนแล้วพัฒนาขึ้นแค่ไหน'))}</p>
+      <div class="tinfo mt">
+        <div><span>จำนวนข้อ</span><b>${d.count} ข้อ</b></div>
+        <div><span>คะแนนเต็ม</span><b>${round1(d.totalPoints)} คะแนน</b></div>
+        <div><span>เวลาทำ</span><b>${testTimeTxt(d.limitSec)}</b></div>
+        <div><span>ครั้งที่</span><b>${d.attemptNo} จาก ${d.maxAttempts}</b></div>
+      </div>
+      <ul class="small muted mt trules">
+        <li>ต้องตอบให้ครบทุกข้อก่อนส่งคำตอบ</li>
+        <li>ระบบบันทึกคำตอบระหว่างทำ ถ้าหลุดออกไปสามารถกลับมาทำต่อได้</li>
+        ${d.limitSec > 0 ? '<li>เมื่อกดเริ่มแล้วเวลาจะเดินต่อเนื่องแม้ปิดหน้าเว็บ หมดเวลาระบบจะส่งคำตอบให้อัตโนมัติ</li>' : ''}
+      </ul>
+      <div class="row mt" style="justify-content:center"><button class="btn lg" data-act="beginTest">${ic('clip')} เริ่มทำแบบทดสอบ</button></div></div></div>`;
 }
 
 VIEWS.test = async (el, p, live) => {
-  const d = await callA('startTest', [{ lessonId: p.lessonId, kind: p.kind }], { text: 'กำลังเตรียมแบบทดสอบ...' });
+  clearInterval(TS.timer); clearTimeout(TS.saveT);
+  Object.assign(TS, { att: null, busy: false, done: false, rev: 0, savedRev: 0, deadline: null, timer: null, saveT: null });
+  const d = await callA('startTest', [{ lessonId: p.lessonId, kind: p.kind, peek: !p.begin }], { text: 'กำลังเตรียมแบบทดสอบ...' });
   if (!live()) return;
-  Object.assign(TS, { att: d, busy: false, done: false });
+  if (d.peek) { el.innerHTML = testIntroHtml(d, p); return; }
+  let ans = d.answers || {}, rev = d.rev || 0;
+  const loc = store.get('tst:' + d.attemptId);
+  if (loc) { try { const o = JSON.parse(loc); if (o && o.rev > rev && o.a) { ans = o.a; rev = o.rev; } } catch (e) { /* ใช้คำตอบจากเซิร์ฟเวอร์ */ } }
+  Object.assign(TS, { att: d, rev, savedRev: d.rev || 0 });
+  const timed = d.remainingSec !== null && d.remainingSec !== undefined;
   el.innerHTML = `<div class="practice-stage">
     <div class="row"><button class="btn sec sm" data-act="exitTest">${ic('left')} ออก</button></div>
     <div class="card green mt"><span class="chip" style="background:rgba(255,255,255,.22);color:#fff">${esc(d.kindLabel)}</span>
       <h2 class="hanzi mt">${esc(d.lesson.title)}</h2><div>${esc(d.lesson.titleTh)}</div>
       <div class="small mt" style="opacity:.92">${d.questions.length} ข้อ · ${d.totalPoints} คะแนน · ครั้งที่ ${d.attemptNo} จากที่ทำได้ ${d.maxAttempts} ครั้ง</div></div>
-    <div class="qprog"><div class="row between small"><span id="qcount">ตอบแล้ว 0 / ${d.questions.length} ข้อ</span><span class="muted">เฉลยจะแสดงหลังส่งคำตอบ</span></div><div class="progress"><i id="qbar" style="width:0%"></i></div></div>
-    <form id="testForm" data-submit="submitTest" autocomplete="off">
+    <div class="qprog"><div class="row between small"><span id="qcount">ตอบแล้ว 0 / ${d.questions.length} ข้อ</span>${timed ? '<span class="chip warn" id="qtimer" role="timer"></span>' : '<span class="muted">ตอบให้ครบทุกข้อแล้วกดส่ง</span>'}</div><div class="progress"><i id="qbar" style="width:0%"></i></div></div>
+    <form id="testForm" data-submit="submitTest" autocomplete="off" novalidate>
       ${d.questions.map((q, i) => `<div class="qcard" data-i="${i}"><div class="row between"><span class="chip grey">${QTYPE_LABEL[q.type]} · ${q.points} คะแนน</span></div>
         <div class="mt"><span class="qn">${i + 1}</span><span class="qt hanzi">${esc(q.text)}</span></div>
         <div class="mt">${qBody(q, i)}</div></div>`).join('')}
       <div class="row mt" style="justify-content:center"><button class="btn lg" type="submit">${ic('check')} ส่งคำตอบ</button></div>
     </form></div>`;
-  $('#testForm').addEventListener('input', updQProg);
+  fillAnswers(ans);
+  const f = $('#testForm');
+  f.addEventListener('input', e => {
+    const s = e.target;
+    if (s.dataset && s.dataset.match !== undefined && s.value !== '') {   // ตัวเลือกฝั่งขวาใช้ได้คู่เดียว
+      $$(`select[data-match="${s.dataset.match}"]`, f).forEach(o => { if (o !== s && o.value === s.value) o.value = ''; });
+    }
+    const card = s.closest('.qcard'); if (card) card.classList.remove('qmiss');
+    updQProg();
+    TS.rev++;
+    store.set('tst:' + d.attemptId, JSON.stringify({ a: readAnswers(), rev: TS.rev }));
+    clearTimeout(TS.saveT);
+    TS.saveT = setTimeout(saveTestNow, 1500);
+  });
+  updQProg();
+  if (timed) {
+    TS.deadline = Date.now() + d.remainingSec * 1000;
+    const tick = () => {
+      if (S.view !== 'test' || TS.att !== d || TS.done) { clearInterval(TS.timer); return; }
+      const left = Math.max(0, Math.round((TS.deadline - Date.now()) / 1000)), t = $('#qtimer');
+      if (t) t.textContent = `⏱ เหลือ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      if (left <= 0) { clearInterval(TS.timer); finishTest(true); }
+    };
+    TS.timer = setInterval(tick, 500);
+    tick();
+  }
 };
+ACTIONS.beginTest = () => { S.params = Object.assign({}, S.params, { begin: true }); render(); window.scrollTo(0, 0); };
 
+async function saveTestNow() {
+  clearTimeout(TS.saveT);
+  if (!TS.att || TS.done || TS.busy || !$('#testForm') || TS.rev <= TS.savedRev) return;
+  const att = TS.att, rev = TS.rev;
+  try {
+    const r = await callA('saveTestDraft', [{ attemptId: att.attemptId, rev, answers: readAnswers() }], { silent: true });
+    if (TS.att === att && r.saved) TS.savedRev = Math.max(TS.savedRev, rev);
+  } catch (e) { /* มีสำเนาในเครื่องอยู่แล้ว ลองใหม่เมื่อมีการแก้ครั้งต่อไป */ }
+}
+
+function fillAnswers(ans) {
+  const f = $('#testForm');
+  TS.att.questions.forEach((q, i) => {
+    const v = ans[q.id];
+    if (v === null || v === undefined || v === '') return;
+    if (q.type === 'mcq' || q.type === 'tf') { const r = f.querySelector(`input[name="q${i}"][value="${String(v)}"]`); if (r) r.checked = true; }
+    else if (q.type === 'fill') f.elements['q' + i].value = v;
+    else if (Array.isArray(v)) q.left.forEach((_, k) => { if (v[k] !== null && v[k] !== undefined) f.elements[`q${i}_${k}`].value = String(v[k]); });
+  });
+}
 function readAnswers() {
   const f = $('#testForm'), ans = {};
   TS.att.questions.forEach((q, i) => {
@@ -2241,10 +2356,9 @@ function readAnswers() {
   return ans;
 }
 function answered(q, a) {
-  if (q.type === 'match') return a.some(x => x !== null);
+  if (q.type === 'match') return a.every(x => x !== null);
   return a !== null && a !== '';
 }
-function allAnswered(q, a) { return q.type === 'match' ? a.every(x => x !== null) : answered(q, a); }
 function updQProg() {
   if (!TS.att || !$('#testForm')) return;
   const ans = readAnswers(), n = TS.att.questions.filter(q => answered(q, ans[q.id])).length, tot = TS.att.questions.length;
@@ -2253,27 +2367,54 @@ function updQProg() {
   if (b) b.style.width = Math.round(n / tot * 100) + '%';
 }
 ACTIONS.exitTest = async () => {
-  if (!TS.done && !(await confirmBox('ออกจากแบบทดสอบ', 'คำตอบที่ยังไม่ได้ส่งจะหายไป ต้องการออกหรือไม่? (ยังไม่นับเป็นการทำข้อสอบหนึ่งครั้ง)', 'ออก'))) return;
+  if (!TS.done && TS.att) {
+    const timed = TS.att.limitSec > 0;
+    if (!(await confirmBox('ออกจากแบบทดสอบ', 'ระบบจะเก็บคำตอบที่เลือกไว้ให้ กลับมาทำต่อได้ และยังไม่นับเป็นการส่งข้อสอบ' + (timed ? '\nหมายเหตุ: เวลาทำข้อสอบยังเดินต่อระหว่างที่ออกไป' : ''), 'ออก'))) return;
+    await saveTestNow();
+  }
+  clearInterval(TS.timer);
   goBack();
 };
+async function finishTest(timeUp) {
+  if (TS.busy || TS.done || !TS.att || !$('#testForm')) return;
+  const att = TS.att, ans = readAnswers();
+  TS.busy = true;
+  clearTimeout(TS.saveT);
+  if (timeUp) { closeModal(); toast('หมดเวลาทำข้อสอบ ระบบกำลังส่งคำตอบให้', 'warn', 5000); }
+  try {
+    const r = await callA('submitTest', [{ attemptId: att.attemptId, answers: ans }], { text: 'กำลังตรวจและบันทึกคะแนน...' });
+    TS.done = true;
+    clearInterval(TS.timer);
+    store.del('tst:' + att.attemptId);
+    toast('ส่งคำตอบและบันทึกคะแนนแล้ว', 'ok');
+    if (S.view === 'test') go('test-result', { res: r }, false);
+  } catch (e) {
+    if (timeUp) toast('ส่งคำตอบไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกด "ส่งคำตอบ" อีกครั้ง', 'err', 8000);
+  } finally { TS.busy = false; }
+}
 FORMS.submitTest = async () => {
   if (TS.busy || TS.done) return;
   const ans = readAnswers(), qs = TS.att.questions;
-  const blank = qs.filter(q => !allAnswered(q, ans[q.id])).length;
-  const msg = blank ? `ยังตอบไม่ครบ ${blank} ข้อ (ข้อที่ไม่ตอบจะได้ 0 คะแนน)\nส่งแล้วจะแก้ไขไม่ได้ และนับเป็นการทำ 1 ครั้ง` : 'ส่งแล้วจะแก้ไขไม่ได้ และนับเป็นการทำ 1 ครั้ง';
-  if (!(await confirmBox('ส่งคำตอบ', msg, 'ส่งเลย'))) return;
-  TS.busy = true;
-  try {
-    const r = await callA('submitTest', [{ attemptId: TS.att.attemptId, answers: ans }], { text: 'กำลังตรวจและบันทึกคะแนน...' });
-    TS.done = true;
-    toast('ส่งคำตอบและบันทึกคะแนนแล้ว', 'ok');
-    go('test-result', { res: r }, false);
-  } catch (e) { /* แสดงข้อความแล้ว */ }
-  finally { TS.busy = false; }
+  const expired = TS.deadline !== null && Date.now() >= TS.deadline;
+  const miss = [];
+  qs.forEach((q, i) => {
+    const bad = !answered(q, ans[q.id]), c = $(`#testForm .qcard[data-i="${i}"]`);
+    if (c) c.classList.toggle('qmiss', bad && !expired);
+    if (bad) miss.push(i);
+  });
+  if (miss.length && !expired) {
+    toast(`ยังตอบไม่ครบ ${miss.length} ข้อ (ข้อ ${miss.map(i => i + 1).join(', ')}) กรุณาตอบให้ครบก่อนส่ง`, 'warn', 6000);
+    const c = $(`#testForm .qcard[data-i="${miss[0]}"]`);
+    if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (!expired && !(await confirmBox('ส่งคำตอบ', 'ตอบครบทุกข้อแล้ว ส่งแล้วจะแก้ไขไม่ได้ และนับเป็นการทำ 1 ครั้ง', 'ส่งเลย'))) return;
+  finishTest(expired);
 };
 
 /* ---------- รายละเอียดรายข้อ + เฉลย ---------- */
-function testDetailHtml(detail) {
+function testDetailHtml(detail, keyHidden) {
+  if (keyHidden) return '<div class="notice info">🔒 เฉลยรายข้อจะเปิดให้ดูหลังจากทำ Post-test แล้ว เพราะ Post-test ใช้ข้อสอบชุดเดียวกันนี้</div>';
   if (!detail || !detail.length) return '<p class="muted small">ไม่มีรายละเอียดรายข้อ</p>';
   return detail.map((d, i) => {
     const cls = d.ok ? 'ok' : d.partial ? 'part' : 'no';
@@ -2292,24 +2433,50 @@ function testDetailHtml(detail) {
   }).join('');
 }
 
+/* ---------- ตาราง + กราฟ + สรุปผลเปรียบเทียบ Pre / Post ---------- */
+function cmpBlock(c, label) {
+  if (!c) return '';
+  if (c.mismatch) return '<div class="notice warn mt">Pre-test และ Post-test ของบทนี้เป็นข้อสอบคนละเวอร์ชัน ระบบจึงไม่นำคะแนนมาเปรียบเทียบกัน</div>';
+  if (!c.pre || !c.post) return '';
+  const a = c.pre, b = c.post, sg = v => (v > 0 ? '+' : '') + round1(v);
+  const dir = c.gain > 0 ? 'up' : c.gain < 0 ? 'down' : 'same';
+  const sum = {
+    up: `พัฒนาขึ้น 🎉 คะแนนเพิ่มขึ้น ${round1(c.gainScore)} คะแนน (${sg(c.gain)}%)`,
+    down: `คะแนนลดลง ${round1(Math.abs(c.gainScore))} คะแนน (${sg(c.gain)}%) ลองทบทวนบทเรียนอีกครั้ง 💪`,
+    same: 'คะแนนคงเดิม'
+  }[dir];
+  return `<div class="card mt cmpcard"><h3>เปรียบเทียบผลก่อนเรียน - หลังเรียน</h3>
+    <div class="table-wrap"><table class="cmptable"><thead><tr><th>รายการ</th><th>Pre-test</th><th>Post-test</th></tr></thead><tbody>
+      <tr><td>คะแนน</td><td><b>${round1(a.score)} / ${round1(a.max)}</b></td><td><b>${round1(b.score)} / ${round1(b.max)}</b></td></tr>
+      <tr><td>ร้อยละ</td><td>${round1(a.percent)}%</td><td>${round1(b.percent)}%</td></tr>
+      <tr><td>วันที่ทำ</td><td>${fmtDate(a.date, a.time)}</td><td>${fmtDate(b.date, b.time)}</td></tr>
+    </tbody></table></div>
+    <div class="cmpkpi mt"><div><span>คะแนนที่เปลี่ยนแปลง</span><b class="${dir}">${sg(c.gainScore)} คะแนน</b></div><div><span>ร้อยละที่ต่างกัน</span><b class="${dir}">${sg(c.gain)}%</b></div></div>
+    ${cmpBars([{ label: label || '', pre: a.percent, post: b.percent }])}
+    <div class="cmpsum ${dir}">${sum}</div>
+    <div class="muted small center">Pre = ครั้งแรก · Post = ครั้งที่ดีที่สุดของข้อสอบชุดเดียวกัน</div></div>`;
+}
+
 VIEWS['test-result'] = async (el, p) => {
   const r = p.res, st = r.state, c = r.compare;
   const msg = r.percent >= 80 ? 'ยอดเยี่ยม! 🎉' : r.percent >= 60 ? 'ดีมาก 👍' : 'สู้ ๆ ทบทวนแล้วลองใหม่ 💪';
   let next = '';
   if (st) {
-    if (r.kind === 'pre') next = `<div class="notice info mt">ทำ Pre-test เรียบร้อย ✅ ตอนนี้เปิดเนื้อหาบทเรียนให้แล้ว เรียนคำศัพท์ให้ครบทุกข้อ แล้ว <b>Post-test</b> จะปลดล็อกอัตโนมัติ</div>`;
-    else if (st.post.canStart) next = `<div class="notice info mt">ทำได้อีก ${st.post.max - st.post.attempts} ครั้ง คะแนนเปรียบเทียบใช้ <b>ครั้งที่ดีที่สุด</b></div>`;
+    if (r.kind === 'pre') {
+      const todo = [];
+      if (st.learn.total && !st.learn.done) todo.push(`ฟังเสียงคำศัพท์และประโยคให้ครบ ${st.learn.need} ข้อ`);
+      if (st.exercises.done < st.exercises.required) todo.push(`ทำแบบฝึกหัดให้ครบ ${st.exercises.required} รายการ`);
+      next = `<div class="notice info mt">ทำ Pre-test เรียบร้อย ✅ ปลดล็อกเนื้อหาบทเรียนให้แล้ว${st.post.attempts ? '' : todo.length ? ` เมื่อ${todo.join(' และ')} <b>Post-test</b> จะปลดล็อกอัตโนมัติ` : ' และ <b>Post-test</b> พร้อมให้ทำแล้ว'}</div>`;
+    } else if (st.post.canStart) next = `<div class="notice info mt">ทำได้อีก ${st.post.max - st.post.attempts} ครั้ง คะแนนเปรียบเทียบใช้ <b>ครั้งที่ดีที่สุด</b></div>`;
   }
   el.innerHTML = `<div class="practice-stage">
     <div class="card green center"><div class="small" style="opacity:.9">${esc(r.kindLabel)} · ครั้งที่ ${r.no} · <span class="hanzi">${esc(r.lessonTitle)}</span></div>
       <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(r.score)}<span style="font-size:1.4rem"> / ${round1(r.max)}</span></div>
-      <div style="font-size:1.3rem">${round1(r.percent)}% · ${msg}</div><div class="small" style="opacity:.9">ตอบถูก ${r.correct} จาก ${r.count} ข้อ · ใช้เวลา ${fmtDur(r.duration)}</div></div>
-    ${c && c.pre && c.post ? `<div class="card center mt"><h3>เปรียบเทียบก่อน → หลังเรียน</h3>${cmpBars([{ label: r.lessonTitle, pre: c.pre.percent, post: c.post.percent }])}
-      <div>${c.gain > 0 ? `<b style="color:var(--g)">พัฒนาขึ้น +${round1(c.gain)} จุดเปอร์เซ็นต์</b> 🎉` : c.gain < 0 ? `ลดลง ${round1(c.gain)} จุดเปอร์เซ็นต์ ทบทวนแล้วลองทำใหม่นะ 💪` : 'คะแนนเท่าเดิม'}</div>
-      <div class="muted small">Pre = ครั้งแรก · Post = ครั้งที่ดีที่สุด</div></div>` : ''}
+      <div style="font-size:1.3rem">${round1(r.percent)}% · ${msg}</div><div class="small" style="opacity:.9">ตอบถูก ${r.correct} จาก ${r.count} ข้อ · ใช้เวลา ${fmtDur(r.duration)} · ส่งเมื่อ ${fmtDate(r.date, r.time)}</div></div>
+    ${r.kind === 'post' ? cmpBlock(c, r.lessonTitle) : ''}
     ${next}
     <div class="section-title"><h2>${ic('check')} คะแนนรายข้อและเฉลย</h2></div>
-    ${testDetailHtml(r.detail)}
+    ${testDetailHtml(r.detail, r.keyHidden)}
     <div class="row mt" style="justify-content:center">
       <button class="btn" data-act="back">${ic('book')} กลับไปบทเรียน</button>
       ${st && ((r.kind === 'pre' && st.pre.canStart) || (r.kind === 'post' && st.post.canStart)) ? `<button class="btn sec" data-act="startTest" data-kind="${r.kind}" data-id="${esc(r.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>` : ''}
@@ -2338,23 +2505,25 @@ VIEWS.scores = async (el, p, live) => {
   const lessonState = l => {
     const s = l.state;
     if (s.contentLocked) return '<span class="chip warn">ต้องทำ Pre-test</span>';
-    if (s.post.required && s.post.lock === 'need_learn') return `<span class="chip warn">เรียน ${s.learn.learned}/${s.learn.total}</span>`;
-    if (s.post.canStart) return '<span class="chip">พร้อมทำ Post-test</span>';
+    if (s.post.required && s.post.lock === 'need_learn') return `<span class="chip warn">เรียน ${s.learn.learned}/${s.learn.need}</span>`;
+    if (s.post.required && s.post.lock === 'need_exercises') return `<span class="chip warn">แบบฝึกหัด ${s.exercises.done}/${s.exercises.required}</span>`;
+    if (s.post.canStart && !s.post.done) return '<span class="chip">พร้อมทำ Post-test</span>';
     if (s.post.done) return '<span class="chip">เสร็จแล้ว</span>';
     return '<span class="chip grey">–</span>';
   };
+  TS.summary = withTests;
   el.innerHTML = `<div class="section-title"><h2>${ic('chart')} ผลสอบก่อนเรียน - หลังเรียน ของฉัน</h2></div>
     <div class="grid g3">
       <div class="card kpi"><div class="ico">${ic('clip')}</div><div><div class="v">${withTests.filter(l => l.state.pre.done && l.state.pre.required).length}</div><div class="l">บทที่ทำ Pre-test แล้ว</div></div></div>
       <div class="card kpi"><div class="ico">${ic('award')}</div><div><div class="v">${withTests.filter(l => l.state.post.done).length}</div><div class="l">บทที่ทำ Post-test แล้ว</div></div></div>
-      <div class="card kpi"><div class="ico">${ic('chart')}</div><div><div class="v">${avgGain === null ? '–' : (avgGain > 0 ? '+' : '') + avgGain}</div><div class="l">พัฒนาการเฉลี่ย (จุด %)</div></div></div>
+      <div class="card kpi"><div class="ico">${ic('chart')}</div><div><div class="v">${avgGain === null ? '–' : (avgGain > 0 ? '+' : '') + avgGain}</div><div class="l">พัฒนาการเฉลี่ย (%)</div></div></div>
     </div>
     <div class="card mt"><h3>กราฟเปรียบเทียบคะแนนรายบท (%)</h3>${items.some(x => x.pre !== null || x.post !== null) ? cmpBars(items) : '<p class="muted center">ยังไม่มีผลสอบ ลองทำ Pre-test ในบทเรียนได้เลย</p>'}</div>
     <div class="section-title"><h3>${ic('book')} สรุปรายบท</h3></div>
     ${withTests.length ? `<div class="table-wrap"><table><thead><tr><th>บทเรียน</th><th>Pre-test (ครั้งแรก)</th><th>Post-test (ดีที่สุด)</th><th class="num">พัฒนาการ</th><th>ครั้งที่ทำ (Pre / Post)</th><th>สถานะ</th><th></th></tr></thead><tbody>
       ${withTests.map(l => { const s = l.state; return `<tr><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${s.pre.required ? pill(s.pre.first, 'ยังไม่ทำ') : '<span class="muted">ไม่มี</span>'}</td><td>${s.post.required ? pill(s.post.best, 'ยังไม่ทำ') : '<span class="muted">ไม่มี</span>'}</td>
-        <td class="num">${s.compare.gain === null ? '–' : `<b style="color:${s.compare.gain >= 0 ? 'var(--g)' : '#c0392b'}">${s.compare.gain > 0 ? '+' : ''}${s.compare.gain}</b>`}</td>
+        <td class="num">${s.compare.gain === null ? (s.compare.mismatch ? '<span class="muted small">คนละเวอร์ชัน</span>' : '–') : s.compare.gain === 0 ? '<span class="muted small">คะแนนคงเดิม</span>' : `<b style="color:${s.compare.gain > 0 ? 'var(--g)' : '#c0392b'}">${s.compare.gain > 0 ? '+' : ''}${s.compare.gain}%</b>`}${s.compare.gain !== null ? `<br><button class="btn sm sec" data-act="viewCompare" data-id="${esc(l.lessonId)}">ดูผลเทียบ</button>` : ''}</td>
         <td>${s.pre.attempts}/${s.pre.max} · ${s.post.attempts}/${s.post.max}</td><td>${lessonState(l)}</td>
         <td><button class="btn sm sec" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบท</button></td></tr>`; }).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียนที่มีแบบทดสอบ</div>'}
@@ -2365,35 +2534,58 @@ VIEWS.scores = async (el, p, live) => {
         <td><button class="btn sm sec" data-act="viewAttempt" data-id="${esc(h.attemptId)}">ดูเฉลย</button></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีประวัติการทำข้อสอบ</div>'}`;
 };
+ACTIONS.viewCompare = el => {
+  const l = (TS.summary || []).find(x => x.lessonId === el.dataset.id);
+  if (!l) return;
+  openModal(`<div class="modal-head"><h3 class="hanzi">${esc(l.title)}</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>${cmpBlock(l.state.compare, l.titleTh || l.title)}`);
+};
 ACTIONS.viewAttempt = async el => {
   const r = await callA('getTestHistory', [{ attemptId: el.dataset.id }], { text: 'กำลังโหลด...' }).catch(() => null);
   if (!r || !r[0]) return;
   const h = r[0];
   openModal(`<div class="modal-head"><h3>${esc(h.kindLabel)} · ครั้งที่ ${h.no} ${scoreChip(h.percent)}%</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
-    <p><b class="hanzi">${esc(h.lessonTitle)}</b><br><span class="muted small">${fmtDate(h.date, h.time)} · ${round1(h.score)}/${round1(h.max)} คะแนน · ใช้เวลา ${fmtDur(h.duration)}</span></p>${testDetailHtml(h.detail)}`);
+    <p><b class="hanzi">${esc(h.lessonTitle)}</b><br><span class="muted small">${fmtDate(h.date, h.time)} · ${round1(h.score)}/${round1(h.max)} คะแนน · ใช้เวลา ${fmtDur(h.duration)}</span></p>${testDetailHtml(h.detail, h.keyHidden)}`);
 };
 
 /* =====================================================================
    ส่วนที่ 6: ครู - จัดการคลังข้อสอบ (QuestionBank) และรายงานเปรียบเทียบก่อน-หลังเรียน
    ===================================================================== */
-const KIND_OPT = { both: 'ใช้ทั้ง Pre-test และ Post-test', pre: 'เฉพาะ Pre-test (ก่อนเรียน)', post: 'เฉพาะ Post-test (หลังเรียน)' };
 const Q = { lessonId: null, data: null };
+function qInSet(q, all) {
+  if (q.status !== 'active') return false;
+  return q.kind !== 'post' || !all.some(x => x.status === 'active' && x.kind !== 'post');
+}
 
 VIEWS['t-questions'] = async (el, p, live) => {
   const d = await callA('getQuestions', [p.lessonId]);
   if (!live()) return;
   Q.lessonId = p.lessonId; Q.data = d;
-  const sm = d.summary;
+  const s = d.set, qs = d.questions, inSet = qs.filter(q => qInSet(q, qs));
+  const pts = Math.round(inSet.reduce((a, q) => a + Number(q.points), 0) * 100) / 100;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
     <div class="section-title"><h2>${ic('clip')} ข้อสอบ Pre-test / Post-test</h2><div class="grow"></div><button class="btn" data-act="qNew">${ic('plus')} เพิ่มข้อสอบ</button></div>
     <div class="card"><b class="hanzi">${esc(d.lesson.title)}</b> <span class="muted">${esc(d.lesson.titleTh)}</span>
-      <div class="pill-row"><span class="chip">Pre-test: ${sm.pre.count} ข้อ · ${sm.pre.points} คะแนน</span><span class="chip">Post-test: ${sm.post.count} ข้อ · ${sm.post.points} คะแนน</span>
-      ${sm.pre.count ? '<span class="chip warn">บทนี้ล็อกเนื้อหาจนกว่านักเรียนจะทำ Pre-test</span>' : '<span class="chip grey">ยังไม่มี Pre-test จึงไม่ล็อกเนื้อหา</span>'}</div>
-      <p class="muted small">ข้อสอบทุกข้อตรวจและเก็บเฉลยที่เซิร์ฟเวอร์ นักเรียนจะเห็นเฉลยหลังส่งคำตอบเท่านั้น · ลำดับตัวเลือกและคู่จับคู่ถูกสุ่มใหม่ทุกครั้งที่นักเรียนทำ · ข้อที่ซ่อนจะไม่ถูกนำไปสอบ</p></div>
-    ${d.questions.length ? `<div class="table-wrap mt"><table><thead><tr><th class="num">ที่</th><th>ประเภท</th><th>โจทย์</th><th>ใช้กับ</th><th class="num">คะแนน</th><th>เฉลย</th><th>สถานะ</th><th></th></tr></thead><tbody>
-      ${d.questions.map((q, i) => `<tr><td class="num">${i + 1}</td><td>${esc(QTYPE_LABEL[q.type])}</td><td class="wrap-cell hanzi">${esc(q.text)}</td>
-        <td>${q.kind === 'both' ? 'ก่อน+หลัง' : q.kind === 'pre' ? 'ก่อนเรียน' : 'หลังเรียน'}</td><td class="num">${q.points}</td><td class="wrap-cell small">${esc(ansText(q))}</td>
-        <td>${q.status === 'active' ? '<span class="chip">ใช้งาน</span>' : '<span class="chip grey">ซ่อน</span>'}</td>
+      <div class="pill-row"><span class="chip">QuestionSetID: ${esc(s.setId)}</span>
+        ${s.published.count ? `<span class="chip">เผยแพร่แล้ว: เวอร์ชัน ${s.version} · ${s.published.count} ข้อ · ${s.published.points} คะแนน</span><span class="chip warn">บทนี้ล็อกเนื้อหาจนกว่านักเรียนจะทำ Pre-test</span>` : '<span class="chip grey">ยังไม่เผยแพร่ข้อสอบ นักเรียนยังไม่เห็นและเนื้อหาไม่ล็อก</span>'}
+        <span class="chip grey">ฉบับที่กำลังแก้: ${inSet.length} ข้อ · ${pts} คะแนน</span></div>
+      ${s.dirty ? `<div class="notice warn mt">มีการแก้ไขที่ <b>ยังไม่เผยแพร่</b> นักเรียนยังเห็นข้อสอบชุดเดิม กด "ดูตัวอย่างและเผยแพร่" เมื่อพร้อม ${s.results ? '<br>นักเรียนที่ทำ Pre-test ไปแล้วจะได้ทำ Post-test ด้วยข้อสอบเวอร์ชันเดิมของตนเอง นักเรียนใหม่จะได้เวอร์ชันใหม่' : ''}</div>` : s.published.count ? '<div class="notice info mt small">ข้อสอบที่นักเรียนเห็นตรงกับรายการด้านล่างแล้ว</div>' : ''}
+      <div class="row mt"><button class="btn ${s.dirty ? '' : 'sec'}" data-act="qPreview">${ic('check')} ${s.dirty ? 'ดูตัวอย่างและเผยแพร่' : 'ดูตัวอย่างข้อสอบ'}</button></div>
+      <p class="muted small">Pre-test และ Post-test ใช้ข้อสอบชุดเดียวกัน ลำดับข้อและตัวเลือกเหมือนกันทุกครั้ง (ไม่สุ่ม) · เฉลยเก็บและตรวจที่เซิร์ฟเวอร์ · ข้อที่ซ่อนจะไม่อยู่ในชุด</p></div>
+    <form class="card mt" id="tcForm" data-submit="tcSave" autocomplete="off"><h3 style="margin-top:0">${ic('edit')} ตั้งค่าแบบทดสอบและเกณฑ์ปลดล็อก Post-test</h3>
+      <div class="field-row"><div><label>QuestionSetID</label><input name="setId" maxlength="40" required value="${esc(s.setId)}" placeholder="เช่น Q001"></div>
+        <div><label>ชื่อชุดข้อสอบ (ไม่บังคับ)</label><input name="name" maxlength="150" value="${esc(s.name)}"></div>
+        <div><label>เวลาทำข้อสอบ (นาที, 0 = ไม่จำกัด)</label><input name="timeLimitMin" type="number" min="0" max="240" step="1" value="${s.timeLimitMin}"></div></div>
+      <label class="mt">คำอธิบายแบบทดสอบ (แสดงให้นักเรียนก่อนเริ่มทำ)</label><textarea name="description" rows="2" maxlength="500">${esc(s.description)}</textarea>
+      <div class="field-row mt"><div><label>ต้องฟังคำศัพท์และประโยคอย่างน้อย (%)</label><input name="learnPercent" type="number" min="0" max="100" step="1" value="${s.learnPercent}"></div>
+        <div><label>จำนวนแบบฝึกหัดที่ต้องทำก่อน Post-test (0 = ไม่บังคับ)</label><input name="requiredExercises" type="number" min="0" max="100" step="1" value="${s.requiredExercises}"><div class="muted small">ตอนนี้บทนี้มีแบบฝึกหัดให้ทำ ${s.availableExercises} รายการ (ฝึกอ่านคำศัพท์ ฝึกอ่านประโยค ทดสอบท้ายบท และแบบฝึกหัดที่เผยแพร่แล้ว)</div></div></div>
+      <label class="opt mt"><input type="checkbox" name="showKeyAfterPre" ${s.showKeyAfterPre ? 'checked' : ''}><span>ให้นักเรียนดูเฉลยรายข้อได้ทันทีหลังทำ Pre-test <span class="muted small">(ถ้าไม่ติ๊ก เฉลยจะเปิดหลังทำ Post-test เพราะเป็นข้อสอบชุดเดียวกัน)</span></span></label>
+      <div class="row mt" style="justify-content:flex-end"><button class="btn" type="submit">${ic('check')} บันทึกการตั้งค่า</button></div></form>
+    ${qs.length ? `<div class="table-wrap mt"><table><thead><tr><th class="num">ที่</th><th>ลำดับ</th><th>ประเภท</th><th>โจทย์</th><th class="num">คะแนน</th><th>เฉลย</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${qs.map((q, i) => `<tr><td class="num">${i + 1}</td>
+        <td><div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm sec" data-act="qMove" data-i="${i}" data-d="-1" aria-label="เลื่อนข้อ ${i + 1} ขึ้น" ${i ? '' : 'disabled'}>▲</button><button class="btn sm sec" data-act="qMove" data-i="${i}" data-d="1" aria-label="เลื่อนข้อ ${i + 1} ลง" ${i < qs.length - 1 ? '' : 'disabled'}>▼</button></div></td>
+        <td>${esc(QTYPE_LABEL[q.type])}</td><td class="wrap-cell hanzi">${esc(q.text)}</td>
+        <td class="num">${q.points}</td><td class="wrap-cell small">${esc(ansText(q))}</td>
+        <td>${q.status !== 'active' ? '<span class="chip grey">ซ่อน</span>' : qInSet(q, qs) ? '<span class="chip">อยู่ในชุด</span>' : '<span class="chip warn" title="ข้อนี้เคยตั้งไว้เป็นเฉพาะ Post-test เปิดแก้ไขแล้วกดบันทึกเพื่อรวมเข้าชุด">ไม่อยู่ในชุด (เดิมเฉพาะ Post)</span>'}</td>
         <td><div class="row"><button class="btn sm sec" data-act="qEdit" data-id="${esc(q.questionId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="qDel" data-id="${esc(q.questionId)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted mt">ยังไม่มีข้อสอบ กด "เพิ่มข้อสอบ" ได้เลย (ทำได้ 4 แบบ: ปรนัย เติมคำ จับคู่ ถูก/ผิด)</div>'}`;
 };
@@ -2405,7 +2597,42 @@ function ansText(q) {
 }
 ACTIONS.qBack = () => go('t-questions', { lessonId: Q.lessonId }, false);
 ACTIONS.questions = el => go('t-questions', { lessonId: el.dataset.id });
-
+FORMS.tcSave = async f => {
+  const payload = { lessonId: Q.lessonId, setId: f.setId.value.trim(), name: f.elements.name.value, description: f.description.value,
+    timeLimitMin: f.timeLimitMin.value, learnPercent: f.learnPercent.value, requiredExercises: f.requiredExercises.value, showKeyAfterPre: f.showKeyAfterPre.checked };
+  const r = await callA('saveTestConfig', [payload], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (!r) return;
+  toast('บันทึกการตั้งค่าแล้ว', 'ok'); render();
+};
+ACTIONS.qMove = async el => {
+  const ids = Q.data.questions.map(q => q.questionId), i = +el.dataset.i, j = i + Number(el.dataset.d);
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const y = window.scrollY;
+  const r = await callA('reorderQuestions', [{ lessonId: Q.lessonId, ids }], { text: 'กำลังจัดลำดับ...' }).catch(() => null);
+  if (!r) return;
+  await render(); window.scrollTo(0, y);
+};
+ACTIONS.qPreview = () => {
+  const s = Q.data.set, qs = Q.data.questions.filter(q => qInSet(q, Q.data.questions)).slice(0, 60);
+  const pts = Math.round(qs.reduce((a, q) => a + Number(q.points), 0) * 100) / 100;
+  const body = q => {
+    if (q.type === 'mcq') return q.options.map((o, k) => `<div class="opt" style="cursor:default${k === q.answer ? ';border-color:var(--g);background:var(--g-light)' : ''}"><span class="lt">${LETTERS[k]}.</span><span class="hanzi">${esc(o)}</span>${k === q.answer ? '<b style="margin-left:auto">✓ เฉลย</b>' : ''}</div>`).join('');
+    if (q.type === 'match') return q.options.map(o => `<div class="matchrow"><div class="lhs hanzi">${esc(o.l)}</div><div class="keybox" style="margin:0">${esc(o.r)}</div></div>`).join('') + '<div class="muted small mt">นักเรียนจะเลือกคู่จากรายการฝั่งขวาที่เรียงตามตัวอักษร</div>';
+    return `<div class="keybox">เฉลย: <b class="hanzi">${esc(ansText(q))}</b></div>`;
+  };
+  openModal(`<div class="modal-head"><h3>ตัวอย่างข้อสอบ · ${esc(s.setId)}</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
+    <p class="muted small">${qs.length} ข้อ · ${pts} คะแนน · ${testTimeTxt(s.timeLimitMin * 60)} · Pre-test และ Post-test จะเห็นข้อและลำดับตามนี้</p>
+    ${qs.length ? qs.map((q, i) => `<div class="qcard"><span class="chip grey">${QTYPE_LABEL[q.type]} · ${q.points} คะแนน</span>
+      <div class="mt"><span class="qn">${i + 1}</span><span class="qt hanzi">${esc(q.text)}</span></div><div class="mt">${body(q)}</div></div>`).join('') : '<div class="notice warn">ไม่มีข้อที่เปิดใช้งาน ถ้าเผยแพร่ บทนี้จะไม่มี Pre-test / Post-test สำหรับนักเรียนใหม่</div>'}
+    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ปิด</button>
+      ${s.dirty ? `<button class="btn" data-act="qPublish">${ic('check')} เผยแพร่เป็นเวอร์ชันใหม่</button>` : ''}</div>`);
+};
+ACTIONS.qPublish = async () => {
+  const r = await callA('publishTest', [{ lessonId: Q.lessonId }], { text: 'กำลังเผยแพร่...' }).catch(() => null);
+  if (!r) return;
+  closeModal(); toast(r.changed ? `เผยแพร่ข้อสอบเวอร์ชัน ${r.version} แล้ว` : 'ไม่มีอะไรเปลี่ยนจากเวอร์ชันที่เผยแพร่อยู่', 'ok', 5000); render();
+};
 /* ---------- ฟอร์มเพิ่ม/แก้ไขข้อสอบ ---------- */
 let QF = null;
 function blankQ(type) {
@@ -2423,7 +2650,7 @@ ACTIONS.qEdit = el => {
 };
 function syncQF() {
   const f = $('#qForm'); if (!f) return;
-  QF.kind = f.kind.value; QF.text = f.text.value; QF.points = f.points.value; QF.expl = f.expl.value; QF.status = f.status.value;
+  QF.text = f.text.value; QF.points = f.points.value; QF.expl = f.expl.value; QF.status = f.status.value;
   if (QF.type === 'mcq') {
     QF.options = [0, 1, 2, 3].map(i => f['o' + i].value);
     const c = f.querySelector('input[name=correct]:checked'); QF.answer = c ? Number(c.value) : -1;
@@ -2453,8 +2680,7 @@ function drawQForm() {
   openModal(`<div class="modal-head"><h3>${q.id ? 'แก้ไขข้อสอบ' : 'เพิ่มข้อสอบ'}</h3><button class="iconbtn" style="background:var(--g-light);color:var(--g-dark)" data-act="closeModal" aria-label="ปิด">${ic('x')}</button></div>
     <form id="qForm" data-submit="qSave" autocomplete="off">
       <label>ประเภทข้อสอบ</label><div class="row">${Object.keys(QTYPE_LABEL).map(k => `<button type="button" class="btn sm ${q.type === k ? '' : 'sec'}" data-act="qType" data-t="${k}">${esc(QTYPE_LABEL[k])}</button>`).join('')}</div>
-      <div class="field-row mt"><div><label>ใช้กับ</label><select name="kind">${Object.keys(KIND_OPT).map(k => `<option value="${k}" ${q.kind === k ? 'selected' : ''}>${KIND_OPT[k]}</option>`).join('')}</select></div>
-        <div><label>คะแนนข้อนี้ (0.5–100)</label><input name="points" type="number" min="0.5" max="100" step="0.5" value="${esc(q.points)}" required></div>
+      <div class="field-row mt"><div><label>คะแนนข้อนี้ (0.5–100)</label><input name="points" type="number" min="0.5" max="100" step="0.5" value="${esc(q.points)}" required></div>
         <div><label>สถานะ</label><select name="status"><option value="active" ${q.status === 'active' ? 'selected' : ''}>ใช้งาน</option><option value="hidden" ${q.status === 'hidden' ? 'selected' : ''}>ซ่อน (ไม่นำไปสอบ)</option></select></div></div>
       <label class="mt">โจทย์</label><textarea name="text" rows="2" maxlength="300" required placeholder="พิมพ์โจทย์ เช่น 「雨伞」 แปลว่าอะไร">${esc(q.text)}</textarea>
       <div class="mt">${body}</div>
@@ -2468,18 +2694,18 @@ ACTIONS.qPairDel = el => { syncQF(); if (QF.options.length > 2) QF.options.splic
 FORMS.qSave = async () => {
   syncQF();
   const q = QF;
-  const payload = { lessonId: Q.lessonId, questionId: q.id, type: q.type, kind: q.kind, text: q.text, points: q.points, explanation: q.expl, status: q.status, order: q.order,
+  const payload = { lessonId: Q.lessonId, questionId: q.id, type: q.type, kind: 'both', text: q.text, points: q.points, explanation: q.expl, status: q.status, order: q.order,
     options: q.options, answer: q.answer };
   if (q.type === 'fill') payload.answer = q.answer.map(s => s.trim()).filter(Boolean);
   const r = await callA('saveQuestion', [payload], { text: 'กำลังบันทึก...' }).catch(() => null);
   if (!r) return;
-  closeModal(); toast('บันทึกข้อสอบแล้ว', 'ok'); render();
+  closeModal(); toast('บันทึกข้อสอบแล้ว (กด "ดูตัวอย่างและเผยแพร่" เมื่อพร้อมให้นักเรียนเห็น)', 'ok', 6000); render();
 };
 ACTIONS.qDel = async el => {
   const q = Q.data.questions.find(x => x.questionId === el.dataset.id);
   if (!q || !(await confirmBox('ลบข้อสอบ', `ลบข้อ "${q.text.slice(0, 60)}" ถาวร? (ผลสอบที่นักเรียนทำไปแล้วจะยังอยู่ในประวัติ) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
   const r = await callA('deleteQuestion', [el.dataset.id], { text: 'กำลังลบ...' }).catch(() => null);
-  if (r) { toast('ลบข้อสอบแล้ว', 'ok'); render(); }
+  if (r) { toast('ลบข้อสอบแล้ว (มีผลกับนักเรียนเมื่อกดเผยแพร่)', 'ok', 6000); render(); }
 };
 
 /* ---------- รายงานเปรียบเทียบคะแนนก่อน-หลังเรียน ---------- */
@@ -2533,8 +2759,8 @@ function drawPrePost() {
       <button class="btn sec sm" data-act="tExport" data-type="prepost" data-fmt="csv">${ic('download')} สรุป CSV</button>
       <button class="btn sec sm" data-act="tExport" data-type="prepost" data-fmt="xls">${ic('download')} สรุป Excel</button>
       <button class="btn sec sm" data-act="tExport" data-type="testattempts" data-fmt="csv">${ic('download')} ประวัติทุกครั้ง CSV</button></div></div>
-    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('รหัส', 'pp', 'studentId')}${th('ชื่อ-นามสกุล', 'pp', 'fullName')}${th('ชั้น', 'pp', 'grade')}${th('ห้อง', 'pp', 'room')}${th('บทเรียน', 'pp', 'lessonLabel')}${th('Pre %', 'pp', 'prePercent', 'num')}${th('Post %', 'pp', 'postPercent', 'num')}${th('ผลต่าง', 'pp', 'gain', 'num')}${th('ครั้ง (Pre/Post)', 'pp', 'postCount', 'num')}</tr></thead><tbody>
-      ${rows.map(r => `<tr class="click" data-act="ppStudent" data-sid="${esc(r.studentId)}" data-lid="${esc(r.lessonId)}"><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="hanzi">${esc(r.lessonLabel)}</td><td class="num">${r.prePercent === null ? '<span class="muted">ยังไม่ทำ</span>' : scoreChip(r.prePercent)}</td><td class="num">${r.postPercent === null ? '<span class="muted">ยังไม่ทำ</span>' : scoreChip(r.postPercent)}</td><td class="num">${gainChip(r.gain)}</td><td class="num">${r.preCount} / ${r.postCount}</td></tr>`).join('')}</tbody></table></div>`
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr>${th('รหัส', 'pp', 'studentId')}${th('ชื่อ-นามสกุล', 'pp', 'fullName')}${th('ชั้น', 'pp', 'grade')}${th('ห้อง', 'pp', 'room')}${th('บทเรียน', 'pp', 'lessonLabel')}${th('Pre คะแนน', 'pp', 'preScore', 'num')}${th('Post คะแนน', 'pp', 'postScore', 'num')}${th('Pre %', 'pp', 'prePercent', 'num')}${th('Post %', 'pp', 'postPercent', 'num')}${th('ผลต่าง %', 'pp', 'gain', 'num')}<th>ชุดข้อสอบ</th>${th('ครั้ง (Pre/Post)', 'pp', 'postCount', 'num')}</tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-act="ppStudent" data-sid="${esc(r.studentId)}" data-lid="${esc(r.lessonId)}"><td>${esc(r.studentId)}</td><td>${esc(r.fullName)}</td><td>${esc(r.grade)}</td><td>${esc(r.room)}</td><td class="hanzi">${esc(r.lessonLabel)}</td><td class="num">${r.prePercent === null ? '–' : round1(r.preScore) + '/' + round1(r.preMax)}</td><td class="num">${r.postPercent === null ? '–' : round1(r.postScore) + '/' + round1(r.postMax)}</td><td class="num">${r.prePercent === null ? '<span class="muted">ยังไม่ทำ</span>' : scoreChip(r.prePercent)}</td><td class="num">${r.postPercent === null ? '<span class="muted">ยังไม่ทำ</span>' : scoreChip(r.postPercent)}</td><td class="num">${r.mismatch ? '<span class="chip warn">คนละเวอร์ชัน</span>' : gainChip(r.gain)}</td><td class="small">${r.setId ? esc(r.setId) + ' v' + r.version : '–'}</td><td class="num">${r.preCount} / ${r.postCount}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีข้อมูลแบบทดสอบก่อน/หลังเรียน</div>'}
     <p class="muted small mt">กดที่แถวเพื่อดูประวัติการทำข้อสอบทุกครั้งของนักเรียนคนนั้น · ถ้าต้องให้นักเรียนทำ Pre-test ใหม่ ให้ลบแถวนั้นในชีต PreTest (หรือเพิ่มค่า PRETEST_MAX_ATTEMPTS ในชีต Settings)</p>`;
 }
@@ -4899,6 +5125,19 @@ function vocCard(v) {
 }
 ACTIONS.vcMore = () => { VC.shown += 60; if (VC.draw) VC.draw(); };
 const VLRN = { pending: {}, timer: null };
+async function vocFlush() {
+  const batch = VLRN.pending; VLRN.pending = {};
+  for (const k of Object.keys(batch)) {
+    try {
+      const r = await callA('markLearned', [{ lessonId: k, keys: batch[k] }], { silent: true });
+      SO.data = null;
+      if (r.deferred && r.deferred.length) {
+        (VLRN.pending[k] = VLRN.pending[k] || []).push(...r.deferred);
+        clearTimeout(VLRN.timer); VLRN.timer = setTimeout(vocFlush, 1700);
+      }
+    } catch (e) { const it = VC.data.items; batch[k].forEach(key => { const x = it.find(y => y.lessonId === k && 'v:' + y.id === key); if (x) x.learned = false; }); }
+  }
+}
 ACTIONS.vocListen = async el => {
   const lid = el.dataset.lid, id = el.dataset.id;
   const v = VC.data && VC.data.items.find(x => x.lessonId === lid && x.id === id);
@@ -4908,11 +5147,7 @@ ACTIONS.vocListen = async el => {
     const card = el.closest('.vcard'); if (card) $('.learnedchip', card).classList.remove('hidden');
     (VLRN.pending[lid] = VLRN.pending[lid] || []).push('v:' + id);
     clearTimeout(VLRN.timer);
-    VLRN.timer = setTimeout(async () => {
-      const batch = VLRN.pending; VLRN.pending = {};
-      for (const k of Object.keys(batch)) { try { await callA('markLearned', [{ lessonId: k, keys: batch[k] }], { silent: true }); SO.data = null; } catch (e) { const it = VC.data.items; batch[k].forEach(key => { const x = it.find(y => y.lessonId === k && 'v:' + y.id === key); if (x) x.learned = false; }); } }
-    }, 700);
-  }
+    VLRN.timer = setTimeout(vocFlush, 700);  }
   await TTS.speak(v.hanzi, v.audioId);
 };
 ACTIONS.vocPractice = el => go('charread', { lessonId: el.dataset.lid, itemKey: 'v:' + el.dataset.id });
