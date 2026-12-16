@@ -279,6 +279,17 @@ td.num,th.num{text-align:right}
 .xs-group{margin-top:14px}
 .xs-gtitle{margin:0 0 8px;font-size:1.05rem}
 .xscard{display:flex;flex-direction:column;gap:6px}
+.txord{display:flex;align-items:center;gap:6px}
+.txord b{min-width:1.4em;text-align:center}
+.xw-head{display:flex;flex-direction:column;gap:8px}
+.xw-head p{margin:0}
+.xw-lesson{overflow-wrap:anywhere}
+.xw-start{width:100%;max-width:420px}
+.xw-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.xw-row.cur{border-color:var(--g);box-shadow:0 0 0 2px var(--g-light)}
+.xw-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.xw-range{font-size:1.1rem;color:var(--g-dark)}
+.xw-row .ex-nums{display:flex;flex-wrap:wrap;gap:4px 16px}
 .xscard h3{margin:0;overflow-wrap:anywhere}
 .xs-desc{margin:0;overflow-wrap:anywhere}
 .xs-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}
@@ -1352,7 +1363,7 @@ const LESSON_TABS = [
   } },
   { id: 'lesson', icon: 'book', th: 'บทเรียน', sub: 'Lessons', status: d => ltLearn(d, 's', d.sentences) || { k: 'info', label: 'เนื้อหาบทเรียน' } },
   { id: 'vocab', icon: 'vocab', th: 'คำศัพท์', sub: 'Vocabulary', status: d => ltLearn(d, 'v', d.vocabulary) || { k: 'none' } },
-  { id: 'exercises', icon: 'mic', th: 'แบบฝึกหัด', sub: 'Exercises', status: d => {
+  { id: 'exercises', icon: 'clip', th: 'แบบฝึกหัด', sub: 'Exercises', status: d => {
     if (d.locked || (d.videoGate && d.videoGate.locked)) return { k: 'locked' };
     const st = ltExTypes(d).map(t => (d.activity.exercises[t] || {}).status || 'notdone').concat((d.activity.sets || []).map(x => x.status));
     if (!st.length) return { k: 'none' };
@@ -1515,7 +1526,7 @@ VIEWS.lesson = async (el, p, live) => {
     panels.more = (links.length || files.length || vids.length) ? `
       ${links.length ? `<div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้</h2></div><div class="linkgrid">${links.map(x => linkCard(x, false)).join('')}</div>` : ''}
       ${vids.length ? `<div class="section-title"><h2>${ic('play')} วิดีโอประกอบบทเรียน</h2></div>
-        ${vGate.locked ? '<div class="notice warn small">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัดอ่านออกเสียง</div>' : ''}
+        ${vGate.locked ? '<div class="notice warn small">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัด</div>' : ''}
         <div class="grid g2 mt">${vids.map(videoCard).join('')}</div>` : ''}
       ${files.length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div><div class="docgrid">${files.map(f => docCard(f, false)).join('')}</div>` : ''}`
       : empty('globe', 'บทนี้ยังไม่มีแหล่งเรียนรู้เพิ่มเติม');
@@ -1528,7 +1539,7 @@ VIEWS.lesson = async (el, p, live) => {
   if (!LESSON_TABS.some(t => t.id === cur)) cur = st.pre.required && !st.pre.done ? 'pre' : 'lesson';
   LT[lid] = cur;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
-    <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(L.title)}</h2><div>${esc(L.titleTh)}</div>
+    <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(xsName(L.title))}</h2><div>${esc(xsName(L.titleTh))}</div>
       <div class="ltprog" id="ltprog">${ltProgInner(d)}</div></div>
     <div class="ltabs" id="ltabs" role="tablist" aria-label="เมนูบทเรียน">${LESSON_TABS.map(t => ltTabHtml(t, d, cur)).join('')}</div>
     <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
@@ -1643,8 +1654,8 @@ function drawPractice() {
   const answered = !!P.results[it.key];
   el.innerHTML = `<div class="practice-stage">
     <div class="row between"><button class="btn sec sm" data-act="exitPractice">${ic('left')} ออก</button>
-      <span class="chip">${P.retry ? 'ฝึกซ้ำข้อที่ผิด · ' : ''}${esc(d.typeLabel)} · ${esc(d.lesson.titleTh || d.lesson.title)}${S.lessonData && S.lessonData.lesson.lessonId === d.lesson.lessonId && S.lessonData.lesson.hsk ? ' · HSK ' + esc(S.lessonData.lesson.hsk) : ''}</span>${isTest ? '' : speedButtons()}</div>
-    <div class="row between small mt"><span>ทำแล้ว ${nAns} / ${n} ข้อ</span><span>ข้อที่ ${P.idx + 1}</span></div>
+      <span class="chip">${P.retry ? 'ฝึกซ้ำข้อที่ผิด · ' : ''}${esc(xsName(d.lesson.titleTh || d.lesson.title) || 'แบบฝึกหัด')}${S.lessonData && S.lessonData.lesson.lessonId === d.lesson.lessonId && S.lessonData.lesson.hsk ? ' · HSK ' + esc(S.lessonData.lesson.hsk) : ''}</span>${isTest ? '' : speedButtons()}</div>
+    <div class="row between small mt"><span>ทำแล้ว ${nAns} / ${n} ข้อ</span><span>ข้อที่ ${(P.retry || isTest ? 0 : XW_OFF[d.lesson.lessonId + '|' + d.type] || 0) + P.idx + 1}</span></div>
     <div class="progress"><i style="width:${nAns / n * 100}%"></i></div>
     <div class="dots">${P.items.map((x, i) => `<i class="${i === P.idx ? 'cur' : P.results[x.key] ? 'done' : ''}"></i>`).join('')}</div>
     <div class="card center">
@@ -1841,7 +1852,7 @@ VIEWS.result = async (el, p) => {
   const wrongKeys = s.type === 'test' ? [] : (s.items || []).filter(itemWrong).map(i => i.key);
   const cls = s.total >= 80 ? 'ยอดเยี่ยม! 🎉' : s.total >= 60 ? 'ดีมาก ฝึกต่ออีกนิด 👍' : 'สู้ ๆ ลองฝึกซ้ำอีกครั้ง 💪';
   el.innerHTML = `<div class="practice-stage">
-    <div class="card green center"><div class="small" style="opacity:.9">${esc(s.typeLabel)} · <span class="hanzi">${esc(s.lessonTitle)}</span></div>
+    <div class="card green center"><div class="small" style="opacity:.9">แบบฝึกหัด · <span class="hanzi">${esc(xsName(s.lessonTitle))}</span></div>
       <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(s.total)}<span style="font-size:1.4rem"> /100</span></div>
       <div>${cls}</div><div class="small" style="opacity:.9">คิดเป็น ${round1(s.scaled)} / ${s.maxScore} คะแนนของบทเรียน</div></div>
     <div class="grid g3 mt">
@@ -1865,7 +1876,7 @@ VIEWS.history = async (el, p, live) => {
   if (!live()) return;
   el.innerHTML = `<div class="section-title"><h2>${ic('award')} ประวัติการฝึกอ่านและคะแนนของฉัน</h2></div>
     ${h.length ? h.map(s => `<details class="card flat mb"><summary class="row between" style="cursor:pointer">
-      <span><b class="hanzi">${esc(s.lessonTitle)}</b> · ${esc(s.typeLabel)}<br><span class="muted small">${fmtDate(s.date, s.start)} · ใช้เวลา ${fmtDur(s.duration)} · ฝึก ${s.practiceCount} ครั้ง</span></span>
+      <span><b class="hanzi">${esc(xsName(s.lessonTitle) || 'แบบฝึกหัด')}</b><br><span class="muted small">${fmtDate(s.date, s.start)} · ใช้เวลา ${fmtDur(s.duration)} · ฝึก ${s.practiceCount} ครั้ง</span></span>
       <span>${scoreChip(s.total)} <span class="muted small">/100</span></span></summary><div class="mt">${scoreDetailHtml(s)}</div></details>`).join('')
       : '<div class="card center muted">ยังไม่มีประวัติ</div>'}
     <div class="section-title"><h3>${ic('mic')} ไฟล์เสียงล่าสุดของฉัน</h3></div>
@@ -2291,7 +2302,7 @@ VIEWS.test = async (el, p, live) => {
       <div class="small mt" style="opacity:.92">${d.questions.length} ข้อ · ${d.totalPoints} คะแนน · ครั้งที่ ${d.attemptNo} จากที่ทำได้ ${d.maxAttempts} ครั้ง</div></div>
     <div class="qprog"><div class="row between small"><span id="qcount">ตอบแล้ว 0 / ${d.questions.length} ข้อ</span>${timed ? '<span class="chip warn" id="qtimer" role="timer"></span>' : '<span class="muted">ตอบให้ครบทุกข้อแล้วกดส่ง</span>'}</div><div class="progress"><i id="qbar" style="width:0%"></i></div></div>
     <form id="testForm" data-submit="submitTest" autocomplete="off" novalidate>
-      ${d.questions.map((q, i) => `<div class="qcard" data-i="${i}"><div class="row between"><span class="chip grey">${QTYPE_LABEL[q.type]} · ${q.points} คะแนน</span></div>
+      ${d.questions.map((q, i) => `<div class="qcard" data-i="${i}"><div class="row between"><span class="chip grey">${q.points} คะแนน</span></div>
         <div class="mt"><span class="qn">${i + 1}</span><span class="qt hanzi">${esc(q.text)}</span></div>
         <div class="mt">${qBody(q, i)}</div></div>`).join('')}
       <div class="row mt" style="justify-content:center"><button class="btn lg" type="submit">${ic('check')} ส่งคำตอบ</button></div>
@@ -2426,7 +2437,7 @@ function testDetailHtml(detail, keyHidden) {
     } else {
       body = `<div>คำตอบของคุณ: <b class="hanzi">${esc(d.given || '– (ไม่ได้ตอบ)')}</b></div>${d.ok ? '' : `<div class="keybox">เฉลย: <b class="hanzi">${esc(d.correct)}</b></div>`}`;
     }
-    return `<div class="qcard ${cls}"><div class="row between"><span><span class="qn">${i + 1}</span><span class="chip grey">${QTYPE_LABEL[d.type]}</span></span>
+    return `<div class="qcard ${cls}"><div class="row between"><span><span class="qn">${i + 1}</span>${S.role === 'teacher' ? `<span class="chip grey">${QTYPE_LABEL[d.type]}</span>` : ''}</span>
       <span><b>${mark}</b> · ได้ <b>${round1(d.earned)}</b> / ${round1(d.points)} คะแนน</span></div>
       <div class="mt qt hanzi">${esc(d.text)}</div><div class="mt">${body}</div>
       ${d.explanation ? `<div class="small muted mt">💡 ${esc(d.explanation)}</div>` : ''}</div>`;
@@ -5034,8 +5045,8 @@ VIEWS.home = async (el, p, live) => {
 
   <div class="section-title"><h2>${ic('clock')} ประวัติการเรียนล่าสุด</h2><div class="grow"></div>
     <button class="btn sec sm" data-act="nav" data-v="history">ดูทั้งหมด</button><button class="btn sec sm" data-act="nav" data-v="scores">ผลสอบก่อน-หลังเรียน</button><button class="btn sec sm" data-act="nav" data-v="rc-hist">ผลอ่านรายตัวอักษร</button></div>
-  ${d.recent.length ? `<div class="table-wrap"><table><thead><tr><th>วันที่</th><th>บทเรียน</th><th>แบบฝึกหัด</th><th class="num">คะแนน</th><th>เวลาที่ใช้</th></tr></thead><tbody>${d.recent.map(r =>
-    `<tr><td>${fmtDate(r.date, r.start)}</td><td class="wrap-cell hanzi">${esc(r.lessonTitle)}</td><td>${esc(r.typeLabel)}</td><td class="num">${scoreChip(r.total)}</td><td>${fmtDur(r.duration)}</td></tr>`).join('')}</tbody></table></div>`
+  ${d.recent.length ? `<div class="table-wrap"><table><thead><tr><th>วันที่</th><th>บทเรียน</th><th class="num">คะแนน</th><th>เวลาที่ใช้</th></tr></thead><tbody>${d.recent.map(r =>
+    `<tr><td>${fmtDate(r.date, r.start)}</td><td class="wrap-cell hanzi">${esc(xsName(r.lessonTitle))}</td><td class="num">${scoreChip(r.total)}</td><td>${fmtDur(r.duration)}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="card center muted">ยังไม่มีประวัติการเรียน กด "เริ่มเรียน" ได้เลย!</div>`}`;
   const q = $('#dashQ', el), res = $('#dashRes', el);
   const run = debounce(async () => {
@@ -5163,9 +5174,9 @@ VIEWS.exercises = async (el, p, live) => {
     $('#exList', el).innerHTML = ls.length ? ls.map(exLesson).join('') : '<div class="card center muted">ยังไม่มีบทเรียนที่เผยแพร่</div>';
   };
   el.innerHTML = `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด <span class="muted small">Exercises · 练习</span></h2></div>
-    <div class="card"><label for="exLesson"><b>เลือกบทเรียน</b></label><select id="exLesson"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === EX.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
+    <div class="card"><label for="exLesson"><b>เลือกบทเรียน</b></label><select id="exLesson"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === EX.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(xsName(l.titleTh || l.title))}</option>`).join('')}</select>
       <div class="exlegend mt" aria-label="ความหมายของสถานะ">${['notdone', 'doing', 'done', 'passed', 'retry'].map(k => `<span class="chip ${ST_CLASS[k]}">${{ notdone: 'ยังไม่ทำ', doing: 'กำลังทำ', done: 'ทำแล้ว', passed: 'ผ่านเกณฑ์', retry: 'ต้องฝึกเพิ่มเติม' }[k]}</span>`).join('')}</div>
-      <p class="muted small" style="margin:8px 0 0">ผ่านเกณฑ์ = คะแนนสูงสุดตั้งแต่ ${d.passPercent}% ขึ้นไป · ต่ำกว่านี้แสดง "ต้องฝึกเพิ่มเติม" (Pre-test เป็นการวัดพื้นฐาน จึงแสดงเพียง "ทำแล้ว") · "กำลังทำ" = เริ่มแล้วแต่ยังทำไม่ครบ · แบบฝึกหัดไวยากรณ์ยังไม่เปิดให้ใช้งานในระบบนี้</p></div>
+      <p class="muted small" style="margin:8px 0 0">ผ่านเกณฑ์ = คะแนนสูงสุดตั้งแต่ ${d.passPercent}% ขึ้นไป · ต่ำกว่านี้แสดง "ต้องฝึกเพิ่มเติม" (Pre-test เป็นการวัดพื้นฐาน จึงแสดงเพียง "ทำแล้ว") · "กำลังทำ" = เริ่มแล้วแต่ยังทำไม่ครบ</p></div>
     <div id="exList" class="mt"></div>`;
   $('#exLesson', el).addEventListener('change', e => { EX.lessonId = e.target.value; draw(); });
   draw();
@@ -5175,16 +5186,21 @@ function exRow(l, e) {
   let act = '';
   if (e.lock) act = `<span class="chip warn">🔒 ${esc(e.lock)}</span>`;
   else if (e.act && e.act.t === 'test') act = `<button class="btn sm" data-act="startTest" data-kind="${e.act.kind}" data-id="${esc(l.lessonId)}">${ic('clip')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
-  else if (e.act && e.act.t === 'ex') act = `<button class="btn sm" data-act="startEx" data-type="${e.act.type}" data-id="${esc(l.lessonId)}">${ic('mic')} ${e.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำ'}</button>`;
+  else if (e.act && e.act.t === 'ex') act = `<button class="btn sm" data-act="startEx" data-type="${e.act.type}" data-id="${esc(l.lessonId)}">${ic('edit')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'set') act = `<button class="btn sm" data-act="xsOpen" data-id="${esc(e.act.setId)}">${ic('edit')} ${e.status === 'doing' ? 'ทำต่อ' : e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'video') act = `<button class="btn sm" data-act="vWatch" data-id="${esc(e.act.videoId)}">${ic('play')} ${e.status === 'passed' ? 'ดูทบทวน' : (e.status === 'doing' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ')}</button>`;
-  return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.label)}</b><div class="muted small">${esc(e.note || '')}</div></div>
+  return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.kind === 'set' ? 'แบบฝึกหัดที่ ' + e.no + (xsName(e.label) ? ': ' + xsName(e.label) : '') : e.label)}</b><div class="muted small">${esc(e.note || '')}</div></div>
     <span class="chip ${ST_CLASS[e.status]} ex-st">${esc(e.statusLabel)}</span>
     <div class="ex-nums"><span>ล่าสุด <b>${pctTxt(e.latest)}</b></span><span>สูงสุด <b>${pctTxt(e.best)}</b></span><span>ทำแล้ว <b>${e.attempts}</b> ${e.kind === 'video' ? 'วิดีโอ' : 'ครั้ง'}</span></div>
     <div class="ex-act">${act}</div></div>`;
 }
 function exLesson(l) {
-  return `<div class="card exlesson" data-lid="${esc(l.lessonId)}"><div class="row between"><div><span class="chip">บทที่ ${l.order}</span>${l.hsk ? ` <span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''} ${studyChip(l)}<h3 class="hanzi mt" style="margin-bottom:2px">${esc(l.title)}</h3><div class="muted">${esc(l.titleTh)}</div></div>
+  let off = 0;   // เลขข้อต่อจากชุดของครู
+  l.exercises.forEach(e => {
+    if (e.kind === 'set') off += parseInt(e.note, 10) || 0;
+    else if (e.kind === 'vocab' || e.kind === 'sentence') { XW_OFF[l.lessonId + '|' + e.kind] = off; off += parseInt(e.note, 10) || 0; }
+  });
+  return `<div class="card exlesson" data-lid="${esc(l.lessonId)}"><div class="row between"><div><span class="chip">บทที่ ${l.order}</span>${l.hsk ? ` <span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''} ${studyChip(l)}<h3 class="hanzi mt" style="margin-bottom:2px">${esc(xsName(l.title))}</h3><div class="muted">${esc(xsName(l.titleTh))}</div></div>
       <button class="btn sm sec" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบทเรียน</button></div>
     <div class="row between small mt"><span>ทำแล้ว ${l.exDone} / ${l.exercises.length} รายการ</span><b>ความคืบหน้าบทเรียน ${l.progress}%</b></div>${progBar(l.progress, 'ความคืบหน้าบทที่ ' + l.order)}
     <div class="exrows mt">${l.exercises.length ? l.exercises.map(e => exRow(l, e)).join('') : '<div class="muted small">บทนี้ยังไม่มีแบบฝึกหัด</div>'}</div></div>`;
@@ -5196,15 +5212,6 @@ function exLesson(l) {
    ครู: VIEWS['t-exercises'] / ['t-ex-edit'] / ['t-ex-results']
    เฉลยและคะแนนมาจากเซิร์ฟเวอร์เท่านั้น
    ===================================================================== */
-const XS_CAT = [
-  ['mcq', '📝', 'ปรนัย', 'Multiple Choice'],
-  ['fill', '✏️', 'เติมคำ', 'Fill in the Blanks'],
-  ['match', '🔗', 'จับคู่', 'Matching'],
-  ['tf', '⚖️', 'ถูก / ผิด', 'True / False'],
-  ['vocab', '🗣️', 'อ่านออกเสียงคำศัพท์', 'Word Pronunciation'],
-  ['sentence', '💬', 'อ่านออกเสียงประโยค', 'Sentence Pronunciation'],
-  ['test', '🏁', 'ทดสอบท้ายบท', 'Lesson Test']
-];
 const XS_QUIZ = ['mcq', 'fill', 'match', 'tf'];
 const XS_ST = { notdone: ['grey', 'ยังไม่เริ่ม'], doing: ['warn', 'กำลังทำ'], passed: ['ok', 'ทำเสร็จแล้ว · ผ่านเกณฑ์'], retry: ['bad', 'ทำเสร็จแล้ว · ต้องฝึกเพิ่ม'] };
 function xsCell(v) {
@@ -5214,58 +5221,70 @@ function xsCell(v) {
   return `<span class="hanzi">${esc(s)}</span>`;
 }
 
-/* ---------- การ์ดแบบฝึกหัด (ใช้ในแท็บแบบฝึกหัดของหน้าบทเรียน) ---------- */
-function xsCardHtml(L, o) {
-  const st = XS_ST[o.status] || XS_ST.notdone;
-  return `<div class="card excard xscard" data-type="${esc(o.type)}">
-    <div class="pill-row"><span class="chip ${st[0]}">${st[1]}</span>${o.hsk ? `<span class="chip warn">HSK ${esc(o.hsk)}</span>` : ''}</div>
-    <h3>${esc(o.title)}</h3>
-    <div class="muted small hanzi">${esc(L.title)}${L.titleTh ? ' · ' + esc(L.titleTh) : ''}</div>
-    ${o.description ? `<p class="small xs-desc">${esc(o.description)}</p>` : ''}
-    <dl class="xs-meta"><div><dt>จำนวนข้อ</dt><dd>${o.count}</dd></div><div><dt>คะแนนเต็ม</dt><dd>${o.maxScore}</dd></div><div><dt>เวลา</dt><dd>${o.time}</dd></div></dl>
-    <div class="ex-nums"><span>ล่าสุด <b>${pctTxt(o.latest)}</b></span><span>สูงสุด <b>${pctTxt(o.best)}</b></span><span>ทำแล้ว <b>${o.attempts}</b> ครั้ง</span></div>
-    <div class="xs-act">${o.buttons}</div></div>`;
+/* ---------- แท็บแบบฝึกหัดของหน้าบทเรียน: รายการเดียวต่อเนื่องตามลำดับที่ครูจัด ไม่แยกและไม่บอกประเภท ---------- */
+/** ข้อความที่แสดงให้นักเรียน: ตัด "ทดสอบท้ายบท (ที่ n)" ออกเฉพาะตอนแสดงผล (ข้อมูลในชีตไม่ถูกแก้) */
+function xsName(t) {
+  return String(t == null ? '' : t).replace(/(แบบ)?ทดสอบท้ายบท(เรียน)?(\s*ที่)?\s*[0-9๐-๙]*/g, '').replace(/^[\s:·|\-–—]+|[\s:·|\-–—]+$/g, '');
 }
+/** คำสั่งตั้งต้นของข้อเก่าที่ครูไม่ได้พิมพ์โจทย์เอง มีชื่อประเภทอยู่ จึงแสดงเป็นคำกลาง ๆ */
+const xsQText = t => t === 'จับคู่ให้ถูกต้อง' ? 'เชื่อมรายการที่สัมพันธ์กันให้ถูกต้อง' : t;
+const XW_OFF = {};   // เลขข้อเริ่มต้นของแบบฝึกหัดที่ระบบสร้างให้ (ต่อจากชุดของครู) ต่อบทเรียน
 function xsExercisesPanel(d) {
   const L = d.lesson, lid = L.lessonId, gate = d.videoGate || { locked: false, pending: [] };
-  const lockHtml = `<div class="notice warn small">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${gate.pending.length ? `: ${esc(gate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm" data-act="ltab" data-t="more">${ic('play')} ไปดูวิดีโอ</button>`;
-  const by = {};
-  XS_CAT.forEach(c => { by[c[0]] = []; });
+  const items = [];
+  let n = 0;
   (d.activity.sets || []).forEach(s => {
-    if (!by[s.type]) return;
-    const btn = gate.locked ? lockHtml : `<button class="btn" data-act="xsOpen" data-id="${esc(s.setId)}">${ic('edit')} ${s.status === 'doing' ? 'ทำต่อ' : s.attempts ? 'ทำแบบฝึกหัดอีกครั้ง' : 'เริ่มทำแบบฝึกหัด'}</button>`;
-    by[s.type].push(xsCardHtml(L, Object.assign({}, s, {
-      time: s.timeLimitMin ? s.timeLimitMin + ' นาที' : 'ไม่จำกัด',
-      buttons: btn + (s.lastAttemptId ? `<button class="btn sec" data-act="xsSee" data-id="${esc(s.lastAttemptId)}">${ic('check')} ดูผลล่าสุด</button>` : '')
-    })));
+    items.push({ status: s.status, attempts: s.attempts, latest: s.latest, best: s.best, title: xsName(s.title), desc: xsName(s.description),
+      from: n + 1, count: s.count, max: s.maxScore, time: s.timeLimitMin ? s.timeLimitMin + ' นาที' : 'ไม่จำกัด', last: s.lastAttemptId,
+      open: `data-act="xsOpen" data-id="${esc(s.setId)}"` });
+    n += s.count;
   });
   const nv = d.vocabulary.length, ns = d.sentences.length;
-  [['vocab', nv, TYPE_LABEL.vocab, 'อ่านคำศัพท์ทีละคำ ฟังเสียงต้นแบบ บันทึกเสียง ดู ✓/✗ รายคำ และฝึกซ้ำเฉพาะคำที่อ่านผิด'],
-   ['sentence', ns, TYPE_LABEL.sentence, 'อ่านวลีและประโยค ระบบไฮไลต์คำที่ควรปรับปรุง และให้ฝึกอ่านซ้ำเฉพาะคำที่ผิด'],
-   ['test', nv + ns, TYPE_LABEL.test, 'สุ่มคำศัพท์และประโยคของบท อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ']].forEach(([type, count, title, desc]) => {
+  [['vocab', nv], ['sentence', ns], ['test', nv + ns]].forEach(([type, count]) => {
     if (!count) return;
-    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 };
-    by[type].push(xsCardHtml(L, {
-      type, title, description: desc, status: r.status, hsk: L.hsk, attempts: r.attempts, latest: r.latest, best: r.best,
-      count: type === 'test' ? 'สุ่ม' : count, maxScore: 100, time: 'ไม่จำกัด',
-      buttons: gate.locked ? lockHtml : `<button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(lid)}">${ic('mic')} ${r.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำแบบฝึกหัด'}</button>`
-    }));
+    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, rand = type === 'test';
+    if (!rand) XW_OFF[lid + '|' + type] = n;
+    items.push({ status: r.status, attempts: r.attempts, latest: r.latest, best: r.best, title: '', desc: rand ? 'ระบบสุ่มข้อจากบทเรียนนี้ ทำได้ข้อละ 1 ครั้ง' : '',
+      from: rand ? 0 : n + 1, count: rand ? 0 : count, max: 100, time: 'ไม่จำกัด', last: '',
+      open: `data-act="startEx" data-type="${type}" data-id="${esc(lid)}"` });
+    if (!rand) n += count;
   });
-  const total = XS_CAT.reduce((n, c) => n + by[c[0]].length, 0);
-  if (!total) return `<div class="card center muted ltempty">${ic('mic')}<p>บทนี้ยังไม่มีแบบฝึกหัด</p></div>`;
+  if (!items.length) return `<div class="card center muted ltempty">${ic('clip')}<p>บทนี้ยังไม่มีแบบฝึกหัด</p></div>`;
+  let cur = items.findIndex(x => x.status === 'doing');
+  if (cur < 0) cur = items.findIndex(x => x.status === 'notdone');
+  const done = items.filter(x => x.status === 'passed' || x.status === 'retry').length;
+  const range = x => !x.count ? 'ข้อสุ่ม' : x.count === 1 ? `ข้อ ${x.from}` : `ข้อ ${x.from}–${x.from + x.count - 1}`;
+  const main = gate.locked
+    ? `<div class="notice warn small mt">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${gate.pending.length ? `: ${esc(gate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm" data-act="ltab" data-t="more">${ic('play')} ไปดูวิดีโอ</button>`
+    : cur < 0 ? '<div class="notice small mt">ทำแบบฝึกหัดของบทนี้ครบแล้ว เลือกข้อด้านล่างเพื่อทำอีกครั้ง</div>'
+    : `<div class="mt"><button class="btn lg xw-start" ${items[cur].open}>${ic('play')} ${items[cur].status === 'doing' ? 'ทำต่อ' : done ? 'ทำข้อต่อไป' : 'เริ่มทำแบบฝึกหัด'}${items[cur].count ? ` (${range(items[cur])})` : ''}</button></div>`;
   return `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2></div>
-    <div class="xs-cats" role="group" aria-label="เลือกประเภทแบบฝึกหัด"><button type="button" class="xs-catbtn on" data-act="xsCat" data-c="">ทั้งหมด <b>${total}</b></button>
-      ${XS_CAT.map(c => `<button type="button" class="xs-catbtn${by[c[0]].length ? '' : ' none'}" data-act="xsCat" data-c="${c[0]}"><span aria-hidden="true">${c[1]}</span> ${c[2]} <b>${by[c[0]].length}</b></button>`).join('')}</div>
-    ${XS_CAT.map(c => `<section class="xs-group${by[c[0]].length ? '' : ' isempty hidden'}" data-cat="${c[0]}"><h3 class="xs-gtitle"><span aria-hidden="true">${c[1]}</span> ${c[2]} <span class="muted small">${c[3]}</span></h3>
-      ${by[c[0]].length ? `<div class="grid g3">${by[c[0]].join('')}</div>` : '<div class="card center muted small">บทนี้ยังไม่มีแบบฝึกหัดประเภทนี้</div>'}</section>`).join('')}`;
+    <div class="card xw-head"><div class="hanzi xw-lesson"><b>${esc(xsName(L.title))}</b>${xsName(L.titleTh) ? ' · ' + esc(xsName(L.titleTh)) : ''}</div>
+      <p class="small muted"><b>คำชี้แจง:</b> ทำแบบฝึกหัดตามลำดับข้อ อ่านโจทย์แล้วตอบในพื้นที่ของแต่ละข้อ เมื่อตอบเสร็จให้กดส่งคำตอบเพื่อดูคะแนน แล้วทำข้อต่อไป</p>
+      <div class="row between small"><span>ทำแล้ว ${done} / ${items.length} แบบฝึกหัด</span></div>
+      <div class="progress"><i style="width:${done / items.length * 100}%"></i></div>${main}</div>
+    <ol class="xw-list">${items.map((x, i) => {
+      const st = XS_ST[x.status] || XS_ST.notdone;
+      return `<li class="card xscard xw-row${i === cur && !gate.locked ? ' cur' : ''}">
+        <div class="xw-top"><b class="xw-range">${range(x)}</b><span class="chip ${st[0]}">${st[1]}</span></div>
+        ${x.title ? `<h3>${esc(x.title)}</h3>` : ''}
+        ${x.desc ? `<p class="small muted xs-desc">${esc(x.desc)}</p>` : ''}
+        <div class="ex-nums"><span>คะแนนเต็ม <b>${x.max}</b></span><span>เวลา <b>${x.time}</b></span><span>ล่าสุด <b>${pctTxt(x.latest)}</b></span><span>สูงสุด <b>${pctTxt(x.best)}</b></span><span>ทำแล้ว <b>${x.attempts}</b> ครั้ง</span></div>
+        ${gate.locked ? '' : `<div class="xs-act"><button class="btn${i === cur ? '' : ' sec'}" ${x.open}>${ic('edit')} ${x.status === 'doing' ? 'ทำต่อ' : x.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>${x.last ? `<button class="btn sec" data-act="xsSee" data-id="${esc(x.last)}">${ic('check')} ดูผลล่าสุด</button>` : ''}</div>`}
+      </li>`;
+    }).join('')}</ol>`;
 }
-ACTIONS.xsCat = el => {
-  const c = el.dataset.c, root = el.closest('.lpanel') || document;
-  $$('.xs-catbtn', root).forEach(b => b.classList.toggle('on', b === el));
-  $$('.xs-group', root).forEach(g => g.classList.toggle('hidden', c ? g.dataset.cat !== c : g.classList.contains('isempty')));
-};
 ACTIONS.xsOpen = el => go('exset', { setId: el.dataset.id });
 ACTIONS.xsSee = el => go('exset-result', { attemptId: el.dataset.id });
+ACTIONS.xsNext = el => go('exset', { setId: el.dataset.id }, false);
+/** ตำแหน่งของชุดนี้ในลำดับของบทเรียน -> เลขข้อต่อเนื่อง */
+function xsPos(seq, setId, count) {
+  const list = seq || [], k = list.findIndex(x => x.setId === setId);
+  if (k < 0) return { off: 0, total: count, next: null };
+  let off = 0, total = 0;
+  list.forEach((x, i) => { const c = i === k ? count : x.count; if (i < k) off += c; total += c; });
+  return { off, total, next: list[k + 1] || null };
+}
 
 /* ---------- นักเรียน: ทำแบบฝึกหัด ---------- */
 const XQ = { att: null, i: 0, ans: {}, locked: {}, rev: 0, savedRev: 0, saveT: null, tick: null, busy: false, done: false, deadline: 0, sel: null, drag: null, noClick: false };
@@ -5326,7 +5345,7 @@ function xsStem(q) {
   const hasHan = /[㐀-鿿]/.test(q.text) && !XQ.att.cfg;
   return `${xlHtml(q)}${q.passage ? `<div class="xs-passage"><div class="small muted">บทอ่าน</div><div class="hanzi">${esc(q.passage)}</div></div>` : ''}
     ${q.image ? `<div class="xs-img">${imgHtml(q.image, true)}</div>` : ''}
-    <div class="xs-q hanzi">${esc(q.text)}</div>
+    <div class="xs-q hanzi">${esc(xsQText(q.text))}</div>
     ${q.pinyin ? `<div class="py">${pyHtml(q.pinyin)}</div>` : ''}
     ${q.thai ? `<div class="muted">${esc(q.thai)}</div>` : ''}
     ${(q.audioId && !XQ.att.cfg) || (hasHan && q.type !== 'fill' && q.type !== 'match') ? `<div class="row mt"><button type="button" class="btn sm sec" data-act="xsSound">${ic('sound')} ฟังเสียง</button></div>` : ''}`;
@@ -5340,16 +5359,17 @@ function xsFeedback(d) {
 }
 function xsDraw() {
   const el = $('#app'), d = XQ.att, qs = d.questions, q = qs[XQ.i], n = qs.length;
-  const done = qs.filter(x => xsIsDone(x, XQ.ans[x.id])).length, lk = XQ.locked[q.id], last = XQ.i === n - 1;
+  const done = qs.filter(x => xsIsDone(x, XQ.ans[x.id])).length, lk = XQ.locked[q.id], last = XQ.i === n - 1, pos = xsPos(d.seq, d.setId, n);
   el.innerHTML = `<div class="practice-stage xs-stage">
     <div class="row between"><button class="btn sec sm" data-act="xsExit">${ic('left')} ออก</button>
-      <span class="chip">${esc(d.typeLabel)}${d.hsk ? ' · HSK ' + esc(d.hsk) : ''}</span>
+      ${d.hsk ? `<span class="chip">HSK ${esc(d.hsk)}</span>` : ''}
       ${XQ.deadline ? `<span class="chip warn xs-timer" id="xsTimer">⏱ ${xsClock(XQ.deadline - Date.now())}</span>` : '<span class="chip grey">ไม่จำกัดเวลา</span>'}</div>
-    <h2 class="xs-title">${esc(d.title)}</h2>
-    ${d.lessonTitle ? `<p class="muted small hanzi" style="margin:-4px 0 8px">บทเรียน: ${esc(d.lessonTitle)}</p>` : ''}
-    <div class="row between small"><b>ข้อ ${XQ.i + 1}/${n}</b><span id="xsCount">ตอบแล้ว ${done} / ${n} ข้อ</span></div>
+    <h2 class="xs-title">${esc(xsName(d.title) || 'แบบฝึกหัด')}</h2>
+    ${xsName(d.lessonTitle) ? `<p class="muted small hanzi" style="margin:-4px 0 8px">บทเรียน: ${esc(xsName(d.lessonTitle))}</p>` : ''}
+    ${xsName(d.description) ? `<p class="small xs-desc"><b>คำชี้แจง:</b> ${esc(xsName(d.description))}</p>` : ''}
+    <div class="row between small"><b>ข้อ ${pos.off + XQ.i + 1}/${pos.total}</b><span id="xsCount">ตอบแล้ว ${done} / ${n} ข้อ</span></div>
     <div class="progress"><i id="xsBar" style="width:${done / n * 100}%"></i></div>
-    <div class="xs-nums">${qs.map((x, i) => `<button type="button" class="xs-num${i === XQ.i ? ' cur' : ''}${xsIsDone(x, XQ.ans[x.id]) ? ' done' : ''}" data-act="xsGo" data-i="${i}" aria-label="ไปข้อ ${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="xs-nums">${qs.map((x, i) => `<button type="button" class="xs-num${i === XQ.i ? ' cur' : ''}${xsIsDone(x, XQ.ans[x.id]) ? ' done' : ''}" data-act="xsGo" data-i="${i}" aria-label="ไปข้อ ${pos.off + i + 1}">${pos.off + i + 1}</button>`).join('')}</div>
     <div class="card xs-card">${xsStem(q)}<div class="mt">${xsBody(q)}</div>
       ${d.instant && !lk && q.type !== 'order' ? `<div class="row mt"><button class="btn sec" id="xsCheckBtn" data-act="xsCheck" ${xsIsDone(q, XQ.ans[q.id]) ? '' : 'disabled'}>${ic('check')} ตรวจข้อนี้</button><span class="small muted">ตรวจแล้วจะแก้คำตอบข้อนี้ไม่ได้</span></div>` : ''}
       ${xsFeedback(lk)}</div>
@@ -5492,7 +5512,8 @@ async function xsSubmit(auto) {
 }
 
 /* ---------- นักเรียน: สรุปผล ---------- */
-function xsDetailHtml(detail) {
+function xsDetailHtml(detail, off) {
+  off = off || 0;
   if (!detail || !detail.length) return '<p class="muted small">ไม่มีรายละเอียดรายข้อ</p>';
   return detail.map((d, i) => {
     const cls = d.ok ? 'ok' : d.partial ? 'part' : 'no', mark = d.ok ? '✓ ถูก' : d.partial ? '◐ ถูกบางส่วน' : '✗ ผิด';
@@ -5500,19 +5521,20 @@ function xsDetailHtml(detail) {
       ? `<div class="table-wrap"><table><thead><tr><th>ซ้าย</th><th>คำตอบ</th><th>เฉลย</th><th></th></tr></thead><tbody>${d.pairs.map(x => `<tr><td>${xsCell(x.l)}</td><td>${x.given ? xsCell(x.given) : '–'}</td><td>${xsCell(x.right)}</td><td>${x.ok ? '✓' : '✗'}</td></tr>`).join('')}</tbody></table></div>`
       : d.type === 'order' ? xoDetailBody(d)
       : `<div>คำตอบ: <b class="hanzi">${esc(d.given || '– (ไม่ได้ตอบ)')}</b></div>${d.ok ? '' : `<div class="keybox">เฉลย: <b class="hanzi">${esc(d.correct)}</b></div>`}`;
-    return `<div class="qcard ${cls}"><div class="row between"><span class="qn">${i + 1}</span><span><b>${mark}</b> · ได้ <b>${round1(d.earned)}</b> / ${round1(d.points)} คะแนน</span></div>
+    return `<div class="qcard ${cls}"><div class="row between"><span class="qn">${off + i + 1}</span><span><b>${mark}</b> · ได้ <b>${round1(d.earned)}</b> / ${round1(d.points)} คะแนน</span></div>
       ${d.passage ? `<div class="xs-passage mt"><div class="hanzi">${esc(d.passage)}</div></div>` : ''}
       ${d.image ? `<div class="mt">${imgHtml(d.image)}</div>` : ''}
-      <div class="mt qt hanzi">${esc(d.text)}</div>${d.pinyin ? `<div class="py">${pyHtml(d.pinyin)}</div>` : ''}${d.thai ? `<div class="muted small">${esc(d.thai)}</div>` : ''}
+      <div class="mt qt hanzi">${esc(xsQText(d.text))}</div>${d.pinyin ? `<div class="py">${pyHtml(d.pinyin)}</div>` : ''}${d.thai ? `<div class="muted small">${esc(d.thai)}</div>` : ''}
       <div class="mt">${body}</div>
       ${d.explanation ? `<div class="small muted mt">💡 ${esc(d.explanation)}</div>` : ''}
-      ${d.transcript ? `<details class="mt"><summary>🎧 บทพูด (transcript)</summary><div class="hanzi mt" style="white-space:pre-line">${esc(d.transcript)}</div></details>` : ''}</div>`;
+      ${d.transcript ? `<details class="mt"><summary>บทพูด (transcript)</summary><div class="hanzi mt" style="white-space:pre-line">${esc(d.transcript)}</div></details>` : ''}</div>`;
   }).join('');
 }
-function xsAdvice(r) {
-  const tips = { mcq: 'อ่านคำอธิบายในเฉลย แล้วทบทวนคำศัพท์ที่เกี่ยวข้องในเมนู “คำศัพท์”', fill: 'ฟังเสียงคำที่เติมผิด แล้วลองแต่งประโยคสั้น ๆ ด้วยคำนั้น', match: 'ทบทวนคู่ที่ผิดโดยดูตัวอักษร พินอิน และความหมายไปพร้อมกัน', tf: 'อ่านบทอ่านซ้ำอย่างช้า ๆ และสังเกตคำที่เปลี่ยนความหมายได้ เช่น 不 没 也 都', listen: 'ฟังคำศัพท์และประโยคของบทนี้ซ้ำ ลองจับคำสำคัญ เช่น เวลา สถานที่ ตัวเลข', order: 'ทบทวนลำดับคำภาษาจีน: ประธาน + เวลา + สถานที่ + กริยา + กรรม' };
-  const wrong = (r.detail || []).map((d, i) => (d.ok ? 0 : i + 1)).filter(Boolean), out = [];
-  if (!wrong.length) out.push('ตอบถูกครบทุกข้อ ลองทำแบบฝึกหัดประเภทอื่นของบทนี้ต่อได้เลย');
+function xsAdvice(r, off) {
+  off = off || 0;
+  const tips = { mcq: 'อ่านคำอธิบายในเฉลย แล้วทบทวนคำศัพท์ที่เกี่ยวข้องในเมนู “คำศัพท์”', fill: 'ฟังเสียงคำที่ตอบผิด แล้วลองแต่งประโยคสั้น ๆ ด้วยคำนั้น', match: 'ทบทวนข้อที่ผิดโดยดูตัวอักษร พินอิน และความหมายไปพร้อมกัน', tf: 'อ่านบทอ่านซ้ำอย่างช้า ๆ และสังเกตคำที่เปลี่ยนความหมายได้ เช่น 不 没 也 都', listen: 'ฟังคำศัพท์และประโยคของบทนี้ซ้ำ ลองจับคำสำคัญ เช่น เวลา สถานที่ ตัวเลข', order: 'ทบทวนลำดับคำภาษาจีน: ประธาน + เวลา + สถานที่ + กริยา + กรรม' };
+  const wrong = (r.detail || []).map((d, i) => (d.ok ? 0 : off + i + 1)).filter(Boolean), out = [];
+  if (!wrong.length) out.push('ตอบถูกครบทุกข้อ ทำข้อต่อไปได้เลย');
   else { out.push('ทบทวนข้อ ' + wrong.join(', ') + ' จากเฉลยด้านล่าง'); if (tips[r.type]) out.push(tips[r.type]); }
   if (r.percent < 60) out.push('คะแนนยังต่ำกว่า 60% แนะนำให้กลับไปเรียนเนื้อหาและฟังเสียงคำศัพท์ของบทนี้อีกรอบก่อนทำใหม่');
   return out;
@@ -5521,8 +5543,9 @@ VIEWS['exset-result'] = async (el, p, live) => {
   let r = p.res;
   if (!r) { r = await callA('exResult', [{ attemptId: p.attemptId }], { text: 'กำลังโหลดผลคะแนน...' }); if (!live()) return; }
   const msg = r.percent >= 80 ? 'ยอดเยี่ยม! 🎉' : r.percent >= 60 ? 'ดีมาก 👍' : 'สู้ ๆ ทบทวนแล้วลองใหม่ 💪';
+  const pos = xsPos(r.seq, r.setId, r.count), nx = pos.next;
   el.innerHTML = `<div class="practice-stage">
-    <div class="card green center"><div class="small" style="opacity:.9">แบบฝึกหัด${esc(r.typeLabel)} · ${esc(r.title)} · ครั้งที่ ${r.no}</div>
+    <div class="card green center"><div class="small" style="opacity:.9">${esc(xsName(r.title) || 'แบบฝึกหัด')} · ครั้งที่ ${r.no}</div>
       <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(r.score)}<span style="font-size:1.4rem"> / ${round1(r.max)}</span></div>
       <div style="font-size:1.3rem">${round1(r.percent)}% · ${msg}</div></div>
     <div class="grid xs-sum mt">
@@ -5532,11 +5555,12 @@ VIEWS['exset-result'] = async (el, p, live) => {
       <div class="card kpi"><div><div class="l">ตอบถูก</div><div class="v">${r.correct} ข้อ</div></div></div>
       <div class="card kpi"><div><div class="l">ตอบผิด</div><div class="v">${r.wrong} ข้อ</div></div></div>
       <div class="card kpi"><div><div class="l">เวลาที่ใช้</div><div class="v xs-time">${fmtDur(r.duration)}</div></div></div></div>
-    <div class="card mt"><h3>คำแนะนำในการฝึกเพิ่มเติม</h3><ul class="fb">${xsAdvice(r).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    ${nx ? `<div class="row mt" style="justify-content:center"><button class="btn lg" data-act="xsNext" data-id="${esc(nx.setId)}">ทำข้อต่อไป (ข้อ ${pos.off + r.count + 1}${nx.timeLimitMin ? ` · จับเวลา ${nx.timeLimitMin} นาที` : ''}) ${ic('right')}</button></div>` : ''}
+    <div class="card mt"><h3>คำแนะนำในการฝึกเพิ่มเติม</h3><ul class="fb">${xsAdvice(r, pos.off).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="section-title"><h2>${ic('check')} เฉลยคำตอบ</h2></div>
-    ${xsDetailHtml(r.detail)}
+    ${xsDetailHtml(r.detail, pos.off)}
     <div class="row mt" style="justify-content:center">
-      <button class="btn" data-act="xsAgain" data-id="${esc(r.setId)}">${ic('repeat')} ทำแบบฝึกหัดอีกครั้ง</button>
+      <button class="btn ${nx ? 'sec' : ''}" data-act="xsAgain" data-id="${esc(r.setId)}">${ic('repeat')} ทำแบบฝึกหัดอีกครั้ง</button>
       <button class="btn sec" data-act="xsToLesson" data-id="${esc(r.lessonId)}">${ic('book')} กลับไปหน้าบทเรียน</button></div></div>`;
   loadMediaImages(el);
 };
@@ -5562,6 +5586,11 @@ VIEWS['t-exercises'] = async (el, p, live) => {
 };
 function txDrawList() {
   const el = $('#app'), d = TX.d, find = TX.find.trim().toLowerCase();
+  const lo = {}, inLesson = {};
+  d.lessons.forEach(l => { lo[l.lessonId] = l.order; });
+  d.sets.sort((a, b) => ((lo[a.lessonId] || 0) - (lo[b.lessonId] || 0)) || (a.lessonId < b.lessonId ? -1 : a.lessonId > b.lessonId ? 1 : 0) || (a.order - b.order));
+  d.sets.forEach(s => { (inLesson[s.lessonId] = inLesson[s.lessonId] || []).push(s.setId); });
+  const ordCell = s => { const ids = inLesson[s.lessonId], k = ids.indexOf(s.setId); return `<td><div class="txord"><b>${k + 1}</b><button class="btn sm sec" data-act="txSetMove" data-id="${esc(s.setId)}" data-d="-1" ${k === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="txSetMove" data-id="${esc(s.setId)}" data-d="1" ${k === ids.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button></div></td>`; };
   const sets = d.sets.filter(s => (!TX.lesson || s.lessonId === TX.lesson) && (!TX.type || s.type === TX.type) && (!TX.hsk || s.hsk === TX.hsk) && (!find || (s.title + ' ' + s.description).toLowerCase().includes(find)));
   el.innerHTML = `<div class="section-title"><h2>${ic('clip')} จัดการแบบฝึกหัด</h2><div class="grow"></div>
       <button class="btn sec" data-act="txResults">${ic('chart')} คะแนนของนักเรียนทั้งหมด</button><button class="btn" data-act="txNew">${ic('plus')} สร้างแบบฝึกหัดใหม่</button></div>
@@ -5572,8 +5601,8 @@ function txDrawList() {
       <div><label for="txFind">ค้นหาชื่อแบบฝึกหัด</label><input id="txFind" value="${esc(TX.find)}"></div></div>
       <div class="row mt"><button class="btn sm sec" data-act="txNew" data-type="listen">🎧 สร้างข้อสอบฟังแล้วตอบ</button><button class="btn sm sec" data-act="txNew" data-type="order">🧩 สร้างแบบฝึกเรียงคำเป็นประโยค</button></div>
       <p class="muted small" style="margin:8px 0 0">หน้านี้ใช้สร้างแบบฝึกหัดปรนัย เติมคำ จับคู่ ถูก/ผิด ฟังแล้วตอบ และเรียงคำเป็นประโยค · แบบฝึกอ่านออกเสียงคำศัพท์และประโยคสร้างให้อัตโนมัติจากคำศัพท์และประโยคใน “จัดการบทเรียน” (ดูคะแนนได้ที่ปุ่ม “คะแนนของนักเรียนทั้งหมด”)</p></div>
-    ${sets.length ? `<div class="table-wrap mt"><table><thead><tr><th>แบบฝึกหัด</th><th>ประเภท</th><th>บทเรียน</th><th>HSK</th><th class="num">คำถาม</th><th class="num">ส่งแล้ว</th><th>สถานะ</th><th></th></tr></thead><tbody>
-      ${sets.map(s => `<tr><td class="wrap-cell"><b>${esc(s.title)}</b>${s.description ? `<br><span class="muted small">${esc(s.description)}</span>` : ''}</td><td>${XS_TYPE_TH[s.type] || esc(s.type)}</td><td class="wrap-cell">${esc(xsLessonName(s.lessonId))}</td><td>${s.hsk ? 'HSK ' + esc(s.hsk) : '–'}</td><td class="num">${s.questions}</td><td class="num">${s.results}</td>
+    ${sets.length ? `<div class="table-wrap mt"><table><thead><tr><th>ลำดับ</th><th>แบบฝึกหัด</th><th>ประเภท</th><th>บทเรียน</th><th>HSK</th><th class="num">คำถาม</th><th class="num">ส่งแล้ว</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${sets.map(s => `<tr>${ordCell(s)}<td class="wrap-cell"><b>${esc(s.title)}</b>${s.description ? `<br><span class="muted small">${esc(s.description)}</span>` : ''}</td><td>${XS_TYPE_TH[s.type] || esc(s.type)}</td><td class="wrap-cell">${esc(xsLessonName(s.lessonId))}</td><td>${s.hsk ? 'HSK ' + esc(s.hsk) : '–'}</td><td class="num">${s.questions}</td><td class="num">${s.results}</td>
         <td>${s.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ปิดอยู่</span>'}</td>
         <td><div class="row"><button class="btn sm sec" data-act="txEdit" data-id="${esc(s.setId)}">${ic('edit')} แก้ไข</button>
           <button class="btn sm ${s.status === 'published' ? 'sec' : ''}" data-act="txToggle" data-id="${esc(s.setId)}" data-st="${s.status}">${s.status === 'published' ? 'ปิดการเผยแพร่' : 'เผยแพร่'}</button>
@@ -5585,6 +5614,10 @@ function txDrawList() {
   $('#txFHsk').addEventListener('change', e => { TX.hsk = e.target.value; txDrawList(); });
   $('#txFind').addEventListener('change', e => { TX.find = e.target.value; txDrawList(); });
 }
+ACTIONS.txSetMove = async el => {
+  const r = await callA('exMoveSet', [{ setId: el.dataset.id, dir: +el.dataset.d }], { text: 'กำลังบันทึกลำดับ...' }).catch(() => null);
+  if (r) { toast('เปลี่ยนลำดับแล้ว หน้าของนักเรียนจะเรียงตามนี้', 'ok'); render(); }
+};
 ACTIONS.txToggle = async el => {
   const r = await callA('exSetStatus', [{ setId: el.dataset.id, status: el.dataset.st === 'published' ? 'draft' : 'published' }], { text: 'กำลังบันทึก...' }).catch(() => null);
   if (!r) return;
@@ -5879,7 +5912,6 @@ ACTIONS.txCsv = () => {
   document.head.appendChild(s);
 })();
 
-XS_CAT.splice(4, 0, ['listen', '🎧', 'ฟังแล้วตอบ', 'Listening Comprehension'], ['order', '🧩', 'เรียงคำเป็นประโยค', 'Sentence Ordering']);
 XS_QUIZ.push('listen', 'order');
 Object.assign(XS_TYPE_TH, { listen: 'ฟังแล้วตอบ', order: 'เรียงคำเป็นประโยค' });
 const xsFmtSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB');
@@ -5915,7 +5947,7 @@ function xlHtml(q) {
     <div class="xl-msg" id="xlMsg" role="status" aria-live="polite"></div>
     ${meta.transcript ? `<details class="xl-script"><summary>บทพูด (transcript)</summary><div class="hanzi">${esc(meta.transcript)}</div></details>` : ''}
   </div>
-  ${can ? '' : `<div class="notice warn small xl-lock">🎧 ${rule === 'ended' ? 'ฟังไฟล์เสียงให้จบก่อน จึงจะตอบข้อนี้ได้' : 'กดฟังไฟล์เสียงก่อน จึงจะตอบข้อนี้ได้'}</div>`}`;
+  ${can ? '' : `<div class="notice warn small xl-lock">${rule === 'ended' ? 'ฟังไฟล์เสียงให้จบก่อน จึงจะตอบข้อนี้ได้' : 'กดฟังไฟล์เสียงก่อน จึงจะตอบข้อนี้ได้'}</div>`}`;
 }
 const xlClock = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function xlUI() {
