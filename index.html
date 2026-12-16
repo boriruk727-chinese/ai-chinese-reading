@@ -547,7 +547,8 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
   .bar-h{grid-template-columns:80px 1fr 52px}
 }
 @media print{.topbar,#toasts{display:none}}
-.vsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.vsub{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
+@media (max-width:900px){.vsub{grid-template-columns:repeat(6,minmax(0,1fr))}.vsub button{grid-column:span 2}.vsub button:nth-child(n+4){grid-column:span 3}}
 .vsub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 6px;border-radius:14px;border:1.5px solid var(--line,#f1d3d3);background:#fff;color:inherit;font:inherit;font-weight:600;line-height:1.3;text-align:center;cursor:pointer}
 .vsub button small{font-weight:400;opacity:.75;font-size:.75rem}
 .vsub button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -562,6 +563,11 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .lvstage iframe,.lvstage video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vcoverprev{width:180px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 @media (max-width:480px){.vsub{gap:6px}.vsub button{font-size:.82rem;padding:8px 3px}.vsub button small{display:none}}
+.lsubp .linkbtns .btn,.lsubp .docbtns .btn{min-height:44px}
+.docxview{max-width:820px;margin:12px auto;padding:18px 20px;background:#fff;border-radius:12px;color:#222;line-height:1.75;overflow-wrap:anywhere}
+.docxview p{margin:0 0 .6em;white-space:pre-wrap}
+.docxview h4{margin:1.2em 0 .5em;padding-top:.8em;border-top:1px solid #eee;color:var(--g-dark)}
+.docxview h4:first-of-type{border-top:0;padding-top:0;margin-top:.4em}
 </style>
 </head>
 <body>
@@ -1540,8 +1546,11 @@ VIEWS.lesson = async (el, p, live) => {
       ${L.description ? `<div class="card"><h3 style="margin-top:0">คำอธิบายบทเรียน</h3><p class="lt-desc">${esc(L.description)}</p></div>` : ''}
       ${d.sentences.length ? `<div class="section-title"><h2>${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div>` : ''}`
       : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้');
+    const lks = d.links || [], fls = d.files || [];
     const subs = [
       { id: 'content', th: 'เนื้อหาบทเรียน', en: 'Lesson Content', html: content },
+      { id: 'links', th: `ลิงก์เนื้อหาบทเรียน (${lks.length})`, en: 'Lesson Links', html: lks.length ? `<div class="linkgrid">${lks.map(x => linkCard(x, false)).join('')}</div>` : empty('link', 'ยังไม่มีลิงก์เนื้อหาบทเรียน') },
+      { id: 'docs', th: `เอกสารประกอบบทเรียน (${fls.length})`, en: 'Lesson Documents', html: fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบบทเรียน') },
       { id: 'lv', th: `วิดีโอประกอบบทเรียน (${lvids.length})`, en: 'Lesson Videos', html: lvids.length ? `<div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอประกอบบทเรียน') },
       { id: 'iv', th: `วิดีโอปฏิสัมพันธ์ (${vids.length})`, en: 'Interactive Videos', html: vids.length ? `${vGate.locked ? '<div class="notice warn small mb">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัด</div>' : ''}<div class="grid g2">${vids.map(videoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอปฏิสัมพันธ์') }
     ];
@@ -1557,7 +1566,7 @@ VIEWS.lesson = async (el, p, live) => {
     const links = d.links || [], files = d.files || [];
     panels.more = (links.length || files.length) ? `
       ${links.length ? `<div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้</h2></div><div class="linkgrid">${links.map(x => linkCard(x, false)).join('')}</div>` : ''}
-      ${files.length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div><div class="docgrid">${files.map(f => docCard(f, false)).join('')}</div>` : ''}`
+      ${files.length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน</h2></div><div class="docgrid">${files.map(f => docCard(f, false)).join('')}</div>` : ''}`
       : empty('globe', 'บทนี้ยังไม่มีแหล่งเรียนรู้เพิ่มเติม');
     const pct = st.learn.total ? Math.round(st.learn.learned / st.learn.total * 100) : 100;
     learnBar = st.post.required || st.learn.total ? `<div class="card flat ltlearn hidden" id="learnbar"><div class="row between"><b>ความคืบหน้าการเรียน</b><span class="chip ${st.learn.done ? '' : 'warn'}" id="learnchip">${st.learn.done ? '✓ เรียนครบแล้ว' : `${st.learn.learned} / ${st.learn.total} ข้อ`}</span></div>
@@ -1574,6 +1583,7 @@ VIEWS.lesson = async (el, p, live) => {
     <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
   ltStick();
   ltShow(cur, false);
+  if (LSUB[lid] === 'docs') lsubCovers();
   loadMediaImages(el);
 };
 /* ----- หมวดวิดีโอในแท็บบทเรียน ----- */
@@ -1582,8 +1592,13 @@ function lsubShow(id) {
   if (S.lessonData) LSUB[S.lessonData.lesson.lessonId] = id;
   $$('.vsub button').forEach(b => { const on = b.dataset.t === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $$('.lsubp').forEach(x => x.classList.toggle('hidden', x.dataset.sub !== id));
+  if (id === 'docs') lsubCovers();
   const lb = $('#learnbar');
   if (lb && LT[S.lessonData.lesson.lessonId] === 'lesson') lb.classList.toggle('hidden', id !== 'content');
+}
+function lsubCovers() {   // ปก PDF โหลดเมื่อเปิดหมวดเอกสารเท่านั้น
+  const p = $('.lsubp[data-sub="docs"]');
+  if (p && !p.dataset.covers) { p.dataset.covers = '1'; loadDocCovers(p); }
 }
 ACTIONS.lsub = el => { TTS.stop(); AudioPlay.stop(); lsubShow(el.dataset.t); };
 ACTIONS.goVideos = () => { ltShow('lesson', true); lsubShow('iv'); };
@@ -2177,13 +2192,13 @@ VIEWS['t-lessons'] = async (el, p, live) => {
     ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th class="num">ข้อสอบ</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td><td class="num">${l.questionCount || 0}</td>
-        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร PDF${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="links" data-id="${esc(l.lessonId)}">${ic('link')} ลิงก์${l.linkCount ? ` (${l.linkCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="links" data-id="${esc(l.lessonId)}">${ic('link')} ลิงก์${l.linkCount ? ` (${l.linkCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
 };
 ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
 ACTIONS.lessonEdit = el => go('t-lesson-edit', { id: el.dataset.id });
 ACTIONS.lessonDel = async el => {
-  if (!(await confirmBox('ลบบทเรียน', `ลบ "${el.dataset.t}" พร้อมคำศัพท์ ประโยค ข้อสอบ และเอกสาร PDF ทั้งหมดถาวร? (ประวัติคะแนนของนักเรียนจะยังคงอยู่) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
+  if (!(await confirmBox('ลบบทเรียน', `ลบ "${el.dataset.t}" พร้อมคำศัพท์ ประโยค ข้อสอบ และเอกสาร ทั้งหมดถาวร? (ประวัติคะแนนของนักเรียนจะยังคงอยู่) การลบไม่สามารถย้อนกลับได้`, 'ลบถาวร'))) return;
   const r = await callA('deleteLesson', [el.dataset.id], { text: 'กำลังลบ...' }).catch(() => null);
   if (r) { toast('ลบบทเรียนแล้ว', 'ok'); render(); }
 };
@@ -2892,6 +2907,9 @@ const PDFJS_SRI = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqR
 const PDFJS_WORKER = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/pdf.worker.min.js`;
 const DOC_MAX_BYTES = 8 * 1024 * 1024;
 const DOCS = { files: {}, blobs: {}, covers: {} };
+const DOC_TYPES = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
+const DOC_ACCEPT = '.pdf,.doc,.docx,.ppt,.pptx';
+const docType = f => DOC_TYPES.includes(f.fileType) ? f.fileType : 'pdf';
 let pdfjsPromise = null;
 
 function loadPdfJs() {
@@ -2917,12 +2935,14 @@ const docDate = d => String(d || '').slice(0, 10) || '–';
 /* ---------- การ์ดเอกสาร (ใช้ทั้งฝั่งครูและนักเรียน) ---------- */
 function docCard(f, teacher) {
   DOCS.files[f.fileId] = f;
-  const meta = `<div class="pill-row"><span class="chip grey">${f.pages ? f.pages + ' หน้า' : 'ไม่ทราบจำนวนหน้า'}</span><span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span><span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span></div>`;
-  const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} ดูเอกสาร PDF</button>
+  const t = docType(f), off = teacher && f.status === 'inactive';
+  const meta = `<div class="pill-row"><span class="chip">${t.toUpperCase()}</span>${t === 'pdf' && f.pages ? `<span class="chip grey">${f.pages} หน้า</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}<span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span>${teacher ? `<span class="chip ${off ? 'grey' : 'ok'}">${off ? 'ปิดการเผยแพร่ (นักเรียนไม่เห็น)' : 'เผยแพร่'}</span>` : ''}</div>`;
+  const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} เปิดเอกสาร</button>
     <button class="btn sm sec" data-act="docDl" data-id="${esc(f.fileId)}">${ic('download')} ดาวน์โหลด</button>`
+    + (teacher ? `<button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="-1" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">${ic('up')}</button><button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="1" aria-label="เลื่อนลง" title="เลื่อนลง">${ic('down')}</button><button class="btn sm sec" data-act="docToggle" data-id="${esc(f.fileId)}">${off ? ic('eye') + ' เปิดการเผยแพร่' : ic('x') + ' ปิดการเผยแพร่'}</button>` : '')
     + (teacher ? `<button class="btn sm sec" data-act="docEdit" data-id="${esc(f.fileId)}">${ic('edit')} แก้ไข / เปลี่ยนไฟล์</button><button class="btn sm danger" data-act="docDel" data-id="${esc(f.fileId)}">${ic('trash')} ลบ</button>` : '');
   return `<div class="card doccard" data-fid="${esc(f.fileId)}">
-    <div class="doccover" data-cover="${f.hasCover ? esc(f.fileId) : ''}"><span class="pdfico" aria-hidden="true">PDF</span></div>
+    <div class="doccover" data-cover="${f.hasCover ? esc(f.fileId) : ''}"><span class="pdfico" aria-hidden="true">${t.toUpperCase()}</span></div>
     <div class="docbody"><h3>${esc(f.title)}</h3><div class="muted small docfile">${esc(f.fileName)}</div>${meta}<div class="docbtns">${btns}</div></div></div>`;
 }
 async function loadDocCovers(root) {
@@ -2940,7 +2960,7 @@ async function loadDocCovers(root) {
 async function fetchDocBlob(fileId) {
   if (DOCS.blobs[fileId]) return DOCS.blobs[fileId];
   const d = await callA('getLessonFileData', [{ fileId, part: 'file' }], { text: 'กำลังเปิดเอกสาร...' });
-  return (DOCS.blobs[fileId] = b64Blob(d.b64, 'application/pdf'));
+  return (DOCS.blobs[fileId] = b64Blob(d.b64, d.mime || 'application/pdf'));
 }
 function saveBlobAs(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -3033,7 +3053,78 @@ async function openPdfViewer(f) {
     host.innerHTML = `<div class="notice info small" style="margin:8px">ตัวแสดงผลในหน้าเว็บใช้ไม่ได้ในขณะนี้ กำลังใช้ตัวแสดง PDF ของเบราว์เซอร์ หากไม่แสดงให้กดปุ่ม ดาวน์โหลด</div><iframe class="pdfframe" style="height:calc(100% - 60px)" src="${PV.url}" title="${esc(f.title)}"></iframe>`;
   }
 }
-ACTIONS.docView = el => { const f = DOCS.files[el.dataset.id]; if (f) return openPdfViewer(f); };
+/** อ่านไฟล์ XML ที่ต้องการจาก .docx / .pptx (เป็น ZIP) ในเบราว์เซอร์ ไม่ส่งไฟล์ออกไปที่ใด */
+async function officeXml(blob, want) {
+  const buf = await blob.arrayBuffer(), dv = new DataView(buf), td = new TextDecoder();
+  let e = -1;
+  for (let i = buf.byteLength - 22; i >= 0 && i > buf.byteLength - 66000; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  const out = [];
+  let p = dv.getUint32(e + 16, true);
+  for (let k = dv.getUint16(e + 10, true); k > 0; k--) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), usz = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(new Uint8Array(buf, p + 46, nl));
+    if (want.test(name) && usz < 25 * 1048576) {
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = new Uint8Array(buf, start, csz);
+      const xml = method === 0 ? td.decode(data) : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      out.push({ name, xml });
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+function officeParas(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  return Array.from(doc.getElementsByTagNameNS('*', 'p')).map(p => {
+    let s = '';
+    for (const n of p.getElementsByTagName('*')) {
+      if (n.localName === 't') s += n.textContent;
+      else if (n.localName === 'tab' && n.parentNode.localName === 'r') s += '\t';
+      else if (n.localName === 'br') s += '\n';
+    }
+    return s;
+  }).filter(s => s.trim());
+}
+async function officeHtml(blob, type) {
+  const para = xml => officeParas(xml).map(s => `<p>${esc(s)}</p>`).join('');
+  if (type === 'docx') { const x = await officeXml(blob, /^word\/document\.xml$/); if (!x.length) throw new Error('docx'); return para(x[0].xml); }
+  const x = await officeXml(blob, /^ppt\/slides\/slide\d+\.xml$/);
+  if (!x.length) throw new Error('pptx');
+  const num = s => +s.match(/(\d+)\.xml$/)[1];
+  return x.sort((a, b) => num(a.name) - num(b.name)).map((s, i) => `<h4>สไลด์ ${i + 1}</h4>${para(s.xml) || '<p class="muted">(สไลด์นี้ไม่มีข้อความ)</p>'}`).join('');
+}
+async function openOfficeViewer(f) {
+  const t = docType(f), v = pdfViewerEl(); PV.f = f; PV.fileId = f.fileId; const my = ++PV.token;
+  v.innerHTML = `<div class="pdfbar"><div class="ttl">${esc(f.title)}</div>
+      <button class="btn sm sec" data-act="pdfDl">${ic('download')} ดาวน์โหลด</button><button class="btn sm sec" data-act="pdfClose">${ic('x')} ปิด</button></div>
+    <div class="pdfpages" id="pdfpages"><div class="pdfmsg"><div class="spin" style="margin:0 auto 10px"></div>กำลังเปิดเอกสาร...</div></div>`;
+  v.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  let blob;
+  try { blob = await fetchDocBlob(f.fileId); } catch (e) { if (my === PV.token) closePdfViewer(); return; }
+  if (my !== PV.token) return;
+  let body = '';
+  if (t === 'docx' || t === 'pptx') {
+    try {
+      body = `<div class="notice info small">ตัวอย่างนี้แสดงเฉพาะข้อความในเอกสาร ถ้าต้องการดูรูปภาพและการจัดหน้าครบ ให้กด ดาวน์โหลด</div>${await officeHtml(blob, t) || '<p class="muted">เอกสารนี้ไม่มีข้อความให้แสดง</p>'}`;
+    } catch (e) { body = '<p>เปิดตัวอย่างไฟล์นี้ในเบราว์เซอร์ไม่ได้ กรุณากด <b>ดาวน์โหลด</b> แล้วเปิดด้วยแอปในเครื่อง</p>'; }
+  } else {
+    body = `<p>ไฟล์ <b>.${t.toUpperCase()}</b> เป็นรูปแบบรุ่นเก่าที่เบราว์เซอร์แสดงไม่ได้ กรุณากด <b>ดาวน์โหลด</b> แล้วเปิดด้วย ${t === 'doc' ? 'Word หรือ Google Docs' : 'PowerPoint หรือ Google Slides'}</p>`;
+  }
+  const host = $('#pdfpages');
+  if (my === PV.token && host) host.innerHTML = `<div class="docxview">${body}</div>`;
+}
+ACTIONS.docView = el => { const f = DOCS.files[el.dataset.id]; if (f) return docType(f) === 'pdf' ? openPdfViewer(f) : openOfficeViewer(f); };
+ACTIONS.docMove = async el => {
+  const r = await callA('moveLessonFile', [{ fileId: el.dataset.id, dir: +el.dataset.d }], { text: 'กำลังจัดลำดับ...' }).catch(() => null);
+  if (r) render();
+};
+ACTIONS.docToggle = async el => {
+  const f = DOCS.files[el.dataset.id]; if (!f) return;
+  const r = await callA('setLessonFileStatus', [{ fileId: f.fileId, status: f.status === 'inactive' ? 'active' : 'inactive' }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { toast(r.status === 'inactive' ? 'ปิดการเผยแพร่เอกสารแล้ว (นักเรียนจะไม่เห็น)' : 'เปิดการเผยแพร่เอกสารแล้ว', 'ok'); render(); }
+};
 
 /* ---------- ครู: จัดการเอกสารของบทเรียน ---------- */
 NAV_GROUP['t-files'] = 't-lessons';
@@ -3057,9 +3148,9 @@ async function pdfMeta(file) {
     return out;
   } catch (e) { return { pages: 0, cover: '' }; }
 }
-function checkPdfFile(file) {
-  if (!file) { toast('กรุณาเลือกไฟล์ PDF', 'warn'); return false; }
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('รองรับเฉพาะไฟล์ PDF', 'warn'); return false; }
+function checkDocFile(file) {
+  if (!file) { toast('กรุณาเลือกไฟล์เอกสาร', 'warn'); return false; }
+  if (!/\.(pdf|docx?|pptx?)$/i.test(file.name) && file.type !== 'application/pdf') { toast('รองรับไฟล์ PDF, DOC, DOCX, PPT, PPTX', 'warn'); return false; }
   if (file.size > DOC_MAX_BYTES) { toast(`ไฟล์ใหญ่เกินไป (${fmtSize(file.size)}) สูงสุด 8 MB`, 'warn'); return false; }
   if (file.size < 100) { toast('ไฟล์ว่างหรือเสียหาย', 'warn'); return false; }
   return true;
@@ -3070,28 +3161,28 @@ VIEWS['t-files'] = async (el, p, live) => {
   if (!live()) return;
   const L = d.lesson;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
-    <div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน (PDF)</h2></div>
+    <div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน</h2></div>
     <div class="card"><span class="chip">บทที่ ${L.order}</span> ${L.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง (นักเรียนยังไม่เห็น)</span>'}
       <h3 class="hanzi mt">${esc(L.title)}</h3><div class="muted">${esc(L.titleTh)}</div></div>
-    <div class="card mt"><h3>${ic('plus')} เพิ่มเอกสาร PDF</h3>
+    <div class="card mt"><h3>${ic('plus')} เพิ่มเอกสาร</h3>
       <div class="field-row mt"><div><label for="fTitle">ชื่อเอกสาร (ถ้าเว้นว่างจะใช้ชื่อไฟล์)</label><input id="fTitle" type="text" maxlength="120" placeholder="เช่น ใบความรู้ บทที่ 1"></div>
-        <div><label for="fFile">ไฟล์ PDF (ไม่เกิน 8 MB)</label><input id="fFile" type="file" accept="application/pdf,.pdf"></div></div>
+        <div><label for="fFile">ไฟล์ PDF, DOC, DOCX, PPT, PPTX (ไม่เกิน 8 MB)</label><input id="fFile" type="file" accept="${DOC_ACCEPT}"></div></div>
       <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="docAdd" data-id="${esc(L.lessonId)}">${ic('plus')} อัปโหลดเอกสาร</button></div>
       <p class="muted small">บทเรียนหนึ่งบทแนบได้สูงสุด 20 ไฟล์ · ไฟล์เก็บใน Google Drive แบบส่วนตัว นักเรียนเปิด/ดาวน์โหลดได้เมื่อบทเรียนเผยแพร่แล้ว (และทำ Pre-test แล้ว หากบทนั้นมี Pre-test)</p></div>
     <div class="section-title"><h2>เอกสารของบทนี้ (${d.files.length})</h2></div>
-    ${d.files.length ? `<div class="docgrid">${d.files.map(f => docCard(f, true)).join('')}</div>` : '<div class="card center muted">ยังไม่มีเอกสาร PDF ในบทเรียนนี้</div>'}`;
+    ${d.files.length ? `<div class="docgrid">${d.files.map(f => docCard(f, true)).join('')}</div>` : '<div class="card center muted">ยังไม่มีเอกสารในบทเรียนนี้</div>'}`;
   const fi = $('#fFile', el);
-  fi.onchange = () => { const t = $('#fTitle', el); if (fi.files[0] && !t.value) t.value = fi.files[0].name.replace(/\.pdf$/i, ''); };
+  fi.onchange = () => { const t = $('#fTitle', el); if (fi.files[0] && !t.value) t.value = fi.files[0].name.replace(/\.(pdf|docx?|pptx?)$/i, ''); };
   loadDocCovers(el);
 };
 ACTIONS.docAdd = async el => {
   const file = $('#fFile').files[0];
-  if (!checkPdfFile(file)) return;
+  if (!checkDocFile(file)) return;
   el.disabled = true;
   try {
     loading(true, 'กำลังเตรียมไฟล์...');
     let meta, b64;
-    try { meta = await pdfMeta(file); b64 = await blobB64(file); } finally { loading(false); }
+    try { meta = /\.(docx?|pptx?)$/i.test(file.name) ? {} : await pdfMeta(file); b64 = await blobB64(file); } finally { loading(false); }
     const r = await callA('addLessonFile', [{ lessonId: el.dataset.id, title: $('#fTitle').value, name: file.name, b64, pages: meta.pages, cover: meta.cover }], { text: 'กำลังอัปโหลดเอกสาร...' }).catch(() => null);
     if (r) { toast('เพิ่มเอกสารแล้ว', 'ok'); render(); }
   } finally { el.disabled = false; }
@@ -3100,7 +3191,7 @@ ACTIONS.docEdit = el => {
   const f = DOCS.files[el.dataset.id]; if (!f) return;
   openModal(`<h3>แก้ไขเอกสาร</h3>
     <label for="eTitle">ชื่อเอกสาร</label><input id="eTitle" type="text" maxlength="120" value="${esc(f.title)}">
-    <label for="eFile" class="mt">เปลี่ยนไฟล์ PDF (ไม่บังคับ — เว้นว่างไว้ถ้าไม่เปลี่ยน)</label><input id="eFile" type="file" accept="application/pdf,.pdf">
+    <label for="eFile" class="mt">เปลี่ยนไฟล์ (ไม่บังคับ — เว้นว่างไว้ถ้าไม่เปลี่ยน)</label><input id="eFile" type="file" accept="${DOC_ACCEPT}">
     <p class="muted small">ไฟล์ปัจจุบัน: ${esc(f.fileName)} (${esc(fmtSize(f.sizeBytes))}) — ไฟล์เดิมจะถูกย้ายไปถังขยะของ Drive เมื่อเปลี่ยนไฟล์</p>
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" data-act="docEditSave" data-id="${esc(f.fileId)}">${ic('check')} บันทึก</button></div>`, true);
 };
@@ -3109,9 +3200,9 @@ ACTIONS.docEditSave = async el => {
   if (!title) { toast('กรุณากรอกชื่อเอกสาร', 'warn'); return; }
   const args = { fileId: el.dataset.id, title };
   if (file) {
-    if (!checkPdfFile(file)) return;
+    if (!checkDocFile(file)) return;
     loading(true, 'กำลังเตรียมไฟล์...');
-    try { const meta = await pdfMeta(file); Object.assign(args, { name: file.name, b64: await blobB64(file), pages: meta.pages, cover: meta.cover }); } finally { loading(false); }
+    try { const meta = /\.(docx?|pptx?)$/i.test(file.name) ? {} : await pdfMeta(file); Object.assign(args, { name: file.name, b64: await blobB64(file), pages: meta.pages, cover: meta.cover }); } finally { loading(false); }
   }
   el.disabled = true;
   const r = await callA('updateLessonFile', [args], { text: 'กำลังบันทึก...' }).catch(() => null);
@@ -4998,7 +5089,7 @@ const lkSafeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String
 function linkCard(x, teacher) {
   if (teacher) LK.byId[x.linkId] = x;
   const url = lkSafeUrl(x.url), type = LK_ICON[x.type] ? x.type : 'other';
-  const open = url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('ext')} เปิดบทเรียน</a>` : `<span class="chip bad">ลิงก์ไม่ถูกต้อง</span>`;
+  const open = url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('ext')} เปิดเนื้อหา</a>` : `<span class="chip bad">ลิงก์ไม่ถูกต้อง</span>`;
   const mgmt = teacher ? `<button class="btn sm sec icon-only" data-act="linkUp" data-id="${esc(x.linkId)}" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">${ic('up')}</button><button class="btn sm sec icon-only" data-act="linkDown" data-id="${esc(x.linkId)}" aria-label="เลื่อนลง" title="เลื่อนลง">${ic('down')}</button>
       <button class="btn sm sec" data-act="linkToggle" data-id="${esc(x.linkId)}">${x.status === 'inactive' ? ic('eye') + ' เปิดใช้งาน' : ic('x') + ' ปิดใช้งาน'}</button>
       <button class="btn sm sec" data-act="linkEdit" data-id="${esc(x.linkId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="linkDel" data-id="${esc(x.linkId)}">${ic('trash')} ลบ</button>` : '';
@@ -5038,7 +5129,7 @@ VIEWS['t-links'] = async (el, p, live) => {
       <button class="btn" data-act="linkAdd">${ic('plus')} + เพิ่มลิงก์บทเรียน</button></div>
     <div class="card"><label for="lkFilter">แสดงลิงก์ของบทเรียน</label>
       <select id="lkFilter"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === filter ? 'selected' : ''}>${esc(lessonName(l))}${l.status === 'published' ? '' : ' (ฉบับร่าง)'}</option>`).join('')}</select>
-      <p class="muted small">นักเรียนจะเห็นเฉพาะลิงก์ที่ <b>เปิดใช้งาน</b> ในบทเรียนที่เผยแพร่แล้ว ใต้หัวข้อ "แหล่งเรียนรู้เพิ่มเติม" · ลิงก์เปิดในแท็บใหม่ · บทเรียนหนึ่งบทมีได้สูงสุด ${d.max} ลิงก์</p></div>
+      <p class="muted small">นักเรียนจะเห็นเฉพาะลิงก์ที่ <b>เปิดใช้งาน</b> ในบทเรียนที่เผยแพร่แล้ว ในเมนูบทเรียน > "ลิงก์เนื้อหาบทเรียน" และในแท็บ "แหล่งเรียนรู้เพิ่มเติม" · ลิงก์เปิดในแท็บใหม่ · บทเรียนหนึ่งบทมีได้สูงสุด ${d.max} ลิงก์</p></div>
     <div class="mt">${body}</div>`;
   $('#lkFilter', el).onchange = e => go('t-links', { id: e.target.value }, false);
   if (p.add) { p.add = false; linkForm(null, filter); }
