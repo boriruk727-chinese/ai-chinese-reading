@@ -252,6 +252,93 @@ td.num,th.num{text-align:right}
   .ltab{flex:0 0 118px;scroll-snap-align:center;padding:7px 4px 5px}
   .lt-sub{display:none}
 }
+/* ---------- แบบฝึกหัด ---------- */
+.xs-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.xs-catbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border:1.5px solid #f0d4cf;border-radius:999px;background:#fff;font:inherit;font-size:.9rem;color:#3a1d1d;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.xs-catbtn:hover{background:var(--g-light);border-color:var(--g)}
+.xs-catbtn.on{background:var(--grad);border-color:transparent;color:#fff}
+.xs-catbtn.none{opacity:.6}
+.xs-catbtn b{font-size:.78rem;background:rgba(0,0,0,.07);border-radius:999px;padding:1px 7px}
+.xs-catbtn.on b{background:rgba(255,255,255,.25)}
+.xs-group{margin-top:14px}
+.xs-gtitle{margin:0 0 8px;font-size:1.05rem}
+.xscard{display:flex;flex-direction:column;gap:6px}
+.xscard h3{margin:0;overflow-wrap:anywhere}
+.xs-desc{margin:0;overflow-wrap:anywhere}
+.xs-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}
+.xs-meta div{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center}
+.xs-meta dt{font-size:.68rem;color:var(--muted)}
+.xs-meta dd{margin:2px 0 0;font-weight:700;font-size:.9rem}
+.xs-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.xs-title{margin:12px 0 8px;font-size:1.2rem;overflow-wrap:anywhere}
+.xs-timer{font-variant-numeric:tabular-nums}
+.xs-timer.bad{background:#fde2e2;color:#9b1c1c}
+.xs-nums{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.xs-num{width:38px;height:38px;border-radius:11px;border:1.5px solid #f0d4cf;background:#fff;font:inherit;cursor:pointer;color:#3a1d1d}
+.xs-num:hover{border-color:var(--g)}
+.xs-num.done{background:var(--g-light);border-color:var(--g);color:var(--g-dark);font-weight:700}
+.xs-num.cur{background:var(--grad);border-color:transparent;color:#fff;font-weight:700}
+.xs-q{font-size:1.45rem;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
+.xs-passage{background:var(--bg);border-left:4px solid var(--g);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:1.15rem;line-height:1.7}
+.xs-img{display:flex;justify-content:center;margin-bottom:10px}
+.xs-opts{display:grid;gap:10px}
+.xs-tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xs-opt{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 14px;border:2px solid #f0d4cf;border-radius:14px;background:#fff;font:inherit;font-size:1.15rem;text-align:left;color:#3a1d1d;cursor:pointer;transition:border-color .15s,background .15s}
+.xs-tf .xs-opt{justify-content:center;font-weight:700}
+.xs-opt:hover:not(:disabled){border-color:var(--g);background:var(--g-light)}
+.xs-opt.on{border-color:var(--g);background:var(--g-light);box-shadow:0 0 0 2px var(--g) inset}
+.xs-opt:disabled{cursor:default}
+.xs-opt:disabled:not(.on){opacity:.6}
+.xs-let{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--bg);font-size:.95rem;font-weight:700}
+.xs-opt.on .xs-let{background:var(--grad);color:#fff}
+.xs-fill{width:100%;font-size:1.3rem!important;min-height:52px}
+.xs-bank{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.xs-word{min-height:46px;min-width:56px;padding:8px 16px;border:1.5px solid #f0d4cf;border-radius:12px;background:#fff;font:inherit;font-size:1.2rem;color:#3a1d1d;cursor:pointer}
+.xs-word:hover:not(:disabled){border-color:var(--g)}
+.xs-word.on{background:var(--grad);border-color:transparent;color:#fff}
+.xs-match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xs-col{display:grid;gap:10px;align-content:start}
+.xs-m{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px;padding:10px 26px 10px 10px;border:2px solid #f0d4cf;border-radius:14px;background:#fff;font:inherit;font-size:1.1rem;color:#3a1d1d;cursor:pointer;text-align:center;overflow-wrap:anywhere;min-width:0;user-select:none;-webkit-user-select:none}
+.xs-m span{min-width:0;overflow-wrap:anywhere}
+.xs-l{touch-action:pan-y;cursor:grab}
+.xs-m:hover:not(:disabled),.xs-r.over{border-color:var(--g);background:var(--g-light)}
+.xs-l.sel,.xs-l.dragging{border-color:var(--g);box-shadow:0 0 0 3px rgba(211,47,47,.25)}
+.xs-m i{position:absolute;right:6px;top:4px;font-style:normal;font-size:.7rem;font-weight:700;color:var(--muted)}
+.xs-m.paired i{color:#fff;background:var(--pc);border-radius:999px;min-width:20px;line-height:20px}
+.xs-m.paired{border-color:var(--pc);background:#fff}
+.xs-m.p0{--pc:#c62828}.xs-m.p1{--pc:#1565c0}.xs-m.p2{--pc:#2e7d32}.xs-m.p3{--pc:#ad6500}.xs-m.p4{--pc:#6a1b9a}.xs-m.p5{--pc:#00695c}.xs-m.p6{--pc:#ad1457}.xs-m.p7{--pc:#455a64}
+.xs-m:disabled{cursor:default}
+.xs-thumb{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--bg);pointer-events:none}
+.xs-fb{margin-top:14px;border-radius:12px;padding:10px 12px}
+.xs-fb.ok{background:#e0f2e2;color:#1c5223}
+.xs-fb.no{background:#fde8e8;color:#7f1d1d}
+.xs-pairs{display:grid;gap:4px;margin-top:6px}
+.xs-pairs .xs-thumb{width:40px;height:40px;vertical-align:middle}
+.xs-foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.xs-foot .btn{min-height:46px;flex:1 1 130px;justify-content:center}
+.xs-sum{grid-template-columns:repeat(3,1fr)}
+.xs-sum .kpi{justify-content:center;text-align:center}
+.xs-time{font-size:1rem!important}
+.xs-h4{margin:14px 0 6px}
+.xs-ph td,.xs-ph th{text-align:center}
+.xs-ph .hanzi{font-size:1.4rem}
+.xs-ok{color:#1c6328;font-weight:700}
+.xs-no{color:#b42318;font-weight:700}
+.xs-fix{background:var(--bg);border-radius:14px;padding:12px}
+.xs-fixrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.xs-fixrow .btn{min-height:42px}
+.xs-fixc{font-size:1.7rem;min-width:1.4em;text-align:center;color:#b42318}
+.txopt{gap:8px;margin-top:6px}.txopt input[type=radio]{width:22px;height:22px;flex:0 0 auto}
+.txpair{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.txpair input{min-width:0}
+.txpic{display:flex}
+.txcheck{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.txcheck input{width:22px;height:22px;flex:0 0 auto}
+@media (max-width:640px){
+  .xs-sum{grid-template-columns:repeat(2,1fr)}
+  .xs-m{font-size:1rem;padding:10px 22px 10px 6px}
+  .xs-match{gap:8px}
+  .txpair{grid-template-columns:1fr auto}
+}
 /* ---------- Student Dashboard 3 หมวด ---------- */
 .homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .homecard{cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -608,12 +695,12 @@ function doLogout() {
 /* ---------- เมนู / เราท์เตอร์ ---------- */
 const NAV = {
   student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['vocab', 'คำศัพท์', 'vocab'], ['exercises', 'แบบฝึกหัด', 'clip'], ['history', 'ประวัติและคะแนน', 'award']],
-  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-vreport', 'รายงานวิดีโอ', 'play'], ['t-readrep', 'อ่านรายตัวอักษร', 'mic'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
+  teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-vreport', 'รายงานวิดีโอ', 'play'], ['t-readrep', 'อ่านรายตัวอักษร', 'mic'], ['t-exercises', 'แบบฝึกหัด', 'clip'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
 };
-const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 'video': 'lessons', 'charread': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history', 'scores': 'history', 'rc-hist': 'history' };
+const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 'video': 'lessons', 'charread': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history', 'scores': 'history', 'rc-hist': 'history', 'exset': 'lessons', 'exset-result': 'lessons', 'retry-done': 'lessons', 't-ex-edit': 't-exercises', 't-ex-results': 't-exercises' };
 /* ภาพรวมของนักเรียน (หน้าแรก/บทเรียน/แบบฝึกหัด) เก็บชั่วคราวเพื่อไม่ต้องโหลดซ้ำเมื่อสลับหมวด; ล้างทุกครั้งที่เข้าหน้าที่ทำให้ข้อมูลเปลี่ยน */
 const SO = { data: null, at: 0, vocab: null, vat: 0 };
-const SO_STALE_VIEWS = ['practice', 'result', 'test', 'test-result', 'video', 'charread', 'lesson'];
+const SO_STALE_VIEWS = ['practice', 'result', 'test', 'test-result', 'video', 'charread', 'lesson', 'exset', 'exset-result'];
 
 const HOME_HIDDEN_NAV = ['vocab', 'exercises'];
 function renderNav() {
@@ -1211,12 +1298,12 @@ function toneCompare(d) {
 function scoreDetailHtml(s) {
   const items = s.items || [];
   if (!items.length) return '<p class="muted small">ไม่มีรายละเอียดรายคำ</p>';
-  return `<div class="table-wrap"><table><thead><tr><th>คำ/ประโยค</th><th class="num">คะแนน /10</th><th class="num">ถูกต้อง</th><th class="num">ออกเสียง</th><th class="num">วรรณยุกต์*</th><th class="num">คล่อง*</th><th class="num">ครั้งที่ฝึก</th></tr></thead><tbody>${items.map(i => `<tr>
+  return `<div class="table-wrap"><table><thead><tr><th>คำ/ประโยค</th><th class="num">คะแนน /10</th><th class="num">ถูกต้อง</th><th class="num">ออกเสียง</th><th class="num">คล่อง*</th><th class="num">ครั้งที่ฝึก</th></tr></thead><tbody>${items.map(i => `<tr>
     <td class="wrap-cell"><span class="hanzi">${esc(i.hanzi)}</span> <span class="muted small">${esc(i.pinyin)}</span></td>
     <td class="num"><b>${i.answered === false ? '0' : i.score10}</b></td>
     <td class="num">${i.accuracy === null || i.accuracy === undefined ? '–' : i.accuracy}</td><td class="num">${i.pronunciation === null || i.pronunciation === undefined ? '–' : i.pronunciation}</td>
-    <td class="num">${i.tone === null || i.tone === undefined ? '–' : i.tone}</td><td class="num">${i.fluency === null || i.fluency === undefined ? '–' : i.fluency}</td>
-    <td class="num">${i.tries || 0}</td></tr>`).join('')}</tbody></table></div><p class="muted small">* คะแนนเบื้องต้นจากการวิเคราะห์สัญญาณเสียง</p>`;
+    <td class="num">${i.fluency === null || i.fluency === undefined ? '–' : i.fluency}</td>
+    <td class="num">${i.tries || 0}</td></tr>`).join('')}</tbody></table></div><p class="muted small">* ค่าเบื้องต้นจากการวิเคราะห์สัญญาณเสียง · ไม่แสดงคะแนนวรรณยุกต์ เพราะระบบยังตรวจวรรณยุกต์ได้ไม่แม่นยำ</p>`;
 }
 
 /* (หน้าแรก / รายการบทเรียน ย้ายไปอยู่ใน idx13: Student Dashboard 3 หมวด) */
@@ -1251,10 +1338,9 @@ const LESSON_TABS = [
   { id: 'vocab', icon: 'vocab', th: 'คำศัพท์', sub: 'Vocabulary', status: d => ltLearn(d, 'v', d.vocabulary) || { k: 'none' } },
   { id: 'exercises', icon: 'mic', th: 'แบบฝึกหัด', sub: 'Exercises', status: d => {
     if (d.locked || (d.videoGate && d.videoGate.locked)) return { k: 'locked' };
-    const types = ltExTypes(d);
-    if (!types.length) return { k: 'none' };
-    const st = types.map(t => (d.activity.exercises[t] || {}).status || 'notdone');
-    const tried = st.filter(s => s !== 'notdone').length, note = `${tried}/${types.length}`;
+    const st = ltExTypes(d).map(t => (d.activity.exercises[t] || {}).status || 'notdone').concat((d.activity.sets || []).map(x => x.status));
+    if (!st.length) return { k: 'none' };
+    const tried = st.filter(s => s !== 'notdone').length, note = `${tried}/${st.length}`;
     if (st.every(s => s === 'passed')) return { k: 'passed', note };
     if (st.every(s => s === 'passed' || s === 'retry')) return { k: 'done', note };
     return { k: tried ? 'learning' : 'new', note };
@@ -1335,7 +1421,7 @@ VIEWS.lesson = async (el, p, live) => {
   const d = await callA('getVocabulary', [p.id]);
   if (!live()) return;
   S.lessonData = d;
-  d.activity = Object.assign({ passPercent: 60, learned: [], exercises: {} }, d.activity || {});
+  d.activity = Object.assign({ passPercent: 60, learned: [], exercises: {}, sets: [] }, d.activity || {});
   const L = d.lesson, lid = L.lessonId;
   const st = d.status || { pre: {}, post: {}, learn: { learned: 0, total: 0 } };
   const empty = (icon, text) => `<div class="card center muted ltempty">${ic(icon)}<p>${text}</p></div>`;
@@ -1373,13 +1459,6 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm" data-act="rcOpen" data-k="s" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button></div>
     </div>`).join('');
     const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
-    const exChip = { notdone: ['grey', 'ยังไม่ทำ'], doing: ['warn', 'กำลังทำ'], passed: ['ok', 'ผ่านเกณฑ์'], retry: ['bad', 'ต้องฝึกเพิ่มเติม'] };
-    const exCard = (type, n, desc, count) => {
-      const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, c = exChip[r.status] || exChip.notdone;
-      return `<div class="card excard" data-type="${type}"><div class="pill-row"><span class="chip">แบบฝึกหัดที่ ${n}</span>${count ? `<span class="chip ${c[0]}">${c[1]}</span>` : ''}</div><h3 class="mt">${TYPE_LABEL[type]}</h3><p class="muted small">${desc}</p>
-      ${r.attempts ? `<div class="ex-nums"><span>ล่าสุด <b>${pctTxt(r.latest)}</b></span><span>สูงสุด <b>${pctTxt(r.best)}</b></span><span>ทำแล้ว <b>${r.attempts}</b> ครั้ง</span></div>` : ''}
-      ${vGate.locked ? `<div class="notice warn small mt">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${vGate.pending.length ? `: ${esc(vGate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm mt" data-act="ltab" data-t="more">${ic('play')} ไปดูวิดีโอ</button>` : `<div class="mt"><button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(lid)}" ${count ? '' : 'disabled'}>${ic('mic')} ${r.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำ'}</button></div>`}</div>`;
-    };
     const attemptTxt = (x, n, max) => x ? `<div class="mt">ทำแล้ว ${n} / ${max} ครั้ง · ครั้งล่าสุด ${scoreChip(x.percent)} <span class="muted small">% (${round1(x.score)}/${round1(x.max)} คะแนน) · ${fmtDate(x.date, x.time)}</span></div>` : '';
     panels.pre = !st.pre.required ? empty('clip', 'บทนี้ไม่มีแบบทดสอบก่อนเรียน เริ่มเรียนได้เลย') : `<div class="section-title"><h2>${ic('clip')} แบบทดสอบก่อนเรียน (Pre-test)</h2></div>
     <div class="card ${st.pre.done ? 'flat' : ''}"><span class="chip">ก่อนเรียน</span> <span class="chip grey">${st.pre.questionCount} ข้อ · ${st.pre.points} คะแนน</span>
@@ -1393,12 +1472,7 @@ VIEWS.lesson = async (el, p, live) => {
     panels.vocab = d.vocabulary.length ? `<div class="section-title"><h2>${ic('sound')} เรียนคำศัพท์และฟังเสียง</h2><div class="grow"></div>${speedButtons()}</div>
       <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
       <div class="grid g3 mt">${vcards}</div>` : empty('vocab', 'บทนี้ยังไม่มีคำศัพท์');
-    panels.exercises = ltExTypes(d).length ? `<div class="section-title"><h2>${ic('mic')} แบบฝึกหัดอ่านออกเสียง</h2></div>
-    <div class="grid g3">
-      ${exCard('vocab', 1, 'อ่านคำศัพท์ทีละคำ ฟังเสียงตัวอย่าง บันทึกเสียง และรับคะแนนรายคำ (เต็ม 10 ต่อคำ)', d.vocabulary.length)}
-      ${exCard('sentence', 2, 'อ่านวลีและประโยค ดูพินอิน ฟังเสียง และดูคำที่อ่านผิดหรือไม่ชัด', d.sentences.length)}
-      ${exCard('test', 3, 'ทดสอบท้ายบท สุ่มคำศัพท์และประโยค อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ', d.vocabulary.length + d.sentences.length)}
-    </div>` : empty('mic', 'บทนี้ยังไม่มีแบบฝึกหัด');
+    panels.exercises = xsExercisesPanel(d);
     panels.post = !st.post.required ? empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน') : `<div class="section-title"><h2>${ic('award')} แบบทดสอบหลังเรียน (Post-test)</h2></div>
     <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
     const links = d.links || [], files = d.files || [];
@@ -1508,11 +1582,13 @@ ACTIONS.qplay = async el => { const u = QR.urls[el.dataset.key]; if (u) await Au
 ACTIONS.startEx = el => go('practice', { lessonId: el.dataset.id, type: el.dataset.type });
 
 /* ---------- ฝึกอ่านออกเสียง / ทดสอบ ---------- */
-const P = { att: null, idx: 0, items: [], results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0 };
+const P = { att: null, idx: 0, items: [], results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0, retry: false, word: null };
 VIEWS.practice = async (el, p, live) => {
   const d = await callA('startAttempt', [{ lessonId: p.lessonId, type: p.type }], { text: 'กำลังเตรียมแบบฝึกหัด...' });
   if (!live()) return;
-  Object.assign(P, { att: d, idx: 0, items: d.items, results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0 });
+  // p.keys = ฝึกซ้ำเฉพาะข้อที่ยังอ่านผิด (ไม่บันทึกทับคะแนนของแบบฝึกหัด)
+  const only = Array.isArray(p.keys) && p.type !== 'test' ? d.items.filter(x => p.keys.includes(x.key)) : [];
+  Object.assign(P, { att: d, idx: 0, items: only.length ? only : d.items, results: {}, last: {}, heard: {}, busy: false, uploads: [], finished: false, uploadFail: 0, retry: only.length > 0, word: null });
   if (d.cloudTts && S.cfg) S.cfg.cloudTts = true;
   drawPractice();
 };
@@ -1528,7 +1604,7 @@ function drawPractice() {
   const answered = !!P.results[it.key];
   el.innerHTML = `<div class="practice-stage">
     <div class="row between"><button class="btn sec sm" data-act="exitPractice">${ic('left')} ออก</button>
-      <span class="chip">${esc(d.typeLabel)} · ${esc(d.lesson.titleTh || d.lesson.title)}</span>${isTest ? '' : speedButtons()}</div>
+      <span class="chip">${P.retry ? 'ฝึกซ้ำข้อที่ผิด · ' : ''}${esc(d.typeLabel)} · ${esc(d.lesson.titleTh || d.lesson.title)}${S.lessonData && S.lessonData.lesson.lessonId === d.lesson.lessonId && S.lessonData.lesson.hsk ? ' · HSK ' + esc(S.lessonData.lesson.hsk) : ''}</span>${isTest ? '' : speedButtons()}</div>
     <div class="row between small mt"><span>ทำแล้ว ${nAns} / ${n} ข้อ</span><span>ข้อที่ ${P.idx + 1}</span></div>
     <div class="progress"><i style="width:${nAns / n * 100}%"></i></div>
     <div class="dots">${P.items.map((x, i) => `<i class="${i === P.idx ? 'cur' : P.results[x.key] ? 'done' : ''}"></i>`).join('')}</div>
@@ -1545,10 +1621,35 @@ function drawPractice() {
     <div id="resultBox">${last ? resultHtml(last) : ''}</div>
     <div class="row between mt">
       ${isTest ? '<span></span>' : `<button class="btn sec" data-act="pPrev" ${P.idx === 0 ? 'disabled' : ''}>${ic('left')} ก่อนหน้า</button>`}
-      <button class="btn lg" data-act="pFinish" ${nAns ? '' : 'disabled'}>${ic('award')} สรุปผลและบันทึกคะแนน</button>
+      <button class="btn lg" data-act="pFinish" ${nAns ? '' : 'disabled'}>${ic('award')} ${P.retry ? 'จบการฝึกซ้ำ' : 'สรุปผลและบันทึกคะแนน'}</button>
       <button class="btn sec" data-act="pNext" ${P.idx >= n - 1 || (isTest && !answered) ? 'disabled' : ''}>ถัดไป ${ic('right')}</button>
     </div></div>`;
   loadMediaImages(el);
+}
+function phonemeHtml(r) {
+  const ph = r.phonemes || [];
+  if (!ph.length) return '';
+  const mk = v => v === true ? '<span class="xs-ok">✓</span>' : v === false ? '<span class="xs-no">✗</span>' : '<span class="muted">?</span>';
+  return `<div class="table-wrap mt"><table class="xs-ph"><thead><tr><th>คำ</th><th>พินอิน</th><th>ผล</th><th>พยัญชนะ</th><th>สระ</th><th>วรรณยุกต์</th></tr></thead><tbody>${r.chars.map((c, i) => {
+    const p = ph[i] || {}, t = (r.toneDetail || [])[i];
+    const res = r.accuracy === null ? '<span class="muted">?</span>' : c.status === 'miss' ? mk(false) : mk(true);
+    return `<tr><td class="hanzi">${esc(c.c)}</td><td>${p.pinyin ? pyHtml(p.pinyin) : '–'}</td><td>${res}</td><td>${mk(p.initial)}</td><td>${mk(p.final)}</td><td class="small muted">${t && t.expected !== undefined ? 'ควรอ่าน ' + TONE_NAME[t.expected] : '–'}</td></tr>`;
+  }).join('')}</tbody></table></div>
+  <p class="muted small">✓/✗ มาจากการรู้จำคำพูด (Speech Recognition) พยัญชนะและสระอนุมานจากคำที่ระบบได้ยิน · ? = บอกไม่ได้ · ช่องวรรณยุกต์บอกเสียงที่ควรอ่านเท่านั้น <b>ไม่ใช่ผลตรวจ</b> เพราะระบบยังตรวจวรรณยุกต์ได้ไม่แม่นยำ</p>`;
+}
+function wordFixHtml(r) {
+  if (isTestT(P.att.type) || r.accuracy === null || r.silent) return '';
+  const bad = r.chars.map((c, i) => [c, i]).filter(x => x[0].status !== 'ok');
+  if (!bad.length) return '';
+  const fix = r.fix || {};
+  return `<div class="xs-fix mt"><b>ฝึกอ่านซ้ำเฉพาะคำที่ผิด</b><div class="small muted">กดฟัง แล้วกดไมค์อ่านคำนั้น กดอีกครั้งเพื่อหยุดและตรวจ (การฝึกซ้ำรายคำไม่เปลี่ยนคะแนน)</div>
+    ${bad.map(([c, i]) => {
+      const f = fix[i], live = P.word === i;
+      const mark = !f ? '' : f.status === 'ok' ? '<span class="chip ok">✓ ถูกแล้ว</span>' : f.status === 'pending' ? '<span class="chip warn">? ยังตัดสินไม่ได้ ลองอีกครั้ง</span>' : `<span class="chip bad">✗ ยังไม่ถูก${f.recognized ? ' · ได้ยินเป็น ' + esc(f.recognized) : ''}</span>`;
+      return `<div class="xs-fixrow" data-i="${i}"><span class="hanzi xs-fixc">${esc(c.c)}</span><span class="py">${r.phonemes && r.phonemes[i] ? pyHtml(r.phonemes[i].pinyin) : ''}</span>
+        <button class="btn sm sec" data-act="pWordListen" data-i="${i}">${ic('sound')} ฟัง</button>
+        <button class="btn sm rec${live ? ' live' : ''}" data-act="pWord" data-i="${i}">${ic(live ? 'stop' : 'mic')} ${live ? 'หยุดและตรวจ' : 'อ่านคำนี้'}</button>${mark}</div>`;
+    }).join('')}</div>`;
 }
 function resultHtml(r) {
   const flag = r.partial ? '<span class="chip warn">คะแนนบางส่วน</span>' : '<span class="chip warn">คะแนนเบื้องต้น</span>';
@@ -1558,15 +1659,50 @@ function resultHtml(r) {
       <div class="center">${flag}<div class="small muted mt">${esc(MODE_LABEL[r.mode] || r.mode)}</div></div></div>
     <div class="charline hanzi">${r.chars.map(c => `<span class="${c.status}">${esc(c.c)}</span>`).join('')}</div>
     <p class="center muted small">เขียว = อ่านถูก · เหลือง = เสียงใกล้เคียง (ตัวอักษรต่างกัน) · แดง = อ่านผิดหรือไม่ชัดเจน${r.transcript ? ` · ระบบได้ยินว่า: <b class="hanzi">${esc(r.transcript)}</b>` : ''}</p>
-    ${scoreBar('ความถูกต้อง (Accuracy)', r.accuracy)}${scoreBar('การออกเสียง (Pronunciation)', r.pronunciation)}
-    ${scoreBar('วรรณยุกต์ (Tone) *', r.tone)}${scoreBar('ความคล่องแคล่ว (Fluency) *', r.fluency)}
-    <p class="muted small">* คะแนนเบื้องต้น วัดจากสัญญาณเสียงจริงของนักเรียน</p>
-    ${toneCompare(r.toneDetail)}
-    ${r.f0 && r.f0.some(v => v !== null) ? `<div class="mt"><b class="small">เส้นระดับเสียงของคุณ</b><br>${pitchSvg(r.f0)}</div>` : ''}
+    <h4 class="xs-h4">การรู้จำคำพูด (Speech Recognition)</h4>
+    ${scoreBar('ความถูกต้องของคำ', r.accuracy)}${scoreBar('ความใกล้เคียงของเสียงอ่าน', r.pronunciation)}
+    ${phonemeHtml(r)}
+    <h4 class="xs-h4">คุณภาพการอ่าน</h4>
+    ${scoreBar('ความต่อเนื่องในการอ่าน *', r.fluency)}
+    <p class="muted small">* ค่าเบื้องต้น วัดจากสัญญาณเสียงจริง${r.accuracy === null ? ' · ครั้งนี้ไม่มีผลรู้จำเสียง คะแนนรวมจึงมาจากสัญญาณเสียงเท่านั้น ยังไม่ใช่ผลตรวจการออกเสียง' : ''}</p>
+    ${r.f0 && r.f0.some(v => v !== null) ? `<details class="mt small"><summary>ดูเส้นระดับเสียงของฉัน (ไว้ฝึกวรรณยุกต์ ไม่ใช่ผลตรวจ)</summary><div class="mt">${pitchSvg(r.f0)}</div></details>` : ''}
+    ${wordFixHtml(r)}
     <div class="mt"><b>คำแนะนำในการปรับปรุง</b><ul class="fb">${(r.feedback || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
     <div class="row mt">${r.url ? `<button class="btn sm sec" data-act="pPlayMine">${ic('play')} ฟังเสียงของฉัน</button>` : ''}
-      ${!isTestT(P.att.type) ? `<button class="btn sm sec" data-act="pRetry">${ic('repeat')} อ่านข้อนี้อีกครั้ง</button>` : ''}</div>
-    <details class="mt small"><summary>วิธีประเมินและข้อจำกัด</summary><p>ความถูกต้อง/การออกเสียงตรวจจากคำที่ระบบรู้จำเสียง (Speech Recognition) เทียบกับคำที่ต้องอ่าน ส่วนวรรณยุกต์และความคล่องแคล่วคำนวณจากสัญญาณเสียงจริง (เส้นระดับเสียง ความยาว และการหยุด) เป็น <b>คะแนนเบื้องต้น</b> ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ ผลอาจคลาดเคลื่อนเมื่อมีเสียงรบกวน ไมโครโฟนคุณภาพต่ำ หรือเสียงเบามาก (โดยเฉพาะเสียง 3)</p></details></div>`;
+      ${!isTestT(P.att.type) ? `<button class="btn sm sec" data-act="pRetry">${ic('repeat')} อ่านข้อนี้อีกครั้งทั้งข้อ</button>` : ''}</div>
+    <details class="mt small"><summary>วิธีประเมินและข้อจำกัด</summary><p>ระบบแยกการประเมินเป็น 2 ส่วน: (1) <b>การรู้จำคำพูด</b> แปลงเสียงเป็นตัวอักษรแล้วเทียบกับคำที่ต้องอ่าน ใช้ตัดสิน ✓/✗ และให้คะแนน (2) <b>วรรณยุกต์และคุณภาพเสียง</b> วัดจากสัญญาณเสียง ซึ่งยังไม่แม่นยำ จึงไม่แสดงคะแนนวรรณยุกต์ ผลอาจคลาดเคลื่อนเมื่อมีเสียงรบกวนหรือไมโครโฟนคุณภาพต่ำ ควรให้ครูฟังไฟล์เสียงประกอบ</p></details></div>`;
+}
+ACTIONS.pWordListen = async el => {
+  const l = P.last[P.items[P.idx].key], c = l && l.chars[+el.dataset.i];
+  if (c && !Rec.active) await TTS.speak(c.c, null);
+};
+ACTIONS.pWord = async el => {
+  if (P.busy) return;
+  const i = +el.dataset.i;
+  if (Rec.active) {
+    if (P.word === null) { toast('กำลังบันทึกทั้งข้ออยู่ กรุณากดหยุดก่อน', 'warn'); return; }
+    if (P.word !== i) { toast('กำลังบันทึกคำอื่นอยู่ กรุณากดหยุดก่อน', 'warn'); return; }
+    return finishWord();
+  }
+  try { await Rec.start(6, () => finishWord()); } catch (e) { toast(e.message, 'err', 8000); return; }
+  P.word = i; drawPractice();
+};
+async function finishWord() {
+  if (P.busy || !Rec.active || P.word === null) return;
+  P.busy = true;
+  loading(true, 'กำลังตรวจคำนี้...');
+  const key = P.items[P.idx].key, idx = P.word;
+  try {
+    const cap = await Rec.stop();
+    if (!cap || cap.durationSec < 0.2 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); return; }
+    let an;
+    try { an = await Analyzer.analyze(cap.blob, false); }
+    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ ลองบันทึกใหม่', 'err', 6000); return; }
+    const r = await callA('checkWord', [{ attemptId: P.att.attemptId, key, idx, alts: cap.alts, srStatus: cap.srStatus, features: an.features }], { silent: true });
+    const l = P.last[key];
+    if (l) { l.fix = l.fix || {}; l.fix[idx] = r; }
+  } catch (e) { /* call() แสดงข้อความแล้ว */ }
+  finally { loading(false); P.busy = false; P.word = null; if (S.view === 'practice') drawPractice(); }
 }
 ACTIONS.pListen = async () => {
   const it = P.items[P.idx];
@@ -1576,12 +1712,12 @@ ACTIONS.pListen = async () => {
 };
 ACTIONS.pPlayMine = async () => { const l = P.last[P.items[P.idx].key]; if (l && l.url) await AudioPlay.play(l.url, 1); };
 ACTIONS.pRetry = () => { delete P.last[P.items[P.idx].key]; drawPractice(); };
-ACTIONS.pPrev = () => { if (P.busy || Rec.active) return; if (P.idx > 0) { P.idx--; drawPractice(); } };
+ACTIONS.pPrev = () => { if (P.busy || Rec.active) return; if (P.idx > 0) { P.idx--; P.word = null; drawPractice(); } };
 ACTIONS.pNext = () => { if (P.busy || Rec.active) return; if (P.idx < P.items.length - 1) { P.idx++; drawPractice(); window.scrollTo(0, 0); } };
 ACTIONS.pRec = async () => {
   if (P.busy) return;
   const it = P.items[P.idx], isTest = isTestT(P.att.type);
-  if (Rec.active) return finishRecording();
+  if (Rec.active) { if (P.word !== null) { toast('กำลังบันทึกคำที่ฝึกซ้ำอยู่ กรุณากดหยุดก่อน', 'warn'); return; } return finishRecording(); }
   if (!isTest && !P.heard[it.key]) { toast('กรุณากดฟังเสียงตัวอย่างก่อน แล้วจึงบันทึกเสียงอ่าน', 'warn'); return; }
   if (isTest && P.results[it.key]) { toast('ข้อนี้ส่งคำตอบแล้ว', 'warn'); return; }
   try { await Rec.start(it.kind === 'vocab' ? 8 : 16, () => finishRecording()); }
@@ -1622,13 +1758,19 @@ function uploadAudio(attId, key, cap) {
 }
 ACTIONS.exitPractice = async () => {
   const n = Object.keys(P.results).length;
-  if (n && !P.finished && !(await confirmBox('ออกจากแบบฝึกหัด', 'ผลที่ยังไม่ได้กด "สรุปผลและบันทึกคะแนน" จะไม่ถูกบันทึกลงคะแนน ต้องการออกหรือไม่?', 'ออก'))) return;
+  if (n && !P.finished && !P.retry && !(await confirmBox('ออกจากแบบฝึกหัด', 'ผลที่ยังไม่ได้กด "สรุปผลและบันทึกคะแนน" จะไม่ถูกบันทึกลงคะแนน ต้องการออกหรือไม่?', 'ออก'))) return;
   goBack();
 };
 ACTIONS.pFinish = async () => {
   if (P.busy || Rec.active) { if (Rec.active) toast('กรุณากดหยุดบันทึกก่อน', 'warn'); return; }
   const n = Object.keys(P.results).length;
   if (!n) { toast('กรุณาอ่านออกเสียงอย่างน้อย 1 ข้อก่อน', 'warn'); return; }
+  if (P.retry) {
+    await Promise.allSettled(P.uploads);
+    P.finished = true;
+    go('retry-done', { lessonId: P.att.lesson.lessonId, type: P.att.type, items: P.items.map(x => ({ key: x.key, hanzi: x.hanzi, pinyin: x.pinyin, r: P.last[x.key] ? { total: P.last[x.key].best, accuracy: P.last[x.key].accuracy } : null })) }, false);
+    return;
+  }
   if (n < P.items.length && !(await confirmBox('ยังทำไม่ครบทุกข้อ', `ทำแล้ว ${n} จาก ${P.items.length} ข้อ ข้อที่เหลือจะได้ 0 คะแนน ต้องการสรุปผลเลยหรือไม่?`, 'สรุปผลเลย'))) return;
   P.busy = true;
   loading(true, 'กำลังบันทึกคะแนน...');
@@ -1643,8 +1785,21 @@ ACTIONS.pFinish = async () => {
 };
 
 /* ---------- หน้าสรุปผลคะแนน ---------- */
+const itemWrong = i => i.answered === false || (i.accuracy !== null && i.accuracy !== undefined && i.accuracy < 100);
+ACTIONS.retryWrong = el => go('practice', { lessonId: el.dataset.id, type: el.dataset.type, keys: el.dataset.keys.split('|') }, false);
+VIEWS['retry-done'] = async (el, p) => {
+  const wrong = p.items.filter(x => !x.r || (x.r.accuracy !== null && x.r.accuracy < 100));
+  el.innerHTML = `<div class="practice-stage"><div class="card green center"><h2 style="margin:0">ฝึกซ้ำเสร็จแล้ว</h2>
+      <div>${wrong.length ? `ยังควรฝึกอีก ${wrong.length} จาก ${p.items.length} ข้อ` : 'อ่านถูกครบทุกข้อที่ฝึกแล้ว 🎉'}</div>
+      <div class="small" style="opacity:.9">การฝึกซ้ำไม่เปลี่ยนคะแนนของแบบฝึกหัด ไฟล์เสียงถูกเก็บให้ครูฟังได้</div></div>
+    <div class="card mt"><div class="table-wrap"><table><thead><tr><th>คำ/ประโยค</th><th class="num">คะแนนดีที่สุด</th><th>ผล</th></tr></thead><tbody>${p.items.map(x => `<tr><td class="wrap-cell"><span class="hanzi">${esc(x.hanzi)}</span> <span class="muted small">${esc(x.pinyin)}</span></td><td class="num">${x.r ? round1(x.r.total) : '–'}</td><td>${!x.r ? 'ยังไม่ได้อ่าน' : x.r.accuracy === null ? '?' : x.r.accuracy >= 100 ? '✓' : '✗'}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="row mt" style="justify-content:center">
+      ${wrong.length ? `<button class="btn" data-act="retryWrong" data-type="${esc(p.type)}" data-id="${esc(p.lessonId)}" data-keys="${esc(wrong.map(x => x.key).join('|'))}">${ic('repeat')} ฝึกข้อที่ยังผิดอีกครั้ง</button>` : ''}
+      <button class="btn sec" data-act="back">${ic('book')} กลับไปบทเรียน</button></div></div>`;
+};
 VIEWS.result = async (el, p) => {
   const s = p.score;
+  const wrongKeys = s.type === 'test' ? [] : (s.items || []).filter(itemWrong).map(i => i.key);
   const cls = s.total >= 80 ? 'ยอดเยี่ยม! 🎉' : s.total >= 60 ? 'ดีมาก ฝึกต่ออีกนิด 👍' : 'สู้ ๆ ลองฝึกซ้ำอีกครั้ง 💪';
   el.innerHTML = `<div class="practice-stage">
     <div class="card green center"><div class="small" style="opacity:.9">${esc(s.typeLabel)} · <span class="hanzi">${esc(s.lessonTitle)}</span></div>
@@ -1657,8 +1812,9 @@ VIEWS.result = async (el, p) => {
     </div>
     <div class="card mt"><h3>คะแนนรายข้อ</h3>${scoreDetailHtml(s)}</div>
     ${p.uploadFail ? `<div class="notice mt">ไฟล์เสียง ${p.uploadFail} ข้อบันทึกลง Drive ไม่สำเร็จ (คะแนนบันทึกแล้ว)</div>` : ''}
-    <div class="notice mt small">คะแนนวรรณยุกต์และความคล่องแคล่วเป็นคะแนนเบื้องต้นจากการวิเคราะห์สัญญาณเสียง · ${esc(MODE_LABEL[s.mode] || s.mode)}</div>
+    <div class="notice mt small">ระบบยังตรวจวรรณยุกต์ได้ไม่แม่นยำ จึงไม่แสดงคะแนนวรรณยุกต์ · ความคล่องแคล่วเป็นค่าเบื้องต้นจากสัญญาณเสียง · ${esc(MODE_LABEL[s.mode] || s.mode)}</div>
     <div class="row mt" style="justify-content:center">
+      ${wrongKeys.length ? `<button class="btn" data-act="retryWrong" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}" data-keys="${esc(wrongKeys.join('|'))}">${ic('mic')} ฝึกอ่านซ้ำเฉพาะข้อที่อ่านผิด (${wrongKeys.length})</button>` : ''}
       <button class="btn" data-act="startEx" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>
       <button class="btn sec" data-act="back">${ic('book')} กลับไปบทเรียน</button>
       <button class="btn sec" data-act="nav" data-v="history">${ic('award')} ดูประวัติทั้งหมด</button></div></div>`;
@@ -4129,8 +4285,7 @@ const rcToneCell = c => {
   if (c.tone === null || c.tone === undefined) return '<span class="muted">–</span>';
   const exp = `<span class="tonebadge t${c.tone}">${TONE_NAME[c.tone]}</span>`;
   if (c.toneScore === null || c.toneScore === undefined) return `${exp} <span class="muted small">วัดไม่ได้</span>`;
-  const det = c.toneDetected === null || c.toneDetected === undefined ? '' : `→ <span class="tonebadge t${c.toneDetected}">${TONE_NAME[c.toneDetected]}</span>`;
-  return `${exp} ${det} <span class="chip ${c.toneScore >= 60 ? 'ok' : 'warn'}">${c.toneScore}</span>`;
+  return `${exp} <span class="muted small">${c.toneScore >= 60 ? 'ระดับเสียงดูใกล้เคียง' : 'ลองฝึกเพิ่ม'} (ยังไม่แม่นยำ)</span>`;
 };
 
 VIEWS.charread = async (el, p, live) => {
@@ -4158,11 +4313,11 @@ function rcSummaryHtml(s) {
     <p class="muted small">คะแนนรวม = จำนวนตัวอักษรที่อ่านถูก ÷ จำนวนตัวอักษรทั้งหมด × 100 = ${m.correct} ÷ ${m.total} × 100 = <b>${rcPct(m.percent)}%</b></p>`;
 }
 function rcDetailTable(s) {
-  return `<div class="table-wrap"><table><thead><tr><th>ตัวอักษร</th><th>พินอิน</th><th>ผลอ่าน (จากการถอดเสียง)</th><th class="num">คะแนน</th><th>ระบบได้ยินเป็น</th><th>วรรณยุกต์ (เบื้องต้น จากระดับเสียง)</th><th class="num">ครั้งที่อ่าน</th></tr></thead><tbody>
+  return `<div class="table-wrap"><table><thead><tr><th>ตัวอักษร</th><th>พินอิน</th><th>ผลอ่าน (จากการถอดเสียง)</th><th class="num">คะแนน</th><th>ระบบได้ยินเป็น</th><th>วรรณยุกต์ที่ควรอ่าน (ไม่ให้คะแนน)</th><th class="num">ครั้งที่อ่าน</th></tr></thead><tbody>
     ${s.chars.map(c => `<tr><td class="hanzi" style="font-size:1.4rem">${esc(c.c)}</td><td>${esc(c.pinyin || '–')}</td>
       <td><span class="rcflag ${c.status}">${RC_ST[c.status][0]} ${RC_ST[c.status][1]}</span></td><td class="num">${c.status === 'ok' ? 1 : 0}</td>
       <td class="hanzi">${esc(c.recognized || '–')}</td><td>${rcToneCell(c)}</td><td class="num">${c.attempts}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted small">ช่อง ✓/✗ ตัดสินจากข้อความที่ระบบรู้จำเสียงได้ แยกจากคอลัมน์วรรณยุกต์ซึ่งเป็นคะแนนเบื้องต้นจากเส้นระดับเสียง (ไม่ใช้ตัดสิน ✓/✗)</p>`;
+    <p class="muted small">ช่อง ✓/✗ ตัดสินจากข้อความที่ระบบรู้จำเสียงได้ ส่วนวรรณยุกต์ยังตรวจได้ไม่แม่นยำ จึงไม่แสดงเป็นคะแนน</p>`;
 }
 function rcHistoryHtml(s) {
   const h = (s.history || []).slice().reverse();
@@ -4183,13 +4338,13 @@ function rcLastHtml() {
   const fb = items.filter(x => x.n && x.s !== 'ok').map(x => `<li><b class="hanzi">${esc(x.c)}</b>: ${esc(x.n)}</li>`).join('');
   const prov = a.provider === 'azure' ? 'Azure Speech (รายคำ)' : a.provider === 'speech-recognition' ? 'ระบบรู้จำเสียง (Speech Recognition) + จัดแนวลำดับ' : 'ยังไม่มีผลถอดเสียง';
   const bad = a.items.filter(x => !x.keep && x.s === 'wrong').length, pend = a.items.filter(x => !x.keep && x.s === 'pending').length;
-  const tone = items.filter(x => x.t !== null && x.t !== undefined && x.t < 60 && x.te).map(x => `<li><b class="hanzi">${esc(x.c)}</b> ควรเป็น ${TONE_NAME[x.te]}${x.td === null || x.td === undefined ? '' : ' แต่ตรวจพบ ' + TONE_NAME[x.td]} (เบื้องต้น)</li>`).join('');
+  const tone = items.filter(x => x.t !== null && x.t !== undefined && x.t < 60 && x.te).map(x => `<li><b class="hanzi">${esc(x.c)}</b> ควรเป็น ${TONE_NAME[x.te]}</li>`).join('');
   return `<div class="card mt"><h3>ผลการตรวจครั้งล่าสุด</h3>
     <p class="small">ที่มาของผล: <b>${prov}</b>${a.transcript ? ` · ระบบได้ยินว่า: <b class="hanzi">${esc(a.transcript)}</b>` : ''}</p>
     ${a.silent || a.unreliable ? `<div class="notice warn small">ยังตัดสินไม่ได้อย่างน่าเชื่อถือ จึงแสดง “รอตรวจสอบ” — ไม่ได้ให้คะแนนและไม่ถือว่าผิด ลองอ่านใหม่ได้เลย</div>` : ''}
     <div class="row"><span class="chip ${bad ? 'bad' : 'ok'}">ผิดครั้งนี้ ${bad} ตัว</span>${pend ? `<span class="chip warn">รอตรวจสอบ ${pend} ตัว</span>` : ''}</div>
     ${notes || fb ? `<ul class="fb">${notes}${fb}</ul>` : ''}
-    ${tone ? `<div class="mt"><b class="small">วรรณยุกต์ที่ควรฝึก (คะแนนเบื้องต้นจากระดับเสียง ไม่ใช่การตัดสินเด็ดขาด)</b><ul class="fb">${tone}</ul></div>` : ''}</div>`;
+    ${tone ? `<div class="mt"><b class="small">วรรณยุกต์ที่ลองฝึกเพิ่มได้ (ระบบยังตรวจวรรณยุกต์ได้ไม่แม่นยำ ควรให้ครูฟังยืนยัน)</b><ul class="fb">${tone}</ul></div>` : ''}</div>`;
 }
 
 function drawRC() {
@@ -4224,7 +4379,7 @@ function drawRC() {
       ${RC.readonly ? '' : `<div class="row mt"><button class="btn sm sec" data-act="rcFresh">${ic('repeat')} เริ่มรอบใหม่ (เก็บประวัติรอบนี้ไว้)</button></div>`}</div>
     <div id="rcLast">${rcLastHtml()}</div>
     <details class="card mt" id="rcDetail"><summary><b>ผลรายตัวอักษรและประวัติการอ่านทุกครั้ง</b></summary><div class="mt">${rcDetailTable(s)}<h4>ประวัติการอ่าน (${s.history.length} ครั้ง)</h4>${rcHistoryHtml(s)}</div></details>
-    <details class="mt small"><summary>วิธีตรวจและข้อจำกัด</summary><p>ระบบนำเสียงของคุณไปถอดเป็นข้อความ (Speech Recognition ภาษาจีนกลาง) แล้วจัดแนวกับข้อความต้นฉบับทีละตัวอักษร ตัวที่ตรงเป็น ✓ ส่วนวรรณยุกต์วัดแยกจากเส้นระดับเสียงจริงของไฟล์เสียง เป็นคะแนนเบื้องต้นเท่านั้น <b>ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ</b> และอาจคลาดเคลื่อนเมื่อมีเสียงรบกวนหรือไมโครโฟนคุณภาพต่ำ ถ้าระบบไม่แน่ใจ จะแสดง “รอตรวจสอบ” และให้อ่านซ้ำ ตัวที่ได้ ✓ แล้วจะไม่ถูกหักคะแนน ไฟล์เสียงของทุกครั้งที่อ่านถูกเก็บให้ครูตรวจสอบ</p></details>
+    <details class="mt small"><summary>วิธีตรวจและข้อจำกัด</summary><p>ระบบนำเสียงของคุณไปถอดเป็นข้อความ (Speech Recognition ภาษาจีนกลาง) แล้วจัดแนวกับข้อความต้นฉบับทีละตัวอักษร ตัวที่ตรงเป็น ✓ ส่วนวรรณยุกต์ดูแยกจากเส้นระดับเสียงของไฟล์เสียง ยังไม่แม่นยำและไม่แสดงเป็นคะแนน <b>ไม่ใช่การประเมินโดยผู้เชี่ยวชาญ</b> และอาจคลาดเคลื่อนเมื่อมีเสียงรบกวนหรือไมโครโฟนคุณภาพต่ำ ถ้าระบบไม่แน่ใจ จะแสดง “รอตรวจสอบ” และให้อ่านซ้ำ ตัวที่ได้ ✓ แล้วจะไม่ถูกหักคะแนน ไฟล์เสียงของทุกครั้งที่อ่านถูกเก็บให้ครูตรวจสอบ</p></details>
   </div>`;
 }
 
@@ -4786,6 +4941,7 @@ function exRow(l, e) {
   if (e.lock) act = `<span class="chip warn">🔒 ${esc(e.lock)}</span>`;
   else if (e.act && e.act.t === 'test') act = `<button class="btn sm" data-act="startTest" data-kind="${e.act.kind}" data-id="${esc(l.lessonId)}">${ic('clip')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'ex') act = `<button class="btn sm" data-act="startEx" data-type="${e.act.type}" data-id="${esc(l.lessonId)}">${ic('mic')} ${e.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำ'}</button>`;
+  else if (e.act && e.act.t === 'set') act = `<button class="btn sm" data-act="xsOpen" data-id="${esc(e.act.setId)}">${ic('edit')} ${e.status === 'doing' ? 'ทำต่อ' : e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'video') act = `<button class="btn sm" data-act="vWatch" data-id="${esc(e.act.videoId)}">${ic('play')} ${e.status === 'passed' ? 'ดูทบทวน' : (e.status === 'doing' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ')}</button>`;
   return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.label)}</b><div class="muted small">${esc(e.note || '')}</div></div>
     <span class="chip ${ST_CLASS[e.status]} ex-st">${esc(e.statusLabel)}</span>
@@ -4798,6 +4954,603 @@ function exLesson(l) {
     <div class="row between small mt"><span>ทำแล้ว ${l.exDone} / ${l.exercises.length} รายการ</span><b>ความคืบหน้าบทเรียน ${l.progress}%</b></div>${progBar(l.progress, 'ความคืบหน้าบทที่ ' + l.order)}
     <div class="exrows mt">${l.exercises.length ? l.exercises.map(e => exRow(l, e)).join('') : '<div class="muted small">บทนี้ยังไม่มีแบบฝึกหัด</div>'}</div></div>`;
 }
+
+/* =====================================================================
+   ส่วนที่ 14: แบบฝึกหัด (ปรนัย / เติมคำ / จับคู่ / ถูก-ผิด)
+   นักเรียน: การ์ดแยกประเภท, VIEWS.exset (ทำแบบฝึกหัด), VIEWS['exset-result'] (สรุปผล)
+   ครู: VIEWS['t-exercises'] / ['t-ex-edit'] / ['t-ex-results']
+   เฉลยและคะแนนมาจากเซิร์ฟเวอร์เท่านั้น
+   ===================================================================== */
+const XS_CAT = [
+  ['mcq', '📝', 'ปรนัย', 'Multiple Choice'],
+  ['fill', '✏️', 'เติมคำ', 'Fill in the Blanks'],
+  ['match', '🔗', 'จับคู่', 'Matching'],
+  ['tf', '⚖️', 'ถูก / ผิด', 'True / False'],
+  ['vocab', '🗣️', 'อ่านออกเสียงคำศัพท์', 'Word Pronunciation'],
+  ['sentence', '💬', 'อ่านออกเสียงประโยค', 'Sentence Pronunciation'],
+  ['test', '🏁', 'ทดสอบท้ายบท', 'Lesson Test']
+];
+const XS_QUIZ = ['mcq', 'fill', 'match', 'tf'];
+const XS_ST = { notdone: ['grey', 'ยังไม่เริ่ม'], doing: ['warn', 'กำลังทำ'], passed: ['ok', 'ทำเสร็จแล้ว · ผ่านเกณฑ์'], retry: ['bad', 'ทำเสร็จแล้ว · ต้องฝึกเพิ่ม'] };
+function xsCell(v) {
+  const s = String(v == null ? '' : v);
+  if (/^media:[A-Za-z0-9_-]+$/.test(s)) return `<img class="xs-thumb" alt="รูปภาพ" width="72" height="72" data-media="${esc(s.slice(6))}" data-thumb="1" decoding="async">`;
+  if (/^https:\/\/\S+\.(png|jpe?g|gif|webp)(\?\S*)?$/i.test(s)) return `<img class="xs-thumb" alt="รูปภาพ" width="72" height="72" src="${esc(s)}" loading="lazy">`;
+  return `<span class="hanzi">${esc(s)}</span>`;
+}
+
+/* ---------- การ์ดแบบฝึกหัด (ใช้ในแท็บแบบฝึกหัดของหน้าบทเรียน) ---------- */
+function xsCardHtml(L, o) {
+  const st = XS_ST[o.status] || XS_ST.notdone;
+  return `<div class="card excard xscard" data-type="${esc(o.type)}">
+    <div class="pill-row"><span class="chip ${st[0]}">${st[1]}</span>${o.hsk ? `<span class="chip warn">HSK ${esc(o.hsk)}</span>` : ''}</div>
+    <h3>${esc(o.title)}</h3>
+    <div class="muted small hanzi">${esc(L.title)}${L.titleTh ? ' · ' + esc(L.titleTh) : ''}</div>
+    ${o.description ? `<p class="small xs-desc">${esc(o.description)}</p>` : ''}
+    <dl class="xs-meta"><div><dt>จำนวนข้อ</dt><dd>${o.count}</dd></div><div><dt>คะแนนเต็ม</dt><dd>${o.maxScore}</dd></div><div><dt>เวลา</dt><dd>${o.time}</dd></div></dl>
+    <div class="ex-nums"><span>ล่าสุด <b>${pctTxt(o.latest)}</b></span><span>สูงสุด <b>${pctTxt(o.best)}</b></span><span>ทำแล้ว <b>${o.attempts}</b> ครั้ง</span></div>
+    <div class="xs-act">${o.buttons}</div></div>`;
+}
+function xsExercisesPanel(d) {
+  const L = d.lesson, lid = L.lessonId, gate = d.videoGate || { locked: false, pending: [] };
+  const lockHtml = `<div class="notice warn small">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${gate.pending.length ? `: ${esc(gate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm" data-act="ltab" data-t="more">${ic('play')} ไปดูวิดีโอ</button>`;
+  const by = {};
+  XS_CAT.forEach(c => { by[c[0]] = []; });
+  (d.activity.sets || []).forEach(s => {
+    if (!by[s.type]) return;
+    const btn = gate.locked ? lockHtml : `<button class="btn" data-act="xsOpen" data-id="${esc(s.setId)}">${ic('edit')} ${s.status === 'doing' ? 'ทำต่อ' : s.attempts ? 'ทำแบบฝึกหัดอีกครั้ง' : 'เริ่มทำแบบฝึกหัด'}</button>`;
+    by[s.type].push(xsCardHtml(L, Object.assign({}, s, {
+      time: s.timeLimitMin ? s.timeLimitMin + ' นาที' : 'ไม่จำกัด',
+      buttons: btn + (s.lastAttemptId ? `<button class="btn sec" data-act="xsSee" data-id="${esc(s.lastAttemptId)}">${ic('check')} ดูผลล่าสุด</button>` : '')
+    })));
+  });
+  const nv = d.vocabulary.length, ns = d.sentences.length;
+  [['vocab', nv, TYPE_LABEL.vocab, 'อ่านคำศัพท์ทีละคำ ฟังเสียงต้นแบบ บันทึกเสียง ดู ✓/✗ รายคำ และฝึกซ้ำเฉพาะคำที่อ่านผิด'],
+   ['sentence', ns, TYPE_LABEL.sentence, 'อ่านวลีและประโยค ระบบไฮไลต์คำที่ควรปรับปรุง และให้ฝึกอ่านซ้ำเฉพาะคำที่ผิด'],
+   ['test', nv + ns, TYPE_LABEL.test, 'สุ่มคำศัพท์และประโยคของบท อ่านข้อละ 1 ครั้ง บันทึกคะแนนอัตโนมัติ']].forEach(([type, count, title, desc]) => {
+    if (!count) return;
+    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 };
+    by[type].push(xsCardHtml(L, {
+      type, title, description: desc, status: r.status, hsk: L.hsk, attempts: r.attempts, latest: r.latest, best: r.best,
+      count: type === 'test' ? 'สุ่ม' : count, maxScore: 100, time: 'ไม่จำกัด',
+      buttons: gate.locked ? lockHtml : `<button class="btn" data-act="startEx" data-type="${type}" data-id="${esc(lid)}">${ic('mic')} ${r.attempts ? 'ฝึกอีกครั้ง' : 'เริ่มทำแบบฝึกหัด'}</button>`
+    }));
+  });
+  const total = XS_CAT.reduce((n, c) => n + by[c[0]].length, 0);
+  if (!total) return `<div class="card center muted ltempty">${ic('mic')}<p>บทนี้ยังไม่มีแบบฝึกหัด</p></div>`;
+  return `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2></div>
+    <div class="xs-cats" role="group" aria-label="เลือกประเภทแบบฝึกหัด"><button type="button" class="xs-catbtn on" data-act="xsCat" data-c="">ทั้งหมด <b>${total}</b></button>
+      ${XS_CAT.map(c => `<button type="button" class="xs-catbtn${by[c[0]].length ? '' : ' none'}" data-act="xsCat" data-c="${c[0]}"><span aria-hidden="true">${c[1]}</span> ${c[2]} <b>${by[c[0]].length}</b></button>`).join('')}</div>
+    ${XS_CAT.map(c => `<section class="xs-group${by[c[0]].length ? '' : ' isempty hidden'}" data-cat="${c[0]}"><h3 class="xs-gtitle"><span aria-hidden="true">${c[1]}</span> ${c[2]} <span class="muted small">${c[3]}</span></h3>
+      ${by[c[0]].length ? `<div class="grid g3">${by[c[0]].join('')}</div>` : '<div class="card center muted small">บทนี้ยังไม่มีแบบฝึกหัดประเภทนี้</div>'}</section>`).join('')}`;
+}
+ACTIONS.xsCat = el => {
+  const c = el.dataset.c, root = el.closest('.lpanel') || document;
+  $$('.xs-catbtn', root).forEach(b => b.classList.toggle('on', b === el));
+  $$('.xs-group', root).forEach(g => g.classList.toggle('hidden', c ? g.dataset.cat !== c : g.classList.contains('isempty')));
+};
+ACTIONS.xsOpen = el => go('exset', { setId: el.dataset.id });
+ACTIONS.xsSee = el => go('exset-result', { attemptId: el.dataset.id });
+
+/* ---------- นักเรียน: ทำแบบฝึกหัด ---------- */
+const XQ = { att: null, i: 0, ans: {}, locked: {}, rev: 0, savedRev: 0, saveT: null, tick: null, busy: false, done: false, deadline: 0, sel: null, drag: null, noClick: false };
+const xsKey = id => 'acr_xs_' + id;
+function xsIsDone(q, a) {
+  if (a === undefined || a === null || a === '') return false;
+  return q.type === 'match' ? Array.isArray(a) && a.length === q.left.length && a.every(x => x !== null) : true;
+}
+VIEWS.exset = async (el, p, live) => {
+  clearInterval(XQ.tick);
+  const d = await callA('exStart', [{ setId: p.setId }], { text: 'กำลังเตรียมแบบฝึกหัด...' });
+  if (!live()) return;
+  let ans = Object.assign({}, d.answers), rev = d.rev || 0;
+  try {
+    const loc = JSON.parse(store.get(xsKey(d.attemptId)) || 'null');   // งานที่เก็บไว้ในเครื่อง (เช่น ปิดหน้าไปก่อนบันทึกขึ้นเซิร์ฟเวอร์ทัน)
+    if (loc && loc.rev > rev && loc.a) { ans = Object.assign({}, loc.a); Object.keys(d.locked).forEach(id => { ans[id] = d.answers[id]; }); rev = loc.rev; }
+  } catch (e) { /* ข้อมูลในเครื่องเสีย ใช้ของเซิร์ฟเวอร์ */ }
+  const first = d.questions.findIndex(q => !xsIsDone(q, ans[q.id]));
+  Object.assign(XQ, { att: d, i: Math.max(0, first), ans, locked: d.locked || {}, rev, savedRev: d.rev || 0, busy: false, done: false, sel: null, drag: null,
+    deadline: d.remainingSec === null || d.remainingSec === undefined ? 0 : Date.now() + d.remainingSec * 1000 });
+  xsDraw();
+  if (Object.keys(ans).length) toast('เปิดงานที่ทำค้างไว้ให้แล้ว ทำต่อได้เลย', 'ok');
+  if (rev > XQ.savedRev) xsQueueSave();
+  if (XQ.deadline) { XQ.tick = setInterval(xsTick, 500); xsTick(); }
+};
+function xsClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function xsTick() {
+  if (S.view !== 'exset' || XQ.done || !XQ.deadline) { clearInterval(XQ.tick); return; }
+  const left = XQ.deadline - Date.now(), t = $('#xsTimer');
+  if (t) { t.textContent = '⏱ ' + xsClock(left); t.classList.toggle('bad', left < 60000); }
+  if (left <= 0 && !XQ.busy) { clearInterval(XQ.tick); closeModal(); toast('หมดเวลาแล้ว กำลังส่งคำตอบให้อัตโนมัติ', 'warn', 6000); xsSubmit(true); }
+}
+function xsBody(q) {
+  const a = XQ.ans[q.id], lk = XQ.locked[q.id], dis = lk ? 'disabled' : '';
+  if (q.type === 'mcq') {
+    return `<div class="xs-opts" role="radiogroup">${q.options.map((o, k) => `<button type="button" role="radio" aria-checked="${a === k}" class="xs-opt${a === k ? ' on' : ''}" data-act="xsPick" data-k="${k}" ${dis}><span class="xs-let">${LETTERS[k]}</span><span class="hanzi">${esc(o)}</span></button>`).join('')}</div>`;
+  }
+  if (q.type === 'tf') {
+    return `<div class="xs-tf" role="radiogroup">${[[true, '✔ ถูก'], [false, '✘ ผิด']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${a === v}" class="xs-opt${a === v ? ' on' : ''}" data-act="xsTf" data-v="${v}" ${dis}>${t}</button>`).join('')}</div>`;
+  }
+  if (q.type === 'fill') {
+    return `<input type="text" id="xsFill" class="xs-fill hanzi" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คำตอบ" aria-label="คำตอบ" value="${esc(a || '')}" ${dis}>
+      ${q.bank && q.bank.length ? `<div class="small muted mt">คลังคำ (แตะเพื่อเติม)</div><div class="xs-bank">${q.bank.map(w => `<button type="button" class="xs-word hanzi${a === w ? ' on' : ''}" data-act="xsBank" data-w="${esc(w)}" ${dis}>${esc(w)}</button>`).join('')}</div>` : ''}`;
+  }
+  const arr = Array.isArray(a) ? a : q.left.map(() => null), owner = {};
+  arr.forEach((j, k) => { if (j !== null && j !== undefined) owner[j] = k; });
+  return `<p class="small muted">แตะรายการทางซ้ายแล้วแตะคู่ทางขวา หรือลากไปวาง · แตะคู่เดิมอีกครั้งเพื่อยกเลิก</p>
+    <div class="xs-match">
+      <div class="xs-col">${q.left.map((l, k) => `<button type="button" class="xs-m xs-l${XQ.sel === k ? ' sel' : ''}${arr[k] !== null ? ' paired p' + (k % 8) : ''}" data-act="xsLeft" data-k="${k}" ${dis}>${xsCell(l)}<i>${k + 1}</i></button>`).join('')}</div>
+      <div class="xs-col">${q.right.map((r, j) => `<button type="button" class="xs-m xs-r${owner[j] !== undefined ? ' paired p' + (owner[j] % 8) : ''}" data-act="xsRight" data-j="${j}" ${dis}>${xsCell(r)}<i>${owner[j] !== undefined ? owner[j] + 1 : ''}</i></button>`).join('')}</div>
+    </div>`;
+}
+function xsStem(q) {
+  const hasHan = /[㐀-鿿]/.test(q.text);
+  return `${q.passage ? `<div class="xs-passage"><div class="small muted">บทอ่าน</div><div class="hanzi">${esc(q.passage)}</div></div>` : ''}
+    ${q.image ? `<div class="xs-img">${imgHtml(q.image, true)}</div>` : ''}
+    <div class="xs-q hanzi">${esc(q.text)}</div>
+    ${q.pinyin ? `<div class="py">${pyHtml(q.pinyin)}</div>` : ''}
+    ${q.thai ? `<div class="muted">${esc(q.thai)}</div>` : ''}
+    ${q.audioId || (hasHan && q.type !== 'fill' && q.type !== 'match') ? `<div class="row mt"><button type="button" class="btn sm sec" data-act="xsSound">${ic('sound')} ฟังเสียง</button></div>` : ''}`;
+}
+function xsFeedback(d) {
+  if (!d) return '';
+  return `<div class="xs-fb ${d.ok ? 'ok' : 'no'}"><b>${d.ok ? '✓ ถูกต้อง' : d.partial ? '◐ ถูกบางส่วน' : '✗ ยังไม่ถูก'}</b>
+    ${d.type === 'match' && d.pairs ? `<div class="xs-pairs">${d.pairs.map(x => `<div>${x.ok ? '✓' : '✗'} ${xsCell(x.l)} → <span class="hanzi">${esc(x.right)}</span></div>`).join('')}</div>`
+      : d.ok ? '' : `<div>เฉลย: <b class="hanzi">${esc(d.correct)}</b></div>`}
+    ${d.explanation ? `<div class="small mt">💡 ${esc(d.explanation)}</div>` : ''}</div>`;
+}
+function xsDraw() {
+  const el = $('#app'), d = XQ.att, qs = d.questions, q = qs[XQ.i], n = qs.length;
+  const done = qs.filter(x => xsIsDone(x, XQ.ans[x.id])).length, lk = XQ.locked[q.id], last = XQ.i === n - 1;
+  el.innerHTML = `<div class="practice-stage xs-stage">
+    <div class="row between"><button class="btn sec sm" data-act="xsExit">${ic('left')} ออก</button>
+      <span class="chip">${esc(d.typeLabel)}${d.hsk ? ' · HSK ' + esc(d.hsk) : ''}</span>
+      ${XQ.deadline ? `<span class="chip warn xs-timer" id="xsTimer">⏱ ${xsClock(XQ.deadline - Date.now())}</span>` : '<span class="chip grey">ไม่จำกัดเวลา</span>'}</div>
+    <h2 class="xs-title">${esc(d.title)}</h2>
+    <div class="row between small"><b>ข้อ ${XQ.i + 1}/${n}</b><span id="xsCount">ตอบแล้ว ${done} / ${n} ข้อ</span></div>
+    <div class="progress"><i id="xsBar" style="width:${done / n * 100}%"></i></div>
+    <div class="xs-nums">${qs.map((x, i) => `<button type="button" class="xs-num${i === XQ.i ? ' cur' : ''}${xsIsDone(x, XQ.ans[x.id]) ? ' done' : ''}" data-act="xsGo" data-i="${i}" aria-label="ไปข้อ ${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="card xs-card">${xsStem(q)}<div class="mt">${xsBody(q)}</div>
+      ${d.instant && !lk ? `<div class="row mt"><button class="btn sec" id="xsCheckBtn" data-act="xsCheck" ${xsIsDone(q, XQ.ans[q.id]) ? '' : 'disabled'}>${ic('check')} ตรวจข้อนี้</button><span class="small muted">ตรวจแล้วจะแก้คำตอบข้อนี้ไม่ได้</span></div>` : ''}
+      ${xsFeedback(lk)}</div>
+    <div class="xs-foot"><button class="btn sec" data-act="xsGo" data-i="${XQ.i - 1}" ${XQ.i === 0 ? 'disabled' : ''}>${ic('left')} ก่อนหน้า</button>
+      ${last ? '' : `<button class="btn" data-act="xsGo" data-i="${XQ.i + 1}">ถัดไป ${ic('right')}</button>`}
+      <button class="btn ${last ? '' : 'sec'}" id="xsSubmitBtn" data-act="xsSend" ${XQ.busy ? 'disabled' : ''}>${ic('award')} ส่งคำตอบ</button></div>
+    <p class="muted small center" id="xsSaveNote" role="status" aria-live="polite">${XQ.rev > XQ.savedRev ? 'เก็บคำตอบไว้ในเครื่องแล้ว กำลังบันทึก...' : 'ระบบบันทึกความคืบหน้าให้อัตโนมัติ'}</p>
+  </div>`;
+  loadMediaImages(el);
+}
+function xsUpdateMeta() {
+  const qs = XQ.att.questions, done = qs.filter(x => xsIsDone(x, XQ.ans[x.id])).length, q = qs[XQ.i];
+  const c = $('#xsCount'), b = $('#xsBar'), k = $('#xsCheckBtn'), num = $$('.xs-num')[XQ.i];
+  if (c) c.textContent = `ตอบแล้ว ${done} / ${qs.length} ข้อ`;
+  if (b) b.style.width = done / qs.length * 100 + '%';
+  if (k) k.disabled = !xsIsDone(q, XQ.ans[q.id]);
+  if (num) num.classList.toggle('done', xsIsDone(q, XQ.ans[q.id]));
+}
+function xsSet(v, redraw = true) {
+  const q = XQ.att.questions[XQ.i];
+  if (XQ.done || XQ.busy || XQ.locked[q.id]) return;
+  if (v === null || v === '' || (Array.isArray(v) && v.every(x => x === null))) delete XQ.ans[q.id]; else XQ.ans[q.id] = v;
+  XQ.rev++;
+  store.set(xsKey(XQ.att.attemptId), JSON.stringify({ rev: XQ.rev, a: XQ.ans }));
+  xsQueueSave();
+  if (redraw) xsDraw(); else xsUpdateMeta();
+}
+function xsQueueSave() { clearTimeout(XQ.saveT); XQ.saveT = setTimeout(xsSave, 1200); }
+async function xsSave() {
+  clearTimeout(XQ.saveT);
+  if (!XQ.att || XQ.done || XQ.rev <= XQ.savedRev || !S.token) return;
+  const rev = XQ.rev, id = XQ.att.attemptId, note = () => (S.view === 'exset' ? $('#xsSaveNote') : null);
+  try {
+    const r = await callA('exSaveDraft', [{ attemptId: id, answers: XQ.ans, rev }], { silent: true, quiet: true });
+    if (XQ.att && XQ.att.attemptId === id && r.saved) XQ.savedRev = Math.max(XQ.savedRev, rev);
+    if (note() && r.saved) note().textContent = 'บันทึกความคืบหน้าแล้ว';
+  } catch (e) {
+    if (note()) note().textContent = 'ยังบันทึกขึ้นเซิร์ฟเวอร์ไม่ได้ (คำตอบเก็บไว้ในเครื่องนี้แล้ว)';
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.view === 'exset') xsSave(); });
+window.addEventListener('beforeunload', e => { if (S.view === 'exset' && XQ.att && !XQ.done && XQ.rev > XQ.savedRev) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('input', e => { if (e.target.id === 'xsFill' && S.view === 'exset') { xsSet(e.target.value.trim(), false); $$('.xs-word').forEach(b => b.classList.toggle('on', b.dataset.w === e.target.value)); } });
+ACTIONS.xsGo = el => { const i = +el.dataset.i; if (i < 0 || i >= XQ.att.questions.length || XQ.busy) return; XQ.i = i; XQ.sel = null; AudioPlay.stop(); TTS.stop(); xsDraw(); };
+ACTIONS.xsPick = el => xsSet(+el.dataset.k);
+ACTIONS.xsTf = el => xsSet(el.dataset.v === 'true');
+ACTIONS.xsBank = el => xsSet(el.dataset.w);
+ACTIONS.xsSound = async () => {
+  const q = XQ.att.questions[XQ.i];
+  try {
+    if (q.audioId) await AudioPlay.play(await AudioPlay.url(q.audioId), 1);
+    else await TTS.speak((q.text.match(/[㐀-鿿，。！？、]+/g) || []).join(''), null);
+  } catch (e) { toast('เล่นเสียงไม่สำเร็จ: ' + e.message, 'err'); }
+};
+function xsPair(k, j) {
+  const q = XQ.att.questions[XQ.i], cur = XQ.ans[q.id];
+  const arr = Array.isArray(cur) ? cur.slice() : q.left.map(() => null);
+  const same = arr[k] === j;
+  for (let t = 0; t < arr.length; t++) if (arr[t] === j) arr[t] = null;
+  arr[k] = same ? null : j;
+  XQ.sel = null;
+  xsSet(arr);
+  if (!XQ.ans[q.id]) xsDraw();
+}
+ACTIONS.xsLeft = el => { if (XQ.noClick) return; const k = +el.dataset.k; XQ.sel = XQ.sel === k ? null : k; xsDraw(); };
+ACTIONS.xsRight = el => {
+  if (XQ.noClick) return;
+  const j = +el.dataset.j, q = XQ.att.questions[XQ.i], cur = XQ.ans[q.id];
+  if (XQ.sel !== null) { xsPair(XQ.sel, j); return; }
+  const k = Array.isArray(cur) ? cur.indexOf(j) : -1;
+  if (k >= 0) xsPair(k, j); else toast('แตะรายการทางซ้ายก่อน แล้วจึงแตะคู่ทางขวา', 'warn');
+};
+/* ลากวาง (เมาส์ ปากกา และนิ้ว) */
+document.addEventListener('pointerdown', e => {
+  const l = e.target.closest && e.target.closest('.xs-l');
+  XQ.drag = l && !l.disabled && S.view === 'exset' ? { k: +l.dataset.k, x: e.clientX, y: e.clientY, el: l, moved: false } : null;
+});
+document.addEventListener('pointermove', e => {
+  const g = XQ.drag; if (!g) return;
+  if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10) return;
+  g.moved = true; g.el.classList.add('dragging');
+  const t = document.elementFromPoint(e.clientX, e.clientY), r = t && t.closest('.xs-r');
+  $$('.xs-r.over').forEach(x => { if (x !== r) x.classList.remove('over'); });
+  if (r) r.classList.add('over');
+});
+document.addEventListener('pointercancel', () => { if (XQ.drag) XQ.drag.el.classList.remove('dragging'); XQ.drag = null; $$('.xs-r.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('pointerup', e => {
+  const g = XQ.drag; XQ.drag = null;
+  if (!g || !g.moved) return;
+  g.el.classList.remove('dragging');
+  XQ.noClick = true; setTimeout(() => { XQ.noClick = false; }, 60);   // กัน click ที่ตามหลังการลาก
+  const t = document.elementFromPoint(e.clientX, e.clientY), r = t && t.closest('.xs-r');
+  $$('.xs-r.over').forEach(x => x.classList.remove('over'));
+  if (r && !r.disabled) {
+    const j = +r.dataset.j, q = XQ.att.questions[XQ.i], cur = XQ.ans[q.id];
+    if (!(Array.isArray(cur) && cur[g.k] === j)) xsPair(g.k, j);
+  }
+});
+ACTIONS.xsCheck = async el => {
+  const q = XQ.att.questions[XQ.i];
+  if (XQ.busy || XQ.locked[q.id] || !xsIsDone(q, XQ.ans[q.id])) return;
+  XQ.busy = true; el.disabled = true;
+  try {
+    const r = await callA('exCheck', [{ attemptId: XQ.att.attemptId, questionId: q.id, answer: XQ.ans[q.id] }], { text: 'กำลังตรวจคำตอบ...' });
+    XQ.locked[q.id] = r;
+  } catch (e) { /* call() แสดงข้อความแล้ว */ }
+  finally { XQ.busy = false; if (S.view === 'exset') xsDraw(); }
+};
+ACTIONS.xsExit = async () => {
+  if (XQ.deadline && !(await confirmBox('ออกจากแบบฝึกหัด', 'คำตอบจะถูกบันทึกไว้ให้ทำต่อได้ แต่เวลาทำแบบฝึกหัดยังเดินต่อ ต้องการออกหรือไม่?', 'ออก'))) return;
+  xsSave();
+  if (XQ.rev && !XQ.deadline) toast('บันทึกความคืบหน้าแล้ว กลับมาทำต่อได้', 'ok');
+  goBack();
+};
+ACTIONS.xsSend = () => xsSubmit(false);
+async function xsSubmit(auto) {
+  if (XQ.busy || XQ.done) return;
+  if (!auto) {
+    const blank = XQ.att.questions.filter(q => !xsIsDone(q, XQ.ans[q.id])).length;
+    if (!(await confirmBox('ส่งคำตอบ', blank ? `ยังตอบไม่ครบ ${blank} ข้อ (ข้อที่ไม่ตอบจะไม่ได้คะแนน) ส่งแล้วจะแก้ไขไม่ได้ ต้องการส่งเลยหรือไม่?` : 'ตอบครบทุกข้อแล้ว ส่งแล้วจะแก้ไขไม่ได้ ต้องการส่งเลยหรือไม่?', 'ส่งเลย'))) return;
+    if (XQ.busy || XQ.done) return;
+  }
+  XQ.busy = true; clearTimeout(XQ.saveT);
+  const b = $('#xsSubmitBtn'); if (b) b.disabled = true;
+  const id = XQ.att.attemptId;
+  try {
+    const r = await callA('exSubmit', [{ attemptId: id, answers: XQ.ans }], { text: 'กำลังตรวจและบันทึกคะแนน...' });
+    XQ.done = true; clearInterval(XQ.tick); store.del(xsKey(id));
+    toast(r.late ? 'ส่งหลังหมดเวลา ระบบตรวจจากคำตอบที่บันทึกไว้ก่อนหมดเวลา' : 'ส่งคำตอบและบันทึกคะแนนแล้ว', r.late ? 'warn' : 'ok');
+    XQ.busy = false;
+    if (S.view === 'exset') go('exset-result', { res: r }, false);
+  } catch (e) {
+    XQ.busy = false;
+    if (b) b.disabled = false;
+    if (auto && S.view === 'exset') setTimeout(() => { if (S.view === 'exset' && !XQ.done) xsSubmit(true); }, 6000);
+  }
+}
+
+/* ---------- นักเรียน: สรุปผล ---------- */
+function xsDetailHtml(detail) {
+  if (!detail || !detail.length) return '<p class="muted small">ไม่มีรายละเอียดรายข้อ</p>';
+  return detail.map((d, i) => {
+    const cls = d.ok ? 'ok' : d.partial ? 'part' : 'no', mark = d.ok ? '✓ ถูก' : d.partial ? '◐ ถูกบางส่วน' : '✗ ผิด';
+    const body = d.type === 'match' && d.pairs
+      ? `<div class="table-wrap"><table><thead><tr><th>ซ้าย</th><th>คำตอบ</th><th>เฉลย</th><th></th></tr></thead><tbody>${d.pairs.map(x => `<tr><td>${xsCell(x.l)}</td><td>${x.given ? xsCell(x.given) : '–'}</td><td>${xsCell(x.right)}</td><td>${x.ok ? '✓' : '✗'}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div>คำตอบ: <b class="hanzi">${esc(d.given || '– (ไม่ได้ตอบ)')}</b></div>${d.ok ? '' : `<div class="keybox">เฉลย: <b class="hanzi">${esc(d.correct)}</b></div>`}`;
+    return `<div class="qcard ${cls}"><div class="row between"><span class="qn">${i + 1}</span><span><b>${mark}</b> · ได้ <b>${round1(d.earned)}</b> / ${round1(d.points)} คะแนน</span></div>
+      ${d.passage ? `<div class="xs-passage mt"><div class="hanzi">${esc(d.passage)}</div></div>` : ''}
+      ${d.image ? `<div class="mt">${imgHtml(d.image)}</div>` : ''}
+      <div class="mt qt hanzi">${esc(d.text)}</div>${d.pinyin ? `<div class="py">${pyHtml(d.pinyin)}</div>` : ''}${d.thai ? `<div class="muted small">${esc(d.thai)}</div>` : ''}
+      <div class="mt">${body}</div>
+      ${d.explanation ? `<div class="small muted mt">💡 ${esc(d.explanation)}</div>` : ''}</div>`;
+  }).join('');
+}
+function xsAdvice(r) {
+  const tips = { mcq: 'อ่านคำอธิบายในเฉลย แล้วทบทวนคำศัพท์ที่เกี่ยวข้องในเมนู “คำศัพท์”', fill: 'ฟังเสียงคำที่เติมผิด แล้วลองแต่งประโยคสั้น ๆ ด้วยคำนั้น', match: 'ทบทวนคู่ที่ผิดโดยดูตัวอักษร พินอิน และความหมายไปพร้อมกัน', tf: 'อ่านบทอ่านซ้ำอย่างช้า ๆ และสังเกตคำที่เปลี่ยนความหมายได้ เช่น 不 没 也 都' };
+  const wrong = (r.detail || []).map((d, i) => (d.ok ? 0 : i + 1)).filter(Boolean), out = [];
+  if (!wrong.length) out.push('ตอบถูกครบทุกข้อ ลองทำแบบฝึกหัดประเภทอื่นของบทนี้ต่อได้เลย');
+  else { out.push('ทบทวนข้อ ' + wrong.join(', ') + ' จากเฉลยด้านล่าง'); if (tips[r.type]) out.push(tips[r.type]); }
+  if (r.percent < 60) out.push('คะแนนยังต่ำกว่า 60% แนะนำให้กลับไปเรียนเนื้อหาและฟังเสียงคำศัพท์ของบทนี้อีกรอบก่อนทำใหม่');
+  return out;
+}
+VIEWS['exset-result'] = async (el, p, live) => {
+  let r = p.res;
+  if (!r) { r = await callA('exResult', [{ attemptId: p.attemptId }], { text: 'กำลังโหลดผลคะแนน...' }); if (!live()) return; }
+  const msg = r.percent >= 80 ? 'ยอดเยี่ยม! 🎉' : r.percent >= 60 ? 'ดีมาก 👍' : 'สู้ ๆ ทบทวนแล้วลองใหม่ 💪';
+  el.innerHTML = `<div class="practice-stage">
+    <div class="card green center"><div class="small" style="opacity:.9">แบบฝึกหัด${esc(r.typeLabel)} · ${esc(r.title)} · ครั้งที่ ${r.no}</div>
+      <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(r.score)}<span style="font-size:1.4rem"> / ${round1(r.max)}</span></div>
+      <div style="font-size:1.3rem">${round1(r.percent)}% · ${msg}</div></div>
+    <div class="grid xs-sum mt">
+      <div class="card kpi"><div><div class="l">คะแนนที่ได้</div><div class="v">${round1(r.score)}</div></div></div>
+      <div class="card kpi"><div><div class="l">คะแนนเต็ม</div><div class="v">${round1(r.max)}</div></div></div>
+      <div class="card kpi"><div><div class="l">ร้อยละ</div><div class="v">${round1(r.percent)}%</div></div></div>
+      <div class="card kpi"><div><div class="l">ตอบถูก</div><div class="v">${r.correct} ข้อ</div></div></div>
+      <div class="card kpi"><div><div class="l">ตอบผิด</div><div class="v">${r.wrong} ข้อ</div></div></div>
+      <div class="card kpi"><div><div class="l">เวลาที่ใช้</div><div class="v xs-time">${fmtDur(r.duration)}</div></div></div></div>
+    <div class="card mt"><h3>คำแนะนำในการฝึกเพิ่มเติม</h3><ul class="fb">${xsAdvice(r).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="section-title"><h2>${ic('check')} เฉลยคำตอบ</h2></div>
+    ${xsDetailHtml(r.detail)}
+    <div class="row mt" style="justify-content:center">
+      <button class="btn" data-act="xsAgain" data-id="${esc(r.setId)}">${ic('repeat')} ทำแบบฝึกหัดอีกครั้ง</button>
+      <button class="btn sec" data-act="xsToLesson" data-id="${esc(r.lessonId)}">${ic('book')} กลับไปหน้าบทเรียน</button></div></div>`;
+  loadMediaImages(el);
+};
+ACTIONS.xsAgain = el => go('exset', { setId: el.dataset.id }, false);
+ACTIONS.xsToLesson = el => {
+  const id = el.dataset.id, top = S.stack[S.stack.length - 1];
+  LT[id] = 'exercises';
+  if (top && top.view === 'lesson' && top.params.id === id) goBack(); else go('lesson', { id }, false);
+};
+
+/* =====================================================================
+   ครู: จัดการแบบฝึกหัด
+   ===================================================================== */
+const TX = { d: null, lesson: '', e: null, rep: { f: {}, d: null } };
+const XS_TYPE_TH = { mcq: 'ปรนัย', fill: 'เติมคำ', match: 'จับคู่', tf: 'ถูก / ผิด' };
+const xsLessonName = id => { const l = ((TX.d && TX.d.lessons) || []).find(x => x.lessonId === id); return l ? `บทที่ ${l.order}: ${l.titleTh || l.title}` : id; };
+VIEWS['t-exercises'] = async (el, p, live) => {
+  const d = await callA('exTeacherList');
+  if (!live()) return;
+  TX.d = d;
+  if (TX.lesson && !d.lessons.some(l => l.lessonId === TX.lesson)) TX.lesson = '';
+  txDrawList();
+};
+function txDrawList() {
+  const el = $('#app'), d = TX.d, sets = d.sets.filter(s => !TX.lesson || s.lessonId === TX.lesson);
+  el.innerHTML = `<div class="section-title"><h2>${ic('clip')} จัดการแบบฝึกหัด</h2><div class="grow"></div>
+      <button class="btn sec" data-act="txResults">${ic('chart')} คะแนนของนักเรียนทั้งหมด</button><button class="btn" data-act="txNew">${ic('plus')} สร้างแบบฝึกหัดใหม่</button></div>
+    <div class="card"><label for="txLesson"><b>บทเรียน</b></label><select id="txLesson"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === TX.lesson ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
+      <p class="muted small" style="margin:8px 0 0">หน้านี้ใช้สร้างแบบฝึกหัดปรนัย เติมคำ จับคู่ และถูก/ผิด · แบบฝึกอ่านออกเสียงคำศัพท์และประโยคสร้างให้อัตโนมัติจากคำศัพท์และประโยคใน “จัดการบทเรียน”</p></div>
+    ${sets.length ? `<div class="table-wrap mt"><table><thead><tr><th>แบบฝึกหัด</th><th>ประเภท</th><th>บทเรียน</th><th>HSK</th><th class="num">คำถาม</th><th class="num">ส่งแล้ว</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${sets.map(s => `<tr><td class="wrap-cell"><b>${esc(s.title)}</b>${s.description ? `<br><span class="muted small">${esc(s.description)}</span>` : ''}</td><td>${XS_TYPE_TH[s.type] || esc(s.type)}</td><td class="wrap-cell">${esc(xsLessonName(s.lessonId))}</td><td>${s.hsk ? 'HSK ' + esc(s.hsk) : '–'}</td><td class="num">${s.questions}</td><td class="num">${s.results}</td>
+        <td>${s.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ปิดอยู่</span>'}</td>
+        <td><div class="row"><button class="btn sm sec" data-act="txEdit" data-id="${esc(s.setId)}">${ic('edit')} แก้ไข</button>
+          <button class="btn sm ${s.status === 'published' ? 'sec' : ''}" data-act="txToggle" data-id="${esc(s.setId)}" data-st="${s.status}">${s.status === 'published' ? 'ปิดการเผยแพร่' : 'เผยแพร่'}</button>
+          <button class="btn sm sec" data-act="txResults" data-id="${esc(s.setId)}">${ic('chart')} คะแนน</button>
+          <button class="btn sm danger" data-act="txDel" data-id="${esc(s.setId)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted mt">ยังไม่มีแบบฝึกหัด กด "สร้างแบบฝึกหัดใหม่"</div>'}`;
+  $('#txLesson').addEventListener('change', e => { TX.lesson = e.target.value; txDrawList(); });
+}
+ACTIONS.txToggle = async el => {
+  const r = await callA('exSetStatus', [{ setId: el.dataset.id, status: el.dataset.st === 'published' ? 'draft' : 'published' }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (!r) return;
+  toast(r.status === 'published' ? 'เผยแพร่แล้ว นักเรียนเห็นแบบฝึกหัดนี้' : 'ปิดการเผยแพร่แล้ว', 'ok');
+  render();
+};
+ACTIONS.txDel = async el => {
+  const s = TX.d.sets.find(x => x.setId === el.dataset.id);
+  if (!s) return;
+  if (!(await confirmBox('ลบแบบฝึกหัด', `ลบ "${s.title}" และคำถาม ${s.questions} ข้อถาวร? (คะแนนที่นักเรียนทำไว้แล้วจะยังคงอยู่) ถ้าต้องการเพียงซ่อนจากนักเรียน ให้ใช้ "ปิดการเผยแพร่"`, 'ลบถาวร'))) return;
+  const r = await callA('exDeleteSet', [s.setId], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบแบบฝึกหัดแล้ว', 'ok'); render(); }
+};
+ACTIONS.txNew = () => go('t-ex-edit', { id: null });
+ACTIONS.txEdit = el => go('t-ex-edit', { id: el.dataset.id });
+
+function txBlankQ(type) {
+  return { id: '', text: '', pinyin: '', thai: '', passage: '', image: '', audioId: '', points: 1, explanation: '',
+    options: type === 'mcq' ? ['', '', '', ''] : type === 'match' ? [{ l: '', r: '' }, { l: '', r: '' }] : [],
+    answer: type === 'mcq' ? 0 : type === 'tf' ? true : type === 'fill' ? [] : null };
+}
+VIEWS['t-ex-edit'] = async (el, p, live) => {
+  const [list, set] = await Promise.all([TX.d ? Promise.resolve(TX.d) : callA('exTeacherList'), p.id ? callA('exGetSet', [p.id]) : Promise.resolve(null)]);
+  if (!live()) return;
+  TX.d = list;
+  if (set) TX.e = { setId: set.setId, lessonId: set.lessonId, type: set.type, title: set.title, description: set.description, hsk: set.hsk, questionCount: set.questionLimit, maxScore: set.maxScoreSet, timeLimitMin: set.timeLimitMin, instant: set.instant, status: set.status,
+    questions: set.questions.map(q => Object.assign(q, { options: set.type === 'fill' && !Array.isArray(q.options) ? [] : q.options })) };
+  else TX.e = { setId: '', lessonId: TX.lesson || (list.lessons[0] ? list.lessons[0].lessonId : ''), type: 'mcq', title: '', description: '', hsk: '', questionCount: 0, maxScore: 0, timeLimitMin: 0, instant: true, status: 'draft', questions: [txBlankQ('mcq')] };
+  txDrawEditor();
+};
+function txQHtml(q, i) {
+  const t = TX.e.type, n = TX.e.questions.length;
+  let body = '';
+  if (t === 'mcq') body = `<label>ตัวเลือก 4 ข้อ (เลือกวงกลมหน้าข้อที่ถูก)</label>${[0, 1, 2, 3].map(k => `<div class="row txopt"><input type="radio" name="txa${i}" value="${k}" ${q.answer === k ? 'checked' : ''} aria-label="เฉลยคือตัวเลือก ${LETTERS[k]}"><span>${LETTERS[k]}.</span><input data-o="${k}" value="${esc(q.options[k] || '')}" maxlength="100" class="hanzi grow"></div>`).join('')}`;
+  else if (t === 'tf') body = `<label>เฉลย</label><select data-f="tf"><option value="true" ${q.answer !== false ? 'selected' : ''}>ถูก</option><option value="false" ${q.answer === false ? 'selected' : ''}>ผิด</option></select>`;
+  else if (t === 'fill') body = `<div class="field-row"><div><label>คำตอบที่ถูก (บรรทัดละ 1 รูปแบบ เช่น 雨伞 และ yǔsǎn)</label><textarea data-f="accept" class="hanzi">${esc((q.answer || []).join('\n'))}</textarea></div>
+      <div><label>คลังคำให้นักเรียนเลือก (ไม่บังคับ คั่นด้วยจุลภาคหรือขึ้นบรรทัดใหม่)</label><textarea data-f="bank" class="hanzi">${esc((q.options || []).join('\n'))}</textarea></div></div>`;
+  else body = `<label>คู่ที่ถูกต้อง (อย่างน้อย 2 คู่ สูงสุด 8 คู่) · ฝั่งซ้ายใส่ข้อความ อีโมจิ หรือกดอัปโหลดรูป</label>
+      ${q.options.map((pr, k) => `<div class="txpair" data-k="${k}">${/^media:/.test(pr.l) ? `<span class="txpic">${xsCell(pr.l)}<input type="hidden" data-l value="${esc(pr.l)}"></span>` : `<input data-l value="${esc(pr.l)}" maxlength="60" class="hanzi" placeholder="ซ้าย">`}
+        <button type="button" class="btn sm sec" data-act="txPairImg" data-i="${i}" data-k="${k}" title="อัปโหลดรูปฝั่งซ้าย">🖼️</button>
+        <input data-r value="${esc(pr.r)}" maxlength="60" class="hanzi" placeholder="ขวา">
+        <button type="button" class="btn sm danger" data-act="txPairDel" data-i="${i}" data-k="${k}" aria-label="ลบคู่นี้">${ic('trash')}</button></div>`).join('')}
+      <div class="row mt"><button type="button" class="btn sm sec" data-act="txPairAdd" data-i="${i}" ${q.options.length >= 8 ? 'disabled' : ''}>${ic('plus')} เพิ่มคู่</button>
+        <select data-f="pull" aria-label="ดึงคู่จากบทเรียน"><option value="">ดึงคู่จากบทเรียน...</option><option value="hz-py">คำศัพท์จีน ↔ พินอิน</option><option value="hz-th">คำศัพท์จีน ↔ ความหมายไทย</option><option value="img-hz">ภาพ ↔ คำศัพท์จีน</option><option value="s-th">ประโยค ↔ ความหมาย</option></select></div>`;
+  return `<div class="editor-row txq" data-i="${i}"><div class="row between"><b>ข้อที่ ${i + 1}</b><span class="row">
+      <button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
+      <button class="btn sm danger" data-act="txQDel" data-i="${i}" aria-label="ลบข้อนี้">${ic('trash')}</button></span></div>
+    <label>${t === 'match' ? 'คำสั่ง (เว้นว่างได้)' : t === 'tf' ? 'ข้อความให้นักเรียนตัดสินว่าถูกหรือผิด' : t === 'fill' ? 'โจทย์ (ใช้ ____ แทนช่องว่าง)' : 'คำถาม'}</label><textarea data-f="text" maxlength="300" class="hanzi">${esc(q.text)}</textarea>
+    ${t === 'tf' ? `<label>บทอ่านหรือเนื้อหาอ้างอิง (ไม่บังคับ)</label><textarea data-f="passage" maxlength="800" class="hanzi">${esc(q.passage)}</textarea><div class="row mt"><button type="button" class="btn sm sec" data-act="txPassage" data-i="${i}">${ic('book')} ดึงประโยคของบทเรียนมาเป็นบทอ่าน</button></div>` : ''}
+    ${body}
+    <details class="mt" ${q.pinyin || q.thai || q.image || q.audioId || (t !== 'tf' && q.passage) ? 'open' : ''}><summary>พินอิน คำแปลไทย รูปภาพ เสียง${t !== 'tf' ? ' บทอ่าน' : ''}</summary>
+      <div class="field-row"><div><label>พินอินของโจทย์</label><input data-f="pinyin" value="${esc(q.pinyin)}" maxlength="300"></div>
+      <div><label>ภาษาไทยของโจทย์</label><input data-f="thai" value="${esc(q.thai)}" maxlength="300"></div></div>
+      ${t !== 'tf' ? `<label>บทอ่านประกอบ</label><textarea data-f="passage" maxlength="800" class="hanzi">${esc(q.passage)}</textarea>` : ''}
+      <div class="field-row"><div><label>รูปภาพ (อัปโหลด อีโมจิ หรือลิงก์ https)</label><div class="row">${/^media:/.test(q.image) ? `<span class="chip">อัปโหลดแล้ว</span><input type="hidden" data-f="image" value="${esc(q.image)}">` : `<input data-f="image" value="${esc(q.image)}" maxlength="300" placeholder="เช่น ☂️">`}
+        <button type="button" class="btn sm sec" data-act="txUp" data-i="${i}" data-kind="image">${ic('plus')} รูป</button>${q.image ? `<button type="button" class="btn sm sec" data-act="txClear" data-i="${i}" data-f="image">ลบรูป</button>` : ''}</div></div>
+      <div><label>เสียงประกอบ</label><div class="row"><button type="button" class="btn sm sec" data-act="txUp" data-i="${i}" data-kind="audio">${ic('plus')} เสียง</button>${q.audioId ? `<span class="chip">อัปโหลดแล้ว</span><button type="button" class="btn sm sec" data-act="txClear" data-i="${i}" data-f="audioId">ลบเสียง</button>` : '<span class="muted small">ไม่มี = ใช้เสียง zh-CN สังเคราะห์</span>'}</div></div></div></details>
+    <div class="field-row"><div><label>คะแนนของข้อนี้</label><input data-f="points" type="number" min="0.5" max="100" step="0.5" value="${esc(q.points)}"></div>
+      <div><label>คำอธิบายเฉลย</label><input data-f="explanation" value="${esc(q.explanation)}" maxlength="300"></div></div></div>`;
+}
+function txDrawEditor() {
+  const el = $('#app'), e = TX.e, y = window.scrollY;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="txBack">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${e.setId ? 'แก้ไขแบบฝึกหัด' : 'สร้างแบบฝึกหัดใหม่'}</h2></div>
+    <div class="card"><div class="field-row">
+      <div><label for="txType">ประเภทแบบฝึกหัด</label><select id="txType">${XS_QUIZ.map(k => `<option value="${k}" ${e.type === k ? 'selected' : ''}>${XS_TYPE_TH[k]}</option>`).join('')}</select></div>
+      <div><label for="txLid">บทเรียน (LessonID)</label><select id="txLid">${TX.d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === e.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}${l.status !== 'published' ? ' (ฉบับร่าง)' : ''}</option>`).join('')}</select></div>
+      <div><label for="txTitle">ชื่อแบบฝึกหัด</label><input id="txTitle" value="${esc(e.title)}" maxlength="150"></div>
+      <div><label for="txHsk">ระดับ HSK</label><select id="txHsk"><option value="">ตามบทเรียน</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${String(e.hsk) === String(n) ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div></div>
+      <label for="txDesc">คำอธิบายแบบฝึกหัด</label><textarea id="txDesc" maxlength="500">${esc(e.description)}</textarea>
+      <div class="field-row">
+        <div><label for="txCount">จำนวนข้อที่ให้ทำ (0 = ทุกข้อ, น้อยกว่าจำนวนคำถาม = สุ่ม)</label><input id="txCount" type="number" min="0" max="40" value="${esc(e.questionCount)}"></div>
+        <div><label for="txMax">คะแนนเต็ม (0 = รวมคะแนนรายข้อ)</label><input id="txMax" type="number" min="0" max="1000" value="${esc(e.maxScore)}"></div>
+        <div><label for="txTime">เวลาทำ เป็นนาที (0 = ไม่จำกัด)</label><input id="txTime" type="number" min="0" max="180" value="${esc(e.timeLimitMin)}"></div>
+        <div><label for="txStatus">การเผยแพร่</label><select id="txStatus"><option value="draft" ${e.status !== 'published' ? 'selected' : ''}>ปิดอยู่ (นักเรียนไม่เห็น)</option><option value="published" ${e.status === 'published' ? 'selected' : ''}>เผยแพร่</option></select></div></div>
+      <label class="txcheck"><input type="checkbox" id="txInstant" ${e.instant ? 'checked' : ''}> ให้นักเรียนกด “ตรวจข้อนี้” เพื่อดูเฉลยทันทีทีละข้อ (ข้อที่ตรวจแล้วแก้ไม่ได้) · ไม่เลือก = เฉลยหลังส่งทั้งชุด</label></div>
+    <div class="section-title"><h3>คำถาม (${e.questions.length})</h3><div class="grow"></div><button class="btn sm" data-act="txQAdd">${ic('plus')} เพิ่มคำถาม</button></div>
+    ${e.questions.map(txQHtml).join('') || '<p class="muted small">ยังไม่มีคำถาม</p>'}
+    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="txQAdd">${ic('plus')} เพิ่มคำถาม</button><button class="btn lg" data-act="txSave">${ic('check')} บันทึกแบบฝึกหัด</button></div>`;
+  loadMediaImages(el);
+  window.scrollTo(0, y);
+  $('#txType').addEventListener('change', async ev => {
+    txSync();
+    const to = ev.target.value;
+    const filled = TX.e.questions.some(q => q.text.trim() || q.explanation.trim());
+    if (filled && !(await confirmBox('เปลี่ยนประเภท', 'เปลี่ยนประเภทแล้ว คำถามที่พิมพ์ไว้ในหน้านี้จะถูกล้าง ต้องการเปลี่ยนหรือไม่?', 'เปลี่ยนประเภท'))) { ev.target.value = TX.e.type; return; }
+    TX.e.type = to; TX.e.instant = to === 'mcq'; TX.e.questions = [txBlankQ(to)]; txDrawEditor();
+  });
+  $$('[data-f=pull]', el).forEach(s => s.addEventListener('change', () => txPull(+s.closest('.txq').dataset.i, s.value)));
+}
+function txSync() {
+  const e = TX.e;
+  e.lessonId = $('#txLid').value; e.title = $('#txTitle').value; e.description = $('#txDesc').value; e.hsk = $('#txHsk').value;
+  e.questionCount = +$('#txCount').value || 0; e.maxScore = +$('#txMax').value || 0; e.timeLimitMin = +$('#txTime').value || 0;
+  e.status = $('#txStatus').value; e.instant = $('#txInstant').checked;
+  $$('.txq').forEach(row => {
+    const q = e.questions[+row.dataset.i]; if (!q) return;
+    ['text', 'pinyin', 'thai', 'passage', 'image', 'points', 'explanation'].forEach(f => { const inp = $(`[data-f=${f}]`, row); if (inp) q[f] = inp.value; });
+    if (e.type === 'mcq') { q.options = [0, 1, 2, 3].map(k => $(`[data-o="${k}"]`, row).value); const c = $('input[type=radio]:checked', row); q.answer = c ? +c.value : -1; }
+    else if (e.type === 'tf') q.answer = $('[data-f=tf]', row).value === 'true';
+    else if (e.type === 'fill') {
+      q.answer = $('[data-f=accept]', row).value.split(/\n/).map(x => x.trim()).filter(Boolean);
+      q.options = $('[data-f=bank]', row).value.split(/[\n,，、]/).map(x => x.trim()).filter(Boolean);
+    } else q.options = $$('.txpair', row).map(pr => ({ l: $('[data-l]', pr).value, r: $('[data-r]', pr).value }));
+  });
+}
+ACTIONS.txBack = async () => {
+  if (!(await confirmBox('ออกจากหน้าแก้ไข', 'การแก้ไขที่ยังไม่ได้กดบันทึกจะหายไป ต้องการออกหรือไม่?', 'ออก'))) return;
+  goBack();
+};
+ACTIONS.txQAdd = () => { txSync(); if (TX.e.questions.length >= 40) { toast('หนึ่งชุดมีได้สูงสุด 40 ข้อ', 'warn'); return; } TX.e.questions.push(txBlankQ(TX.e.type)); txDrawEditor(); };
+ACTIONS.txQDel = async el => {
+  txSync();
+  const i = +el.dataset.i, q = TX.e.questions[i];
+  if ((q.text.trim() || q.id) && !(await confirmBox('ลบคำถาม', `ลบข้อที่ ${i + 1} ออกจากชุดนี้? (มีผลเมื่อกดบันทึกแบบฝึกหัด)`, 'ลบ'))) return;
+  TX.e.questions.splice(i, 1); txDrawEditor();
+};
+ACTIONS.txMove = el => {
+  txSync();
+  const a = TX.e.questions, i = +el.dataset.i, j = i + (+el.dataset.d);
+  if (j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]]; txDrawEditor();
+};
+ACTIONS.txPairAdd = el => { txSync(); TX.e.questions[+el.dataset.i].options.push({ l: '', r: '' }); txDrawEditor(); };
+ACTIONS.txPairDel = el => { txSync(); TX.e.questions[+el.dataset.i].options.splice(+el.dataset.k, 1); txDrawEditor(); };
+ACTIONS.txClear = el => { txSync(); TX.e.questions[+el.dataset.i][el.dataset.f] = ''; txDrawEditor(); };
+function txUpload(kind, done) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = kind === 'image' ? 'image/png,image/jpeg,image/gif,image/webp' : 'audio/*';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 3 * 1024 * 1024 && kind === 'audio') { toast('ไฟล์เสียงใหญ่เกิน 3 MB', 'err'); return; }
+    loading(true, 'กำลังอัปโหลด...');
+    try {
+      let blob = f, mime = f.type;
+      if (kind === 'image' && f.size > 250 * 1024 && mime !== 'image/gif') { blob = await shrinkImage(f); mime = 'image/jpeg'; }
+      const r = await callA('uploadMedia', [{ kind, name: f.name.replace(/\.[^.]+$/, ''), mime, b64: await blobB64(blob) }], { silent: true });
+      txSync(); done(r.ref); txDrawEditor();
+      toast('อัปโหลดแล้ว', 'ok');
+    } catch (e) { if (!e.code) toast('อัปโหลดไม่สำเร็จ: ' + e.message, 'err'); }
+    finally { loading(false); }
+  };
+  inp.click();
+}
+ACTIONS.txUp = el => { const q = TX.e.questions[+el.dataset.i], k = el.dataset.kind; txUpload(k, ref => { q[k === 'image' ? 'image' : 'audioId'] = ref; }); };
+ACTIONS.txPairImg = el => { const i = +el.dataset.i, k = +el.dataset.k; txUpload('image', ref => { TX.e.questions[i].options[k].l = ref; }); };
+async function txPull(i, mode) {
+  if (!mode) return;
+  txSync();
+  const d = await callA('getVocabulary', [TX.e.lessonId], { text: 'กำลังดึงข้อมูลบทเรียน...' }).catch(() => null);
+  if (!d) return;
+  let src;
+  if (mode === 'hz-py') src = d.vocabulary.map(v => ({ l: v.hanzi, r: v.pinyin }));
+  else if (mode === 'hz-th') src = d.vocabulary.map(v => ({ l: v.hanzi, r: v.meaning }));
+  else if (mode === 'img-hz') src = d.vocabulary.filter(v => v.image).map(v => ({ l: v.image, r: v.hanzi }));
+  else src = d.sentences.map(s => ({ l: s.hanzi, r: s.meaning }));
+  const seenL = new Set(), seenR = new Set(), out = [];
+  src.forEach(x => {
+    const l = String(x.l || '').slice(0, 60), r = String(x.r || '').slice(0, 60);
+    if (!l || !r || out.length >= 8 || seenL.has(l.toLowerCase()) || seenR.has(r.toLowerCase())) return;
+    seenL.add(l.toLowerCase()); seenR.add(r.toLowerCase()); out.push({ l, r });
+  });
+  if (out.length < 2) { toast('บทนี้มีข้อมูลไม่พอสำหรับสร้างคู่แบบนี้ (ต้องมีอย่างน้อย 2 คู่)', 'warn'); txDrawEditor(); return; }
+  TX.e.questions[i].options = out;
+  txDrawEditor();
+  toast(`ดึงมาแล้ว ${out.length} คู่ ตรวจและแก้ไขได้ก่อนบันทึก`, 'ok');
+}
+ACTIONS.txPassage = async el => {
+  txSync();
+  const d = await callA('getVocabulary', [TX.e.lessonId], { text: 'กำลังดึงข้อมูลบทเรียน...' }).catch(() => null);
+  if (!d) return;
+  if (!d.sentences.length) { toast('บทนี้ยังไม่มีประโยค', 'warn'); return; }
+  TX.e.questions[+el.dataset.i].passage = d.sentences.map(s => s.hanzi).join('').slice(0, 800);
+  txDrawEditor();
+};
+ACTIONS.txSave = async el => {
+  txSync();
+  const e = TX.e;
+  if (!e.title.trim()) { toast('กรุณากรอกชื่อแบบฝึกหัด', 'warn'); return; }
+  el.disabled = true;
+  const r = await callA('exSaveSet', [e], { text: 'กำลังบันทึกแบบฝึกหัด...' }).catch(() => null);
+  if (!r) { el.disabled = false; return; }
+  toast(r.status === 'published' ? 'บันทึกและเผยแพร่แล้ว' : 'บันทึกแล้ว (ยังไม่เผยแพร่)', 'ok');
+  TX.d = null; TX.lesson = e.lessonId;
+  navTo('t-exercises');
+};
+
+/* ---------- ครู: คะแนนและประวัติ ---------- */
+ACTIONS.txResults = el => { TX.rep.f = el.dataset.id ? { setId: el.dataset.id } : (TX.lesson ? { lessonId: TX.lesson } : {}); go('t-ex-results', {}); };
+VIEWS['t-ex-results'] = async (el, p, live) => {
+  const [list, r] = await Promise.all([callA('exTeacherList'), callA('exReport', [TX.rep.f])]);
+  if (!live()) return;
+  TX.d = list; TX.rep.d = r;
+  const f = TX.rep.f;
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('chart')} คะแนนและประวัติการทำแบบฝึกหัด</h2></div>
+    <form class="card" data-submit="txRepSearch"><div class="field-row">
+      <div><label for="trL">บทเรียน</label><select id="trL" name="lessonId"><option value="">ทุกบทเรียน</option>${list.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === f.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
+      <div><label for="trS">แบบฝึกหัด</label><select id="trS" name="setId"><option value="">ทุกชุด</option>${list.sets.map(s => `<option value="${esc(s.setId)}" ${s.setId === f.setId ? 'selected' : ''}>${esc(s.title)} (${XS_TYPE_TH[s.type]})</option>`).join('')}</select></div>
+      <div><label for="trQ">ค้นหานักเรียน (ชื่อ รหัส ชั้น/ห้อง)</label><input id="trQ" name="q" value="${esc(f.q || '')}"></div></div>
+      <div class="row mt"><button class="btn" type="submit">${ic('search')} ค้นหา</button><button class="btn sec" type="button" data-act="txCsv" ${r.rows.length ? '' : 'disabled'}>${ic('file')} ดาวน์โหลด CSV</button></div></form>
+    <p class="muted small mt">พบ ${r.total} ครั้ง${r.total ? ` · คะแนนเฉลี่ย ${round1(r.avg)}%` : ''} · คะแนนอ่านออกเสียงดูที่ “รายงานผล” และ “อ่านรายตัวอักษร”</p>
+    ${r.rows.length ? `<div class="table-wrap"><table><thead><tr><th>วันเวลา</th><th>นักเรียน</th><th>ชั้น/ห้อง</th><th>แบบฝึกหัด</th><th>ประเภท</th><th class="num">ครั้งที่</th><th class="num">คะแนน</th><th class="num">%</th><th class="num">เวลา</th><th></th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr><td>${fmtDate(x.date, x.time)}</td><td>${esc(x.fullName)}<br><span class="muted small">${esc(x.studentId)}</span></td><td>${esc(x.grade)}/${esc(x.room)}</td><td class="wrap-cell">${esc(x.title)}</td><td>${esc(x.typeLabel)}</td><td class="num">${x.no}</td><td class="num">${round1(x.score)}/${round1(x.max)}</td><td class="num">${scoreChip(x.percent)}</td><td class="num">${fmtDur(x.duration)}</td>
+        <td><button class="btn sm sec" data-act="txDetail" data-id="${esc(x.attemptId)}">${ic('eye')} ดูคำตอบ</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="card center muted">ยังไม่มีผลการทำแบบฝึกหัด</div>'}`;
+};
+FORMS.txRepSearch = async f => { TX.rep.f = { lessonId: f.lessonId.value, setId: f.setId.value, q: f.q.value.trim() }; await render(); };
+ACTIONS.txDetail = async el => {
+  const r = await callA('exResult', [{ attemptId: el.dataset.id }], { text: 'กำลังโหลด...' }).catch(() => null);
+  if (!r) return;
+  openModal(`<div class="row between"><h3>${esc(r.fullName)} · ${esc(r.title)}</h3><button class="btn sm sec" data-act="closeModal">ปิด</button></div>
+    <p>ครั้งที่ ${r.no} · ${fmtDate(r.date, r.time)} · ได้ <b>${round1(r.score)} / ${round1(r.max)}</b> (${round1(r.percent)}%) · ถูก ${r.correct} ผิด ${r.wrong} · ${fmtDur(r.duration)}</p>${xsDetailHtml(r.detail)}`);
+  loadMediaImages($('#modal'));
+};
+ACTIONS.txCsv = () => {
+  const rows = TX.rep.d.rows.map(x => [x.date, x.time, x.studentId, x.fullName, x.grade + '/' + x.room, xsLessonName(x.lessonId), x.title, x.typeLabel, x.no, x.score, x.max, x.percent, x.correct, x.wrong, x.duration]
+    .map(v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v)));
+  downloadFile('exercise-results.csv', 'text/csv;charset=utf-8', toCsv(['วันที่', 'เวลา', 'รหัสนักเรียน', 'ชื่อ', 'ชั้น/ห้อง', 'บทเรียน', 'แบบฝึกหัด', 'ประเภท', 'ครั้งที่', 'คะแนน', 'คะแนนเต็ม', 'ร้อยละ', 'ถูก', 'ผิด', 'เวลา (วินาที)'], rows));
+};
 /* =====================================================================
    เริ่มต้นระบบ
    ===================================================================== */
