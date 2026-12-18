@@ -568,6 +568,25 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .docxview p{margin:0 0 .6em;white-space:pre-wrap}
 .docxview h4{margin:1.2em 0 .5em;padding-top:.8em;border-top:1px solid #eee;color:var(--g-dark)}
 .docxview h4:first-of-type{border-top:0;padding-top:0;margin-top:.4em}
+.txform .txopt{flex-wrap:nowrap}.txform .txopt input:not([type=radio]){flex:1 1 0;width:auto;min-width:0}
+.txlist{list-style:none;padding:0;margin:10px 0}
+.txrow{display:flex;align-items:center;gap:8px;border:1.5px solid #f0d4cf;border-radius:14px;padding:6px 8px;margin-bottom:8px;background:#fff}
+.txrow.cur{border-color:var(--g);box-shadow:0 0 0 2px var(--g-light)}
+.txrow.dragging{opacity:.45}.txrow.over{outline:3px dashed var(--g);outline-offset:1px}
+.txdrag{flex:0 0 auto;cursor:grab;touch-action:none;user-select:none;font-size:1.3rem;color:var(--muted);padding:6px 8px}
+.txpick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px;padding:0}
+.txpick .chip{white-space:nowrap;flex:0 0 auto}
+.txsnip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.txtools{display:flex;gap:4px;flex:0 0 auto}.txtools .btn{min-height:40px;min-width:40px}
+.txadd-h{margin:6px 0}
+.txkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.txkinds .btn{min-height:48px;justify-content:center}
+.txb{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.txpv{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}
+.txpv-h{font-weight:700;background:var(--grad);color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.txbar{gap:8px;flex-wrap:wrap;align-items:center}.txbar .btn{min-height:44px}
+.xs-pv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+@media (max-width:900px){.txb{grid-template-columns:minmax(0,1fr)}.txpv{position:static;max-height:none;overflow:visible}}
+@media (max-width:620px){.txrow{flex-wrap:wrap}.txpick{flex:1 1 calc(100% - 50px)}.txtools{width:100%;justify-content:flex-end}.txkinds{grid-template-columns:repeat(2,minmax(0,1fr))}.txbar .btn{flex:1 1 100%}.txbar .grow{display:none}}
 </style>
 </head>
 <body>
@@ -759,7 +778,7 @@ function renderNav() {
   const nav = $('#nav'), chip = $('#userchip'), burger = $('#burger');
   nav.classList.remove('open');
   if (!S.token) { nav.innerHTML = ''; chip.classList.add('hidden'); burger.classList.add('hidden'); return; }
-  const cur = NAV_GROUP[S.view] || S.view;
+  const cur = S.role === 'teacher' && /^exset/.test(S.view) ? 't-exercises' : NAV_GROUP[S.view] || S.view;   // ครูทดลองทำยังอยู่ในเมนูแบบฝึกหัด
   // หน้าแรกของนักเรียนไม่แสดงเมนูคำศัพท์/แบบฝึกหัด (หน้าอื่นยังแสดงตามเดิม)
   const items = S.role === 'student' && S.view === 'home' ? NAV.student.filter(n => !HOME_HIDDEN_NAV.includes(n[0])) : NAV[S.role];
   nav.innerHTML = items.map(n => `<button data-act="nav" data-v="${n[0]}" class="${cur === n[0] ? 'on' : ''}">${ic(n[2])}<span>${n[1]}</span></button>`).join('');
@@ -5572,12 +5591,20 @@ function xsIsDone(q, a) {
   if (q.type === 'order') return xoSolved(q, a);
   return q.type === 'match' ? Array.isArray(a) && a.length === q.left.length && a.every(x => x !== null) : true;
 }
+const xsPvBanner = () => `<div class="notice warn xs-pv" role="status"><b>🧪 โหมดทดลองสำหรับครู</b> — ไม่บันทึกคะแนน และไม่เปลี่ยนสถานะการเรียนของนักเรียน
+  <button type="button" class="btn sm sec" data-act="txPvBack">${ic('edit')} กลับไปแก้ไข</button></div>`;
+ACTIONS.txPvBack = () => { xlStopAudio(); TTS.stop(); closeModal(); goBack(); };
+ACTIONS.txPvAgain = () => go('exset', { preview: TX.pv }, false);
 VIEWS.exset = async (el, p, live) => {
   clearInterval(XQ.tick);
-  const d = await callA('exStart', [{ setId: p.setId }], { text: 'กำลังเตรียมแบบฝึกหัด...' });
+  let d;
+  if (p.preview) {
+    try { d = await callA('exPreviewStart', [p.preview], { text: 'กำลังเตรียมการทดลอง...' }); }
+    catch (err) { if (live()) { goBack(); txJumpToError(err); } return; }
+  } else d = await callA('exStart', [{ setId: p.setId }], { text: 'กำลังเตรียมแบบฝึกหัด...' });
   if (!live()) return;
   let ans = Object.assign({}, d.answers), rev = d.rev || 0;
-  try {
+  if (!d.preview) try {
     const loc = JSON.parse(store.get(xsKey(d.attemptId)) || 'null');   // งานที่เก็บไว้ในเครื่อง (เช่น ปิดหน้าไปก่อนบันทึกขึ้นเซิร์ฟเวอร์ทัน)
     if (loc && loc.rev > rev && loc.a) { ans = Object.assign({}, loc.a); Object.keys(d.locked).forEach(id => { ans[id] = d.answers[id]; }); rev = loc.rev; }
   } catch (e) { /* ข้อมูลในเครื่องเสีย ใช้ของเซิร์ฟเวอร์ */ }
@@ -5588,6 +5615,7 @@ VIEWS.exset = async (el, p, live) => {
   xsDraw();
   if (Object.keys(ans).length) toast('เปิดงานที่ทำค้างไว้ให้แล้ว ทำต่อได้เลย', 'ok');
   if (rev > XQ.savedRev) xsQueueSave();
+  window.scrollTo(0, 0);
   if (XQ.deadline) { XQ.tick = setInterval(xsTick, 500); xsTick(); }
 };
 function xsClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -5618,15 +5646,17 @@ function xsBody(q) {
       <div class="xs-col">${q.right.map((r, j) => `<button type="button" class="xs-m xs-r${owner[j] !== undefined ? ' paired p' + (owner[j] % 8) : ''}" data-act="xsRight" data-j="${j}" ${dis}>${xsCell(r)}<i>${owner[j] !== undefined ? owner[j] + 1 : ''}</i></button>`).join('')}</div>
     </div>`;
 }
+/** ข้อนี้เป็นข้อฟัง (เสียงอยู่ในรายการเสียงของข้อสอบฟัง) ไม่ใช่เสียงประกอบทั่วไป */
+const xsIsListen = q => !!(XQ.att && XQ.att.cfg && q.audioId && XQ.att.cfg.audios.some(x => x.id === q.audioId));
 function xsStem(q) {
   if (q.type === 'order') return `<div class="xo-q hanzi">${esc(q.text)}</div>`;
-  const hasHan = /[㐀-鿿]/.test(q.text) && !XQ.att.cfg;
+  const listen = xsIsListen(q), hasHan = /[㐀-鿿]/.test(q.text) && !listen;
   return `${xlHtml(q)}${q.passage ? `<div class="xs-passage"><div class="small muted">บทอ่าน</div><div class="hanzi">${esc(q.passage)}</div></div>` : ''}
     ${q.image ? `<div class="xs-img">${imgHtml(q.image, true)}</div>` : ''}
     <div class="xs-q hanzi">${esc(xsQText(q.text))}</div>
     ${q.pinyin ? `<div class="py">${pyHtml(q.pinyin)}</div>` : ''}
     ${q.thai ? `<div class="muted">${esc(q.thai)}</div>` : ''}
-    ${(q.audioId && !XQ.att.cfg) || (hasHan && q.type !== 'fill' && q.type !== 'match') ? `<div class="row mt"><button type="button" class="btn sm sec" data-act="xsSound">${ic('sound')} ฟังเสียง</button></div>` : ''}`;
+    ${(q.audioId && !listen) || (hasHan && q.type !== 'fill' && q.type !== 'match') ? `<div class="row mt"><button type="button" class="btn sm sec" data-act="xsSound">${ic('sound')} ฟังเสียง</button></div>` : ''}`;
 }
 function xsFeedback(d) {
   if (!d) return '';
@@ -5639,6 +5669,7 @@ function xsDraw() {
   const el = $('#app'), d = XQ.att, qs = d.questions, q = qs[XQ.i], n = qs.length;
   const done = qs.filter(x => xsIsDone(x, XQ.ans[x.id])).length, lk = XQ.locked[q.id], last = XQ.i === n - 1, pos = xsPos(d.seq, d.setId, n);
   el.innerHTML = `<div class="practice-stage xs-stage">
+    ${d.preview ? xsPvBanner() : ''}
     <div class="row between"><button class="btn sec sm" data-act="xsExit">${ic('left')} ออก</button>
       ${d.hsk ? `<span class="chip">HSK ${esc(d.hsk)}</span>` : ''}
       ${XQ.deadline ? `<span class="chip warn xs-timer" id="xsTimer">⏱ ${xsClock(XQ.deadline - Date.now())}</span>` : '<span class="chip grey">ไม่จำกัดเวลา</span>'}</div>
@@ -5654,7 +5685,7 @@ function xsDraw() {
     <div class="xs-foot"><button class="btn sec" data-act="xsGo" data-i="${XQ.i - 1}" ${XQ.i === 0 ? 'disabled' : ''}>${ic('left')} ก่อนหน้า</button>
       ${last ? '' : `<button class="btn" data-act="xsGo" data-i="${XQ.i + 1}">ถัดไป ${ic('right')}</button>`}
       <button class="btn ${last ? '' : 'sec'}" id="xsSubmitBtn" data-act="xsSend" ${XQ.busy ? 'disabled' : ''}>${ic('award')} ส่งคำตอบ</button></div>
-    <p class="muted small center" id="xsSaveNote" role="status" aria-live="polite">${XQ.rev > XQ.savedRev ? 'เก็บคำตอบไว้ในเครื่องแล้ว กำลังบันทึก...' : 'ระบบบันทึกความคืบหน้าให้อัตโนมัติ'}</p>
+    <p class="muted small center" id="xsSaveNote" role="status" aria-live="polite">${d.preview ? 'โหมดทดลอง: คำตอบไม่ถูกบันทึก' : XQ.rev > XQ.savedRev ? 'เก็บคำตอบไว้ในเครื่องแล้ว กำลังบันทึก...' : 'ระบบบันทึกความคืบหน้าให้อัตโนมัติ'}</p>
   </div>`;
   loadMediaImages(el);
   if (d.cfg) xlMount();
@@ -5672,14 +5703,13 @@ function xsSet(v, redraw = true) {
   if (XQ.done || XQ.busy || XQ.locked[q.id] || !xlCanAnswer(q)) return;
   if (v === null || v === '' || (Array.isArray(v) && v.every(x => x === null))) delete XQ.ans[q.id]; else XQ.ans[q.id] = v;
   XQ.rev++;
-  store.set(xsKey(XQ.att.attemptId), JSON.stringify({ rev: XQ.rev, a: XQ.ans }));
-  xsQueueSave();
+  if (!XQ.att.preview) { store.set(xsKey(XQ.att.attemptId), JSON.stringify({ rev: XQ.rev, a: XQ.ans })); xsQueueSave(); }
   if (redraw) xsDraw(); else xsUpdateMeta();
 }
 function xsQueueSave() { clearTimeout(XQ.saveT); XQ.saveT = setTimeout(xsSave, 1200); }
 async function xsSave() {
   clearTimeout(XQ.saveT);
-  if (!XQ.att || XQ.done || XQ.rev <= XQ.savedRev || !S.token) return;
+  if (!XQ.att || XQ.att.preview || XQ.done || XQ.rev <= XQ.savedRev || !S.token) return;
   const rev = XQ.rev, id = XQ.att.attemptId, note = () => (S.view === 'exset' ? $('#xsSaveNote') : null);
   try {
     const r = await callA('exSaveDraft', [{ attemptId: id, answers: XQ.ans, rev }], { silent: true, quiet: true });
@@ -5690,7 +5720,7 @@ async function xsSave() {
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.view === 'exset') xsSave(); });
-window.addEventListener('beforeunload', e => { if (S.view === 'exset' && XQ.att && !XQ.done && XQ.rev > XQ.savedRev) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (S.view === 'exset' && XQ.att && !XQ.att.preview && !XQ.done && XQ.rev > XQ.savedRev) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('input', e => { if (e.target.id === 'xsFill' && S.view === 'exset') { xsSet(e.target.value.trim(), false); $$('.xs-word').forEach(b => b.classList.toggle('on', b.dataset.w === e.target.value)); } });
 ACTIONS.xsGo = el => { const i = +el.dataset.i; if (i < 0 || i >= XQ.att.questions.length || XQ.busy) return; XQ.i = i; XQ.sel = null; XO.sel = null; AudioPlay.stop(); TTS.stop(); if (XL.aid !== XQ.att.questions[i].audioId) xlStopAudio(); xsDraw(); };
 ACTIONS.xsPick = el => xsSet(+el.dataset.k);
@@ -5752,12 +5782,15 @@ ACTIONS.xsCheck = async el => {
   if (XQ.busy || XQ.locked[q.id] || !xsIsDone(q, XQ.ans[q.id])) return;
   XQ.busy = true; el.disabled = true;
   try {
-    const r = await callA('exCheck', [{ attemptId: XQ.att.attemptId, questionId: q.id, answer: XQ.ans[q.id] }], { text: 'กำลังตรวจคำตอบ...' });
+    const r = XQ.att.preview
+      ? await callA('exPreviewGrade', [{ previewId: XQ.att.attemptId, questionId: q.id, answers: XQ.ans }], { text: 'กำลังตรวจคำตอบ...' })
+      : await callA('exCheck', [{ attemptId: XQ.att.attemptId, questionId: q.id, answer: XQ.ans[q.id] }], { text: 'กำลังตรวจคำตอบ...' });
     XQ.locked[q.id] = r;
   } catch (e) { /* call() แสดงข้อความแล้ว */ }
   finally { XQ.busy = false; if (S.view === 'exset') xsDraw(); }
 };
 ACTIONS.xsExit = async () => {
+  if (XQ.att.preview) { ACTIONS.txPvBack(); return; }
   if (XQ.deadline && !(await confirmBox('ออกจากแบบฝึกหัด', 'คำตอบจะถูกบันทึกไว้ให้ทำต่อได้ แต่เวลาทำแบบฝึกหัดยังเดินต่อ ต้องการออกหรือไม่?', 'ออก'))) return;
   xlStopAudio();
   xsSave();
@@ -5777,9 +5810,11 @@ async function xsSubmit(auto) {
   const id = XQ.att.attemptId;
   try {
     if (XQ.att.cfg) { loading(true, 'กำลังบันทึกข้อมูลการฟัง...'); try { await XL.report; } finally { loading(false); } }
-    const r = await callA('exSubmit', [{ attemptId: id, answers: XQ.ans }], { text: 'กำลังตรวจและบันทึกคะแนน...' });
-    XQ.done = true; clearInterval(XQ.tick); store.del(xsKey(id));
-    toast(r.late ? 'ส่งหลังหมดเวลา ระบบตรวจจากคำตอบที่บันทึกไว้ก่อนหมดเวลา' : 'ส่งคำตอบและบันทึกคะแนนแล้ว', r.late ? 'warn' : 'ok');
+    const pv = XQ.att.preview;
+    const r = pv ? await callA('exPreviewGrade', [{ previewId: id, answers: XQ.ans }], { text: 'กำลังตรวจคำตอบ...' })
+      : await callA('exSubmit', [{ attemptId: id, answers: XQ.ans }], { text: 'กำลังตรวจและบันทึกคะแนน...' });
+    XQ.done = true; clearInterval(XQ.tick); if (!pv) store.del(xsKey(id));
+    toast(pv ? 'ตรวจแล้ว (โหมดทดลอง ไม่บันทึกคะแนน)' : r.late ? 'ส่งหลังหมดเวลา ระบบตรวจจากคำตอบที่บันทึกไว้ก่อนหมดเวลา' : 'ส่งคำตอบและบันทึกคะแนนแล้ว', r.late ? 'warn' : 'ok');
     XQ.busy = false;
     if (S.view === 'exset') go('exset-result', { res: r }, false);
   } catch (e) {
@@ -5810,7 +5845,7 @@ function xsDetailHtml(detail, off) {
 }
 function xsAdvice(r, off) {
   off = off || 0;
-  const tips = { mcq: 'อ่านคำอธิบายในเฉลย แล้วทบทวนคำศัพท์ที่เกี่ยวข้องในเมนู “คำศัพท์”', fill: 'ฟังเสียงคำที่ตอบผิด แล้วลองแต่งประโยคสั้น ๆ ด้วยคำนั้น', match: 'ทบทวนข้อที่ผิดโดยดูตัวอักษร พินอิน และความหมายไปพร้อมกัน', tf: 'อ่านบทอ่านซ้ำอย่างช้า ๆ และสังเกตคำที่เปลี่ยนความหมายได้ เช่น 不 没 也 都', listen: 'ฟังคำศัพท์และประโยคของบทนี้ซ้ำ ลองจับคำสำคัญ เช่น เวลา สถานที่ ตัวเลข', order: 'ทบทวนลำดับคำภาษาจีน: ประธาน + เวลา + สถานที่ + กริยา + กรรม' };
+  const tips = { mcq: 'อ่านคำอธิบายในเฉลย แล้วทบทวนคำศัพท์ที่เกี่ยวข้องในเมนู “คำศัพท์”', fill: 'ฟังเสียงคำที่ตอบผิด แล้วลองแต่งประโยคสั้น ๆ ด้วยคำนั้น', match: 'ทบทวนข้อที่ผิดโดยดูตัวอักษร พินอิน และความหมายไปพร้อมกัน', tf: 'อ่านบทอ่านซ้ำอย่างช้า ๆ และสังเกตคำที่เปลี่ยนความหมายได้ เช่น 不 没 也 都', listen: 'ฟังคำศัพท์และประโยคของบทนี้ซ้ำ ลองจับคำสำคัญ เช่น เวลา สถานที่ ตัวเลข', order: 'ทบทวนลำดับคำภาษาจีน: ประธาน + เวลา + สถานที่ + กริยา + กรรม', mixed: 'ทบทวนคำศัพท์และประโยคของบทนี้ แล้วลองทำข้อที่ผิดอีกครั้ง' };
   const wrong = (r.detail || []).map((d, i) => (d.ok ? 0 : off + i + 1)).filter(Boolean), out = [];
   if (!wrong.length) out.push('ตอบถูกครบทุกข้อ ทำข้อต่อไปได้เลย');
   else { out.push('ทบทวนข้อ ' + wrong.join(', ') + ' จากเฉลยด้านล่าง'); if (tips[r.type]) out.push(tips[r.type]); }
@@ -5823,7 +5858,8 @@ VIEWS['exset-result'] = async (el, p, live) => {
   const msg = r.percent >= 80 ? 'ยอดเยี่ยม! 🎉' : r.percent >= 60 ? 'ดีมาก 👍' : 'สู้ ๆ ทบทวนแล้วลองใหม่ 💪';
   const pos = xsPos(r.seq, r.setId, r.count), nx = pos.next;
   el.innerHTML = `<div class="practice-stage">
-    <div class="card green center"><div class="small" style="opacity:.9">${esc(xsName(r.title) || 'แบบฝึกหัด')} · ครั้งที่ ${r.no}</div>
+    ${r.preview ? xsPvBanner() : ''}
+    <div class="card green center"><div class="small" style="opacity:.9">${esc(xsName(r.title) || 'แบบฝึกหัด')} · ${r.preview ? 'ผลการทดลอง' : 'ครั้งที่ ' + r.no}</div>
       <div style="font-size:4rem;font-weight:700;line-height:1.1">${round1(r.score)}<span style="font-size:1.4rem"> / ${round1(r.max)}</span></div>
       <div style="font-size:1.3rem">${round1(r.percent)}% · ${msg}</div></div>
     <div class="grid xs-sum mt">
@@ -5833,13 +5869,13 @@ VIEWS['exset-result'] = async (el, p, live) => {
       <div class="card kpi"><div><div class="l">ตอบถูก</div><div class="v">${r.correct} ข้อ</div></div></div>
       <div class="card kpi"><div><div class="l">ตอบผิด</div><div class="v">${r.wrong} ข้อ</div></div></div>
       <div class="card kpi"><div><div class="l">เวลาที่ใช้</div><div class="v xs-time">${fmtDur(r.duration)}</div></div></div></div>
-    ${nx ? `<div class="row mt" style="justify-content:center"><button class="btn lg" data-act="xsNext" data-id="${esc(nx.setId)}">ทำข้อต่อไป (ข้อ ${pos.off + r.count + 1}${nx.timeLimitMin ? ` · จับเวลา ${nx.timeLimitMin} นาที` : ''}) ${ic('right')}</button></div>` : ''}
+    ${nx && !r.preview ? `<div class="row mt" style="justify-content:center"><button class="btn lg" data-act="xsNext" data-id="${esc(nx.setId)}">ทำข้อต่อไป (ข้อ ${pos.off + r.count + 1}${nx.timeLimitMin ? ` · จับเวลา ${nx.timeLimitMin} นาที` : ''}) ${ic('right')}</button></div>` : ''}
     <div class="card mt"><h3>คำแนะนำในการฝึกเพิ่มเติม</h3><ul class="fb">${xsAdvice(r, pos.off).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="section-title"><h2>${ic('check')} เฉลยคำตอบ</h2></div>
     ${xsDetailHtml(r.detail, pos.off)}
-    <div class="row mt" style="justify-content:center">
+    ${r.preview ? `<div class="row mt" style="justify-content:center"><button class="btn sec" data-act="txPvAgain">${ic('repeat')} ทดลองอีกครั้ง</button><button class="btn" data-act="txPvBack">${ic('edit')} กลับไปแก้ไข</button></div></div>` : `<div class="row mt" style="justify-content:center">
       <button class="btn ${nx ? 'sec' : ''}" data-act="xsAgain" data-id="${esc(r.setId)}">${ic('repeat')} ทำแบบฝึกหัดอีกครั้ง</button>
-      <button class="btn sec" data-act="xsToLesson" data-id="${esc(r.lessonId)}">${ic('book')} กลับไปหน้าบทเรียน</button></div></div>`;
+      <button class="btn sec" data-act="xsToLesson" data-id="${esc(r.lessonId)}">${ic('book')} กลับไปหน้าบทเรียน</button></div></div>`}`;
   loadMediaImages(el);
 };
 ACTIONS.xsAgain = el => go('exset', { setId: el.dataset.id }, false);
@@ -5850,43 +5886,67 @@ ACTIONS.xsToLesson = el => {
 };
 
 /* =====================================================================
-   ครู: จัดการแบบฝึกหัด
+   ครู: แบบฝึกหัด (เลือกบทเรียน -> รายการแบบเดียวกับที่นักเรียนเห็น -> สร้างโจทย์พร้อมตัวอย่าง -> ทดลองทำ)
    ===================================================================== */
-const TX = { d: null, lesson: '', type: '', hsk: '', find: '', e: null, rep: { f: {}, d: null } };
+const TX = { d: null, lesson: null, type: '', hsk: '', find: '', e: null, sel: 0, saving: false, pv: null, drag: null, live: null, rep: { f: {}, d: null } };
 const XS_TYPE_TH = { mcq: 'ปรนัย', fill: 'เติมคำ', match: 'จับคู่', tf: 'ถูก / ผิด' };
+const TX_KINDS = [['mcq', 'ปรนัย (เลือกคำตอบ)', '🔘'], ['fill', 'เติมคำในช่องว่าง', '✏️'], ['tf', 'ถูก / ผิด', '✔️'], ['match', 'จับคู่', '🔗'], ['listen', 'ฟังแล้วตอบ', '🎧'], ['order', 'เรียงคำเป็นประโยค', '🧩']];
 const xsLessonName = id => { const l = ((TX.d && TX.d.lessons) || []).find(x => x.lessonId === id); return l ? `บทที่ ${l.order}: ${l.titleTh || l.title}` : id; };
+const txNewRequestId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+
 VIEWS['t-exercises'] = async (el, p, live) => {
   const d = await callA('exTeacherList');
   if (!live()) return;
   TX.d = d;
-  if (TX.lesson && !d.lessons.some(l => l.lessonId === TX.lesson)) TX.lesson = '';
+  if (TX.lesson === null || (TX.lesson && !d.lessons.some(l => l.lessonId === TX.lesson))) TX.lesson = d.lessons[0] ? d.lessons[0].lessonId : '';
   txDrawList();
 };
 function txDrawList() {
   const el = $('#app'), d = TX.d, find = TX.find.trim().toLowerCase();
-  const lo = {}, inLesson = {};
-  d.lessons.forEach(l => { lo[l.lessonId] = l.order; });
-  d.sets.sort((a, b) => ((lo[a.lessonId] || 0) - (lo[b.lessonId] || 0)) || (a.lessonId < b.lessonId ? -1 : a.lessonId > b.lessonId ? 1 : 0) || (a.order - b.order));
-  d.sets.forEach(s => { (inLesson[s.lessonId] = inLesson[s.lessonId] || []).push(s.setId); });
-  const ordCell = s => { const ids = inLesson[s.lessonId], k = ids.indexOf(s.setId); return `<td><div class="txord"><b>${k + 1}</b><button class="btn sm sec" data-act="txSetMove" data-id="${esc(s.setId)}" data-d="-1" ${k === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="txSetMove" data-id="${esc(s.setId)}" data-d="1" ${k === ids.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button></div></td>`; };
-  const sets = d.sets.filter(s => (!TX.lesson || s.lessonId === TX.lesson) && (!TX.type || s.type === TX.type) && (!TX.hsk || s.hsk === TX.hsk) && (!find || (s.title + ' ' + s.description).toLowerCase().includes(find)));
-  el.innerHTML = `<div class="section-title"><h2>${ic('clip')} จัดการแบบฝึกหัด</h2><div class="grow"></div>
-      <button class="btn sec" data-act="txResults">${ic('chart')} คะแนนของนักเรียนทั้งหมด</button><button class="btn" data-act="txNew">${ic('plus')} สร้างแบบฝึกหัดใหม่</button></div>
-    <div class="card"><div class="field-row">
-      <div><label for="txLesson">บทเรียน</label><select id="txLesson"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === TX.lesson ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select></div>
-      <div><label for="txFType">ประเภท</label><select id="txFType"><option value="">ทุกประเภท</option>${XS_QUIZ.map(k => `<option value="${k}" ${TX.type === k ? 'selected' : ''}>${XS_TYPE_TH[k]}</option>`).join('')}</select></div>
-      <div><label for="txFHsk">ระดับ HSK (ที่ตั้งในชุด)</label><select id="txFHsk"><option value="">ทุกระดับ</option>${['1', '2', '3', '4'].map(n => `<option value="${n}" ${TX.hsk === n ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div>
-      <div><label for="txFind">ค้นหาชื่อแบบฝึกหัด</label><input id="txFind" value="${esc(TX.find)}"></div></div>
-      <div class="row mt"><button class="btn sm sec" data-act="txNew" data-type="listen">🎧 สร้างข้อสอบฟังแล้วตอบ</button><button class="btn sm sec" data-act="txNew" data-type="order">🧩 สร้างแบบฝึกเรียงคำเป็นประโยค</button></div>
-      <p class="muted small" style="margin:8px 0 0">หน้านี้ใช้สร้างแบบฝึกหัดปรนัย เติมคำ จับคู่ ถูก/ผิด ฟังแล้วตอบ และเรียงคำเป็นประโยค · แบบฝึกอ่านออกเสียงคำศัพท์และประโยคสร้างให้อัตโนมัติจากคำศัพท์และประโยคใน “จัดการบทเรียน” (ดูคะแนนได้ที่ปุ่ม “คะแนนของนักเรียนทั้งหมด”)</p></div>
-    ${sets.length ? `<div class="table-wrap mt"><table><thead><tr><th>ลำดับ</th><th>แบบฝึกหัด</th><th>ประเภท</th><th>บทเรียน</th><th>HSK</th><th class="num">คำถาม</th><th class="num">ส่งแล้ว</th><th>สถานะ</th><th></th></tr></thead><tbody>
-      ${sets.map(s => `<tr>${ordCell(s)}<td class="wrap-cell"><b>${esc(s.title)}</b>${s.description ? `<br><span class="muted small">${esc(s.description)}</span>` : ''}</td><td>${XS_TYPE_TH[s.type] || esc(s.type)}</td><td class="wrap-cell">${esc(xsLessonName(s.lessonId))}</td><td>${s.hsk ? 'HSK ' + esc(s.hsk) : '–'}</td><td class="num">${s.questions}</td><td class="num">${s.results}</td>
-        <td>${s.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ปิดอยู่</span>'}</td>
-        <td><div class="row"><button class="btn sm sec" data-act="txEdit" data-id="${esc(s.setId)}">${ic('edit')} แก้ไข</button>
-          <button class="btn sm ${s.status === 'published' ? 'sec' : ''}" data-act="txToggle" data-id="${esc(s.setId)}" data-st="${s.status}">${s.status === 'published' ? 'ปิดการเผยแพร่' : 'เผยแพร่'}</button>
-          <button class="btn sm sec" data-act="txResults" data-id="${esc(s.setId)}">${ic('chart')} คะแนน</button>
-          <button class="btn sm danger" data-act="txDel" data-id="${esc(s.setId)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="card center muted mt">ยังไม่มีแบบฝึกหัด กด "สร้างแบบฝึกหัดใหม่"</div>'}`;
+  const match = s => (!TX.type || s.type === TX.type) && (!TX.hsk || s.hsk === TX.hsk) && (!find || (s.title + ' ' + s.description).toLowerCase().includes(find));
+  const lessons = d.lessons.filter(l => !TX.lesson || l.lessonId === TX.lesson);
+  const card = (s, k, all, from) => {
+    const count = s.questionLimit > 0 ? Math.min(s.questionLimit, s.questions) : s.questions, pub = s.status === 'published';
+    const range = !pub ? 'แบบร่าง (ยังไม่นับเลขข้อ)' : !count ? 'ยังไม่มีข้อ' : count === 1 ? `ข้อ ${from}` : `ข้อ ${from}–${from + count - 1}`;
+    const id = esc(s.setId);
+    return `<li class="card xscard xw-row">
+      <div class="xw-top"><b class="xw-range">${range}</b><span class="chip ${pub ? 'ok' : 'grey'}">${pub ? 'เผยแพร่' : 'แบบร่าง · นักเรียนไม่เห็น'}</span></div>
+      <h3>${esc(s.title)}</h3>
+      ${s.description ? `<p class="small muted xs-desc">${esc(s.description)}</p>` : ''}
+      <div class="ex-nums"><span>ประเภท <b>${XS_TYPE_TH[s.type] || esc(s.type)}</b></span><span>คำถาม <b>${s.questions}</b></span><span>คะแนนเต็ม <b>${s.maxScoreSet || s.points}</b></span><span>เวลา <b>${s.timeLimitMin ? s.timeLimitMin + ' นาที' : 'ไม่จำกัด'}</b></span>${s.hsk ? `<span><b>HSK ${esc(s.hsk)}</b></span>` : ''}<span>ส่งแล้ว <b>${s.results}</b> ครั้ง</span></div>
+      <div class="xs-act">
+        <button class="btn sm sec" data-act="txSetMove" data-id="${id}" data-d="-1" ${k === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">▲</button>
+        <button class="btn sm sec" data-act="txSetMove" data-id="${id}" data-d="1" ${k === all - 1 ? 'disabled' : ''} aria-label="เลื่อนลง" title="เลื่อนลง">▼</button>
+        <button class="btn sm" data-act="txEdit" data-id="${id}">${ic('edit')} แก้ไข</button>
+        <button class="btn sm sec" data-act="txTry" data-id="${id}">${ic('eye')} ทดลองทำ</button>
+        <button class="btn sm sec" data-act="txDup" data-id="${id}">⧉ ทำสำเนา</button>
+        <button class="btn sm sec" data-act="txToggle" data-id="${id}" data-st="${s.status}">${pub ? 'ยกเลิกการเผยแพร่' : '🚀 เผยแพร่'}</button>
+        <button class="btn sm sec" data-act="txResults" data-id="${id}">${ic('chart')} คะแนน</button>
+        <button class="btn sm danger" data-act="txDel" data-id="${id}">${ic('trash')} ลบ</button></div></li>`;
+  };
+  const block = l => {
+    const sets = d.sets.filter(s => s.lessonId === l.lessonId).sort((a, b) => a.order - b.order);
+    let n = 0;
+    const cards = sets.map((s, k) => {
+      const from = n + 1;
+      if (s.status === 'published') n += s.questionLimit > 0 ? Math.min(s.questionLimit, s.questions) : s.questions;
+      return match(s) ? card(s, k, sets.length, from) : '';
+    }).join('');
+    return `<div class="card xw-head mt"><div class="row between"><div class="hanzi xw-lesson"><b>บทที่ ${l.order}: ${esc(l.title)}</b>${l.titleTh ? ' · ' + esc(l.titleTh) : ''}</div>${l.status === 'published' ? '' : '<span class="chip grey">บทเรียนฉบับร่าง</span>'}</div>
+        <p class="small muted">LessonID: <code>${esc(l.lessonId)}</code> · นักเรียนเห็นแบบฝึกหัดที่เผยแพร่ เรียงตามลำดับนี้</p>
+        <button class="btn" data-act="txNew" data-lesson="${esc(l.lessonId)}">${ic('plus')} เพิ่มแบบฝึกหัดใหม่</button></div>
+      ${cards ? `<ol class="xw-list">${cards}</ol>` : `<div class="card center muted mt">${sets.length ? 'ไม่พบแบบฝึกหัดตามตัวกรอง' : 'บทนี้ยังไม่มีแบบฝึกหัด'}</div>`}`;
+  };
+  el.innerHTML = `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2><div class="grow"></div>
+      <button class="btn sec" data-act="txResults">${ic('chart')} คะแนนของนักเรียนทั้งหมด</button></div>
+    <div class="card"><label for="txLesson">เลือกบทเรียน</label>
+      <select id="txLesson">${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === TX.lesson ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}<option value="" ${TX.lesson === '' ? 'selected' : ''}>ทุกบทเรียน</option></select>
+      <details class="mt" ${TX.type || TX.hsk || TX.find ? 'open' : ''}><summary>ตัวกรองและค้นหา</summary><div class="field-row mt">
+        <div><label for="txFType">ประเภท</label><select id="txFType"><option value="">ทุกประเภท</option>${XS_QUIZ.concat('mixed').map(k => `<option value="${k}" ${TX.type === k ? 'selected' : ''}>${XS_TYPE_TH[k]}</option>`).join('')}</select></div>
+        <div><label for="txFHsk">ระดับ HSK (ที่ตั้งในชุด)</label><select id="txFHsk"><option value="">ทุกระดับ</option>${['1', '2', '3', '4'].map(n => `<option value="${n}" ${TX.hsk === n ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div>
+        <div><label for="txFind">ค้นหาชื่อแบบฝึกหัด</label><input id="txFind" value="${esc(TX.find)}"></div></div></details>
+      <p class="muted small" style="margin:8px 0 0">แบบฝึกอ่านออกเสียงคำศัพท์และประโยคสร้างให้อัตโนมัติจาก “จัดการบทเรียน” และต่อท้ายรายการเหล่านี้ในหน้านักเรียน</p></div>
+    ${lessons.map(block).join('') || '<div class="card center muted mt">ยังไม่มีบทเรียน</div>'}`;
   $('#txLesson').addEventListener('change', e => { TX.lesson = e.target.value; txDrawList(); });
   $('#txFType').addEventListener('change', e => { TX.type = e.target.value; txDrawList(); });
   $('#txFHsk').addEventListener('change', e => { TX.hsk = e.target.value; txDrawList(); });
@@ -5899,43 +5959,95 @@ ACTIONS.txSetMove = async el => {
 ACTIONS.txToggle = async el => {
   const r = await callA('exSetStatus', [{ setId: el.dataset.id, status: el.dataset.st === 'published' ? 'draft' : 'published' }], { text: 'กำลังบันทึก...' }).catch(() => null);
   if (!r) return;
-  toast(r.status === 'published' ? 'เผยแพร่แล้ว นักเรียนเห็นแบบฝึกหัดนี้' : 'ปิดการเผยแพร่แล้ว', 'ok');
+  toast(r.status === 'published' ? 'เผยแพร่แล้ว นักเรียนเห็นแบบฝึกหัดนี้' : 'ยกเลิกการเผยแพร่แล้ว', 'ok');
   render();
 };
 ACTIONS.txDel = async el => {
   const s = TX.d.sets.find(x => x.setId === el.dataset.id);
   if (!s) return;
-  if (!(await confirmBox('ลบแบบฝึกหัด', `ลบ "${s.title}" และคำถาม ${s.questions} ข้อถาวร? (คะแนนที่นักเรียนทำไว้แล้วจะยังคงอยู่) ถ้าต้องการเพียงซ่อนจากนักเรียน ให้ใช้ "ปิดการเผยแพร่"`, 'ลบถาวร'))) return;
+  if (!(await confirmBox('ลบแบบฝึกหัด', `ลบ "${s.title}" และคำถาม ${s.questions} ข้อถาวร? (คะแนนที่นักเรียนทำไว้แล้วจะยังคงอยู่) ถ้าต้องการเพียงซ่อนจากนักเรียน ให้ใช้ "ยกเลิกการเผยแพร่"`, 'ลบถาวร'))) return;
   const r = await callA('exDeleteSet', [s.setId], { text: 'กำลังลบ...' }).catch(() => null);
   if (r) { toast('ลบแบบฝึกหัดแล้ว', 'ok'); render(); }
 };
-ACTIONS.txNew = el => go('t-ex-edit', { id: null, type: (el && el.dataset.type) || '' });
+ACTIONS.txDup = async el => {
+  if (TX.saving) return;
+  TX.saving = true; el.disabled = true;
+  try {
+    const set = await callA('exGetSet', [el.dataset.id], { text: 'กำลังทำสำเนา...' });
+    const e = txFromSet(set);
+    Object.assign(e, { setId: '', status: 'draft', order: '', requestId: txNewRequestId() });
+    e.questions.forEach(q => { q.id = ''; });
+    const titles = TX.d.sets.filter(s => s.lessonId === e.lessonId).map(s => s.title.toLowerCase());
+    let name = '', k = 1;
+    do { name = `${e.title.slice(0, 135)} (สำเนา${k > 1 ? ' ' + k : ''})`; k++; } while (titles.includes(name.toLowerCase()));
+    e.title = name;
+    await callA('exSaveSet', [txPayload(e, 'draft')], { text: 'กำลังทำสำเนา...' });
+    toast('ทำสำเนาแล้ว เป็นแบบร่าง', 'ok');
+    render();
+  } catch (err) { /* callA แสดงข้อความแล้ว */ }
+  finally { TX.saving = false; el.disabled = false; }
+};
+ACTIONS.txTry = async el => {
+  const set = await callA('exGetSet', [el.dataset.id], { text: 'กำลังเตรียมการทดลอง...' }).catch(() => null);
+  if (!set) return;
+  TX.pv = txPayload(txFromSet(set), 'draft');
+  go('exset', { preview: TX.pv });
+};
+ACTIONS.txNew = el => go('t-ex-edit', { id: null, type: (el && el.dataset.type) || '', lesson: (el && el.dataset.lesson) || '' });
 ACTIONS.txEdit = el => go('t-ex-edit', { id: el.dataset.id });
 
-function txBlankQ(type) {
-  if (type === 'order') return { id: '', text: '', sentence: '', words: '', alts: '', pinyin: '', thai: '', hint: '', points: 1, explanation: '' };
-  if (type === 'listen') return Object.assign(txBlankQ('mcq'), { qtype: 'mcq', audioId: '' });
-  return { id: '', text: '', pinyin: '', thai: '', passage: '', image: '', audioId: '', points: 1, explanation: '',
-    options: type === 'mcq' ? ['', '', '', ''] : type === 'match' ? [{ l: '', r: '' }, { l: '', r: '' }] : [],
-    answer: type === 'mcq' ? 0 : type === 'tf' ? true : type === 'fill' ? [] : null };
+/* ---------- ข้อมูลของตัวสร้างโจทย์ ---------- */
+function txBlankQ(kind) {
+  if (kind === 'order') return { kind, id: '', text: '', sentence: '', words: '', alts: '', pinyin: '', thai: '', hint: '', points: 1, explanation: '' };
+  if (kind === 'listen') return Object.assign(txBlankQ('mcq'), { kind, qtype: 'mcq', audioId: '' });
+  return { kind, id: '', text: '', pinyin: '', thai: '', passage: '', image: '', audioId: '', points: 1, explanation: '',
+    options: kind === 'mcq' ? ['', '', '', ''] : kind === 'match' ? [{ l: '', r: '' }, { l: '', r: '' }] : [],
+    answer: kind === 'mcq' ? 0 : kind === 'tf' ? true : kind === 'fill' ? [] : null };
 }
+const txConfig = c => Object.assign({}, txDefaultConfig('order'), txDefaultConfig('listen'), c || {});
+function txFromSet(set) {
+  return { setId: set.setId, lessonId: set.lessonId, type: set.type, title: set.title, description: set.description, hsk: set.hsk, questionCount: set.questionLimit, maxScore: set.maxScoreSet, timeLimitMin: set.timeLimitMin, instant: set.instant, status: set.status,
+    config: txConfig(set.config),
+    questions: set.questions.map(q => q.kind === 'order'
+      ? Object.assign(q, { words: (q.words || []).join(' / '), alts: (q.alts || []).map(a => a.join(' / ')).join('\n') })
+      : Object.assign(q, { options: (q.kind === 'fill' || q.qtype === 'fill') && !Array.isArray(q.options) ? [] : q.options })) };
+}
+/** ข้อที่ยังไม่ได้พิมพ์อะไรเลย (เว้นท้ายชุดไว้ได้ ไม่ต้องลบก่อนบันทึก) */
+function txIsBlank(q) {
+  if (q.id || String(q.text || '').trim() || String(q.explanation || '').trim()) return false;
+  if (q.kind === 'order') return !String(q.sentence || '').trim() && !String(q.words || '').trim();
+  const t = q.kind === 'listen' ? q.qtype : q.kind;
+  if (q.image || String(q.passage || '').trim()) return false;
+  if (t === 'mcq') return q.options.every(o => !String(o).trim());
+  if (t === 'fill') return !(q.answer || []).length;
+  if (t === 'match') return q.options.every(o => !o.l && !o.r);
+  return true;
+}
+function txPayload(e, status) {
+  const qs = e.questions.slice();
+  while (qs.length && txIsBlank(qs[qs.length - 1])) qs.pop();
+  return Object.assign({}, e, { status, type: qs[0] ? qs[0].kind : (e.type === 'mixed' ? 'mcq' : e.type), questions: qs });
+}
+
 VIEWS['t-ex-edit'] = async (el, p, live) => {
+  if (p.keep && TX.e && TX.d) { txDrawEditor(); return; }   // กลับจากการทดลองทำ: คงสิ่งที่พิมพ์ค้างไว้
   const [list, set] = await Promise.all([TX.d ? Promise.resolve(TX.d) : callA('exTeacherList'), p.id ? callA('exGetSet', [p.id]) : Promise.resolve(null)]);
   if (!live()) return;
   TX.d = list;
-  if (set) TX.e = { setId: set.setId, lessonId: set.lessonId, type: set.type, title: set.title, description: set.description, hsk: set.hsk, questionCount: set.questionLimit, maxScore: set.maxScoreSet, timeLimitMin: set.timeLimitMin, instant: set.instant, status: set.status,
-    config: Object.assign(txDefaultConfig(set.type) || {}, set.config || {}),
-    questions: set.type === 'order' ? set.questions.map(q => Object.assign(q, { words: (q.words || []).join(' / '), alts: (q.alts || []).map(a => a.join(' / ')).join('\n') }))
-      : set.questions.map(q => Object.assign(q, { options: (set.type === 'fill' || q.qtype === 'fill') && !Array.isArray(q.options) ? [] : q.options })) };
+  TX.sel = 0;
+  if (set) TX.e = txFromSet(set);
   else {
-    const t0 = XS_QUIZ.includes(p.type) ? p.type : 'mcq';
-    TX.e = { setId: '', lessonId: TX.lesson || (list.lessons[0] ? list.lessons[0].lessonId : ''), type: t0, title: '', description: '', hsk: '', questionCount: 0, maxScore: 0, timeLimitMin: 0, instant: t0 === 'mcq', status: 'draft', config: txDefaultConfig(t0), questions: [txBlankQ(t0)] };
+    const t0 = TX_KINDS.some(k => k[0] === p.type) ? p.type : 'mcq';
+    TX.e = { setId: '', lessonId: p.lesson || TX.lesson || (list.lessons[0] ? list.lessons[0].lessonId : ''), type: t0, title: '', description: '', hsk: '', questionCount: 0, maxScore: 0, timeLimitMin: 0,
+      instant: t0 === 'mcq', status: 'draft', config: txConfig(), questions: [txBlankQ(t0)], requestId: txNewRequestId() };
   }
   txDrawEditor();
 };
+
+/* ---------- แบบฟอร์มของข้อสอบหนึ่งข้อ ---------- */
 function txQHtml(q, i) {
-  const n = TX.e.questions.length, listen = TX.e.type === 'listen', t = listen ? q.qtype : TX.e.type;
-  if (t === 'order') return txOrderHtml(q, i, n);
+  const listen = q.kind === 'listen', t = listen ? q.qtype : q.kind;
+  if (t === 'order') return txOrderHtml(q, i);
   let body = '';
   if (t === 'mcq') body = `<label>ตัวเลือก 4 ข้อ (เลือกวงกลมหน้าข้อที่ถูก)</label>${[0, 1, 2, 3].map(k => `<div class="row txopt"><input type="radio" name="txa${i}" value="${k}" ${q.answer === k ? 'checked' : ''} aria-label="เฉลยคือตัวเลือก ${LETTERS[k]}"><span>${LETTERS[k]}.</span><input data-o="${k}" value="${esc(q.options[k] || '')}" maxlength="100" class="hanzi grow"></div>`).join('')}`;
   else if (t === 'tf') body = `<label>เฉลย</label><select data-f="tf"><option value="true" ${q.answer !== false ? 'selected' : ''}>ถูก</option><option value="false" ${q.answer === false ? 'selected' : ''}>ผิด</option></select>`;
@@ -5948,11 +6060,10 @@ function txQHtml(q, i) {
         <button type="button" class="btn sm danger" data-act="txPairDel" data-i="${i}" data-k="${k}" aria-label="ลบคู่นี้">${ic('trash')}</button></div>`).join('')}
       <div class="row mt"><button type="button" class="btn sm sec" data-act="txPairAdd" data-i="${i}" ${q.options.length >= 8 ? 'disabled' : ''}>${ic('plus')} เพิ่มคู่</button>
         <select data-f="pull" aria-label="ดึงคู่จากบทเรียน"><option value="">ดึงคู่จากบทเรียน...</option><option value="hz-py">คำศัพท์จีน ↔ พินอิน</option><option value="hz-th">คำศัพท์จีน ↔ ความหมายไทย</option><option value="img-hz">ภาพ ↔ คำศัพท์จีน</option><option value="s-th">ประโยค ↔ ความหมาย</option></select></div>`;
-  return `<div class="editor-row txq" data-i="${i}"><div class="row between"><b>ข้อที่ ${i + 1}</b><span class="row">
-      <button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
-      <button class="btn sm danger" data-act="txQDel" data-i="${i}" aria-label="ลบข้อนี้">${ic('trash')}</button></span></div>
+  return `<div class="txq" data-i="${i}">
     ${listen ? txListenHead(q) : ''}
     <label>${t === 'match' ? 'คำสั่ง (เว้นว่างได้)' : t === 'tf' ? 'ข้อความให้นักเรียนตัดสินว่าถูกหรือผิด' : t === 'fill' ? 'โจทย์ (ใช้ ____ แทนช่องว่าง)' : 'คำถาม'}</label><textarea data-f="text" maxlength="300" class="hanzi">${esc(q.text)}</textarea>
+    ${t === 'fill' ? '<div class="row"><button type="button" class="btn sm sec" data-act="txBlankMark">แทรกช่องว่าง ____ ตรงตำแหน่งเคอร์เซอร์</button></div>' : ''}
     ${t === 'tf' ? `<label>บทอ่านหรือเนื้อหาอ้างอิง (ไม่บังคับ)</label><textarea data-f="passage" maxlength="800" class="hanzi">${esc(q.passage)}</textarea><div class="row mt"><button type="button" class="btn sm sec" data-act="txPassage" data-i="${i}">${ic('book')} ดึงประโยคของบทเรียนมาเป็นบทอ่าน</button></div>` : ''}
     ${body}
     <details class="mt" ${q.pinyin || q.thai || q.image || q.audioId || (t !== 'tf' && q.passage) ? 'open' : ''}><summary>พินอิน คำแปลไทย รูปภาพ เสียง${t !== 'tf' ? ' บทอ่าน' : ''}</summary>
@@ -5965,49 +6076,119 @@ function txQHtml(q, i) {
     <div class="field-row"><div><label>คะแนนของข้อนี้</label><input data-f="points" type="number" min="0.5" max="100" step="0.5" value="${esc(q.points)}"></div>
       <div><label>คำอธิบายเฉลย</label><input data-f="explanation" value="${esc(q.explanation)}" maxlength="300"></div></div></div>`;
 }
+
+/* ---------- ตัวอย่างสด: ใช้ตัวแสดงผลเดียวกับหน้าทำแบบฝึกหัดของนักเรียน ---------- */
+function txPublicQ(q) {
+  if (q.kind === 'order') {
+    const words = txSplitWords(q.words), end = /[。！？.!?…]+$/.exec(String(q.sentence || '').trim());
+    return { id: 'pv', type: 'order', text: String(q.text || '').trim() || '请把下面的词语排列成正确的句子。\nจงเรียงคำต่อไปนี้ให้เป็นประโยคที่ถูกต้อง', hint: q.hint, end: end ? end[0] : '', tokens: words.slice().reverse(), keys: [words], show: false, points: q.points };
+  }
+  const t = q.kind === 'listen' ? q.qtype : q.kind;
+  const v = { id: 'pv', type: t, text: String(q.text || '').trim(), pinyin: q.pinyin || '', thai: q.thai || '', passage: q.passage || '', image: q.image || '', audioId: q.audioId || '', points: q.points };
+  if (!v.text) v.text = t === 'match' ? 'จับคู่ให้ถูกต้อง' : '(ยังไม่ได้พิมพ์โจทย์)';
+  if (t === 'mcq') v.options = [0, 1, 2, 3].map(k => q.options[k] || `ตัวเลือก ${LETTERS[k]}`);
+  else if (t === 'match') { const p = q.options.filter(x => x.l || x.r), r = p.map(x => x.r || '…'); v.left = p.map(x => x.l || '…'); v.right = r.slice(1).concat(r.slice(0, 1)); }
+  else if (t === 'fill') v.bank = q.options || [];
+  return v;
+}
+function txStudentHtml(q) {
+  const v = txPublicQ(q), e = TX.e, c = e.config;
+  if (v.type === 'order' && v.tokens.length < 2) return '<p class="muted small center">พิมพ์ประโยคแล้วกด “แยกคำอัตโนมัติ” เพื่อดูตัวอย่าง</p>';
+  if (v.type === 'match' && !v.left.length) return '<p class="muted small center">กรอกคู่คำตอบเพื่อดูตัวอย่าง</p>';
+  const keep = { att: XQ.att, ans: XQ.ans, locked: XQ.locked, i: XQ.i, sel: XQ.sel };
+  const listen = q.kind === 'listen';
+  Object.assign(XQ, { att: { cfg: listen ? { maxPlays: c.allowReplay === false ? 1 : +c.maxPlays, allowPause: c.allowPause !== false, allowSeek: !!c.allowSeek, answerRule: 'any',
+    audios: c.audios.map(x => ({ id: x.id, size: x.size, transcript: c.showTranscript === 'during' ? x.transcript : '' })) } : null, questions: [v] }, ans: {}, locked: {}, i: 0, sel: null });
+  try {
+    return `${xsStem(v)}<div class="mt">${xsBody(v)}</div>${e.instant && v.type !== 'order' ? `<div class="row mt"><button class="btn sec" disabled>${ic('check')} ตรวจข้อนี้</button></div>` : ''}`;
+  } finally { Object.assign(XQ, keep); }
+}
+function txKeyText(q) {
+  if (q.kind === 'order') return q.sentence || txSplitWords(q.words).join('');
+  const t = q.kind === 'listen' ? q.qtype : q.kind;
+  if (t === 'mcq') return q.answer >= 0 ? `${LETTERS[q.answer]}. ${q.options[q.answer] || ''}` : '';
+  if (t === 'tf') return q.answer === false ? 'ผิด' : 'ถูก';
+  if (t === 'fill') return (q.answer || []).join(' / ');
+  return q.options.filter(x => x.l || x.r).map(x => `${/^media:/.test(x.l) ? '(รูป)' : x.l} → ${x.r}`).join(' · ');
+}
+function txSnippet(q) {
+  const t = q.kind === 'order' ? (q.sentence || q.words) : (q.text || (q.options && q.kind === 'match' ? q.options.map(x => x.l).filter(x => x && !/^media:/.test(x)).join(' ') : ''));
+  return String(t || '').trim() || '(ยังไม่ได้พิมพ์)';
+}
+function txDrawPreview() {
+  const box = $('#txPvBox'), q = TX.e && TX.e.questions[TX.sel];
+  if (!box || !q) return;
+  box.innerHTML = txStudentHtml(q);
+  $('#txKey').textContent = txKeyText(q) || '–';
+  const snip = $(`.txrow[data-i="${TX.sel}"] .txsnip`);
+  if (snip) snip.textContent = txSnippet(q);
+  loadMediaImages(box);
+}
+
+/* ---------- หน้าสร้าง/แก้ไข ---------- */
+function txActionsHtml(e) {
+  const pub = e.status === 'published';
+  return `<div class="row txbar">
+    <button class="btn sec" data-act="txPreview">${ic('eye')} ทดลองทำแบบนักเรียน (Preview)</button><div class="grow"></div>
+    ${pub ? `<button class="btn sec" data-act="txSave" data-st="draft">ยกเลิกการเผยแพร่</button><button class="btn lg" data-act="txSave" data-st="published">${ic('check')} บันทึก (เผยแพร่อยู่)</button>`
+    : `<button class="btn sec" data-act="txSave" data-st="draft">${ic('check')} บันทึกแบบร่าง</button><button class="btn lg" data-act="txSave" data-st="published">🚀 เผยแพร่</button>`}</div>`;
+}
 function txDrawEditor() {
-  const el = $('#app'), e = TX.e, y = window.scrollY;
-  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="txBack">${ic('left')} กลับ</button></div>
+  const el = $('#app'), e = TX.e, y = window.scrollY, qs = e.questions;
+  TX.sel = Math.max(0, Math.min(TX.sel, qs.length - 1));
+  const q = qs[TX.sel], L = TX.d.lessons.find(l => l.lessonId === e.lessonId), allOrder = qs.length && qs.every(x => x.kind === 'order');
+  el.innerHTML = `<div class="row between"><button class="btn sec sm" data-act="txBack">${ic('left')} กลับ</button>
+      <span class="chip ${e.status === 'published' ? 'ok' : 'grey'}">${e.status === 'published' ? 'เผยแพร่อยู่' : e.setId ? 'แบบร่าง' : 'ยังไม่ได้บันทึก'}</span></div>
     <div class="section-title"><h2>${e.setId ? 'แก้ไขแบบฝึกหัด' : 'สร้างแบบฝึกหัดใหม่'}</h2></div>
-    <div class="card"><div class="field-row">
-      <div><label for="txType">ประเภทแบบฝึกหัด</label><select id="txType">${XS_QUIZ.map(k => `<option value="${k}" ${e.type === k ? 'selected' : ''}>${XS_TYPE_TH[k]}</option>`).join('')}</select></div>
-      <div><label for="txLid">บทเรียน (LessonID)</label><select id="txLid">${TX.d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === e.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}${l.status !== 'published' ? ' (ฉบับร่าง)' : ''}</option>`).join('')}</select></div>
-      <div><label for="txTitle">ชื่อแบบฝึกหัด</label><input id="txTitle" value="${esc(e.title)}" maxlength="150"></div>
-      <div><label for="txHsk">ระดับ HSK</label><select id="txHsk"><option value="">ตามบทเรียน</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${String(e.hsk) === String(n) ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div></div>
-      <label for="txDesc">คำอธิบายแบบฝึกหัด</label><textarea id="txDesc" maxlength="500">${esc(e.description)}</textarea>
+    ${txActionsHtml(e)}
+    <details class="card mt" id="txSettings" ${!e.setId || e.open ? 'open' : ''}><summary><b>ตั้งค่าแบบฝึกหัด</b> <span class="muted small">${esc(xsLessonName(e.lessonId))}</span></summary>
+      <div class="field-row mt">
+        <div><label for="txLid">บทเรียน</label><select id="txLid">${TX.d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === e.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}${l.status !== 'published' ? ' (ฉบับร่าง)' : ''}</option>`).join('')}</select>
+          <span class="muted small">LessonID: <code>${esc(L ? L.lessonId : e.lessonId)}</code></span></div>
+        <div><label for="txTitle">ชื่อแบบฝึกหัด</label><input id="txTitle" value="${esc(e.title)}" maxlength="150" placeholder="เช่น ฝึกคำศัพท์บทที่ 1"></div>
+        <div><label for="txHsk">ระดับ HSK</label><select id="txHsk"><option value="">ตามบทเรียน</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${String(e.hsk) === String(n) ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div></div>
+      <label for="txDesc">คำชี้แจง</label><textarea id="txDesc" maxlength="500">${esc(e.description)}</textarea>
       <div class="field-row">
-        <div><label for="txCount">จำนวนข้อที่ให้ทำ (0 = ทุกข้อ, น้อยกว่าจำนวนคำถาม = สุ่ม)</label><input id="txCount" type="number" min="0" max="40" value="${esc(e.questionCount)}"></div>
-        <div><label for="txMax">คะแนนเต็ม (0 = รวมคะแนนรายข้อ)</label><input id="txMax" type="number" min="0" max="1000" value="${esc(e.maxScore)}"></div>
-        <div><label for="txTime">เวลาทำ เป็นนาที (0 = ไม่จำกัด)</label><input id="txTime" type="number" min="0" max="180" value="${esc(e.timeLimitMin)}"></div>
-        <div><label for="txStatus">การเผยแพร่</label><select id="txStatus"><option value="draft" ${e.status !== 'published' ? 'selected' : ''}>ปิดอยู่ (นักเรียนไม่เห็น)</option><option value="published" ${e.status === 'published' ? 'selected' : ''}>เผยแพร่</option></select></div></div>
-      <label class="txcheck${e.type === 'order' ? ' hidden' : ''}"><input type="checkbox" id="txInstant" ${e.instant ? 'checked' : ''}> ให้นักเรียนกด “ตรวจข้อนี้” เพื่อดูเฉลยทันทีทีละข้อ (ข้อที่ตรวจแล้วแก้ไม่ได้) · ไม่เลือก = เฉลยหลังส่งทั้งชุด</label></div>
+        <div><label for="txCount">จำนวนข้อที่ให้ทำ (0 = ทุกข้อ)</label><input id="txCount" type="number" min="0" max="40" value="${esc(e.questionCount)}"></div>
+        <div><label for="txMax">คะแนนเต็ม (0 = รวมรายข้อ)</label><input id="txMax" type="number" min="0" max="1000" value="${esc(e.maxScore)}"></div>
+        <div><label for="txTime">เวลาทำ นาที (0 = ไม่จำกัด)</label><input id="txTime" type="number" min="0" max="180" value="${esc(e.timeLimitMin)}"></div></div>
+      <label class="txcheck${allOrder ? ' hidden' : ''}"><input type="checkbox" id="txInstant" ${e.instant ? 'checked' : ''}> ให้นักเรียนกด “ตรวจข้อนี้” เพื่อดูเฉลยทันทีทีละข้อ (ไม่เลือก = เฉลยหลังส่งทั้งชุด)</label></details>
+    <div class="card mt"><div class="row between"><h3>ข้อสอบในชุดนี้ (${qs.length} ข้อ)</h3><span class="muted small">ลาก ⠿ หรือกด ▲▼ เพื่อจัดลำดับ สลับข้ามประเภทได้</span></div>
+      <ol class="txlist">${qs.map((x, i) => `<li class="txrow${i === TX.sel ? ' cur' : ''}" data-i="${i}">
+        <span class="txdrag" data-i="${i}" title="ลากเพื่อย้าย" aria-hidden="true">⠿</span>
+        <button type="button" class="txpick" data-act="txSel" data-i="${i}"><b>${i + 1}</b><span class="chip grey">${XS_TYPE_TH[x.kind]}</span><span class="txsnip hanzi">${esc(txSnippet(x))}</span></button>
+        <span class="txtools"><button type="button" class="btn sm sec" data-act="txMove" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนข้อ ${i + 1} ขึ้น">▲</button>
+          <button type="button" class="btn sm sec" data-act="txMove" data-i="${i}" data-d="1" ${i === qs.length - 1 ? 'disabled' : ''} aria-label="เลื่อนข้อ ${i + 1} ลง">▼</button>
+          <button type="button" class="btn sm sec" data-act="txQDup" data-i="${i}" title="ทำสำเนาข้อนี้" aria-label="ทำสำเนาข้อ ${i + 1}">⧉</button>
+          <button type="button" class="btn sm danger" data-act="txQDel" data-i="${i}" title="ลบข้อนี้" aria-label="ลบข้อ ${i + 1}">${ic('trash')}</button></span></li>`).join('')}</ol>
+      <div class="txadd-h"><b>${ic('plus')} เพิ่มข้อสอบ</b></div>
+      <div class="txkinds">${TX_KINDS.map(([k, t, icon]) => `<button type="button" class="btn sec" data-act="txQAdd" data-kind="${k}"><span aria-hidden="true">${icon}</span> ${t}</button>`).join('')}</div></div>
     ${txConfigHtml()}
-    <div class="section-title"><h3>คำถาม (${e.questions.length})</h3><div class="grow"></div><button class="btn sm" data-act="txQAdd">${ic('plus')} เพิ่มคำถาม</button></div>
-    ${e.questions.map(txQHtml).join('') || '<p class="muted small">ยังไม่มีคำถาม</p>'}
-    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="txQAdd">${ic('plus')} เพิ่มคำถาม</button><button class="btn lg" data-act="txSave">${ic('check')} บันทึกแบบฝึกหัด</button></div>`;
+    ${q ? `<div class="txb mt">
+      <section class="card txform" aria-label="กรอกข้อมูลข้อสอบ"><h3>✏️ กรอกข้อมูล · ข้อ ${TX.sel + 1} (${XS_TYPE_TH[q.kind]})</h3>${txQHtml(q, TX.sel)}</section>
+      <section class="txpv" aria-label="ตัวอย่างที่นักเรียนเห็น"><div class="txpv-h">👀 ตัวอย่างที่นักเรียนเห็น · ข้อ ${TX.sel + 1}/${qs.length}</div>
+        <div class="card xs-card" id="txPvBox" inert></div>
+        <div class="keybox small mt">เฉลย (นักเรียนไม่เห็น): <b class="hanzi" id="txKey"></b></div>
+        <p class="muted small">อยากลองตอบจริง กด “ทดลองทำแบบนักเรียน” ตัวเลือกและคู่จะถูกสลับตำแหน่งตอนทำจริง</p></section></div>` : '<div class="card center muted mt">ยังไม่มีข้อสอบ กดเลือกประเภทด้านบนเพื่อเพิ่มข้อแรก</div>'}
+    ${qs.length ? `<div class="mt">${txActionsHtml(e)}</div>` : ''}`;
   loadMediaImages(el);
   window.scrollTo(0, y);
-  $('#txType').addEventListener('change', async ev => {
-    txSync();
-    const to = ev.target.value;
-    const filled = TX.e.questions.some(q => q.text.trim() || q.explanation.trim() || (q.sentence || '').trim());
-    if (filled && !(await confirmBox('เปลี่ยนประเภท', 'เปลี่ยนประเภทแล้ว คำถามที่พิมพ์ไว้ในหน้านี้จะถูกล้าง ต้องการเปลี่ยนหรือไม่?', 'เปลี่ยนประเภท'))) { ev.target.value = TX.e.type; return; }
-    TX.e.type = to; TX.e.instant = to === 'mcq'; TX.e.config = txDefaultConfig(to); TX.e.questions = [txBlankQ(to)]; txDrawEditor();
-  });
+  txDrawPreview();
+  $('#txSettings').addEventListener('toggle', ev => { e.open = ev.target.open; });
   $$('[data-f=pull]', el).forEach(s => s.addEventListener('change', () => txPull(+s.closest('.txq').dataset.i, s.value)));
 }
 function txSync() {
   const e = TX.e;
   e.lessonId = $('#txLid').value; e.title = $('#txTitle').value; e.description = $('#txDesc').value; e.hsk = $('#txHsk').value;
   e.questionCount = +$('#txCount').value || 0; e.maxScore = +$('#txMax').value || 0; e.timeLimitMin = +$('#txTime').value || 0;
-  e.status = $('#txStatus').value; e.instant = $('#txInstant').checked;
+  e.instant = $('#txInstant').checked;
   txConfigSync();
   $$('.txq').forEach(row => {
     const q = e.questions[+row.dataset.i]; if (!q) return;
     ['text', 'pinyin', 'thai', 'passage', 'image', 'points', 'explanation', 'sentence', 'words', 'alts', 'hint', 'qtype'].forEach(f => { const inp = $(`[data-f=${f}]`, row); if (inp) q[f] = inp.value; });
-    if (e.type === 'order') return;
-    const t = e.type === 'listen' ? q.qtype : e.type;
-    if (e.type === 'listen') q.audioId = $('[data-f=audioId]', row).value;
+    if (q.kind === 'order') return;
+    const t = q.kind === 'listen' ? q.qtype : q.kind;
+    if (q.kind === 'listen') q.audioId = $('[data-f=audioId]', row).value;
     if (t === 'mcq') { q.options = [0, 1, 2, 3].map(k => $(`[data-o="${k}"]`, row).value); const c = $('input[type=radio]:checked', row); q.answer = c ? +c.value : -1; }
     else if (t === 'tf') q.answer = $('[data-f=tf]', row).value === 'true';
     else if (t === 'fill') {
@@ -6016,22 +6197,85 @@ function txSync() {
     } else q.options = $$('.txpair', row).map(pr => ({ l: $('[data-l]', pr).value, r: $('[data-r]', pr).value }));
   });
 }
+/* ตัวอย่างอัปเดตตามที่พิมพ์ */
+function txLive(ev) {
+  if (S.view !== 't-ex-edit' || !ev.target.closest || !ev.target.closest('.txform, [data-au], #txInstant, [id^=txc]')) return;
+  clearTimeout(TX.live);
+  TX.live = setTimeout(() => { if (S.view === 't-ex-edit' && $('#txTitle')) { txSync(); txDrawPreview(); } }, 150);
+}
+document.addEventListener('input', txLive);
+document.addEventListener('change', txLive);
+
 ACTIONS.txBack = async () => {
   if (!(await confirmBox('ออกจากหน้าแก้ไข', 'การแก้ไขที่ยังไม่ได้กดบันทึกจะหายไป ต้องการออกหรือไม่?', 'ออก'))) return;
   goBack();
 };
-ACTIONS.txQAdd = () => { txSync(); if (TX.e.questions.length >= 40) { toast('หนึ่งชุดมีได้สูงสุด 40 ข้อ', 'warn'); return; } TX.e.questions.push(txBlankQ(TX.e.type)); txDrawEditor(); };
+ACTIONS.txSel = el => { txSync(); TX.sel = +el.dataset.i; txDrawEditor(); const f = $('.txb'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+ACTIONS.txQAdd = el => {
+  txSync();
+  if (TX.e.questions.length >= 40) { toast('หนึ่งชุดมีได้สูงสุด 40 ข้อ', 'warn'); return; }
+  const q = txBlankQ(el.dataset.kind || 'mcq');
+  if (q.kind === 'listen' && TX.e.config.audios[0]) q.audioId = TX.e.config.audios[0].id;
+  TX.e.questions.push(q); TX.sel = TX.e.questions.length - 1; txDrawEditor();
+  $('.txb').scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+ACTIONS.txQDup = el => {
+  txSync();
+  if (TX.e.questions.length >= 40) { toast('หนึ่งชุดมีได้สูงสุด 40 ข้อ', 'warn'); return; }
+  const i = +el.dataset.i, copy = JSON.parse(JSON.stringify(TX.e.questions[i]));
+  copy.id = '';
+  TX.e.questions.splice(i + 1, 0, copy); TX.sel = i + 1; txDrawEditor();
+  toast(`ทำสำเนาเป็นข้อ ${i + 2} แล้ว`, 'ok');
+};
 ACTIONS.txQDel = async el => {
   txSync();
   const i = +el.dataset.i, q = TX.e.questions[i];
-  if ((q.text.trim() || q.id || (q.sentence || '').trim()) && !(await confirmBox('ลบคำถาม', `ลบข้อที่ ${i + 1} ออกจากชุดนี้? (มีผลเมื่อกดบันทึกแบบฝึกหัด)`, 'ลบ'))) return;
-  TX.e.questions.splice(i, 1); txDrawEditor();
+  if (!txIsBlank(q) && !(await confirmBox('ลบข้อสอบ', `ลบข้อที่ ${i + 1} ออกจากชุดนี้? (มีผลเมื่อกดบันทึก คะแนนที่นักเรียนทำไว้แล้วยังคงอยู่)`, 'ลบ'))) return;
+  TX.e.questions.splice(i, 1);
+  if (TX.sel > i) TX.sel--;
+  txDrawEditor();
 };
-ACTIONS.txMove = el => {
-  txSync();
-  const a = TX.e.questions, i = +el.dataset.i, j = i + (+el.dataset.d);
-  if (j < 0 || j >= a.length) return;
-  [a[i], a[j]] = [a[j], a[i]]; txDrawEditor();
+/** ย้ายข้อจากตำแหน่ง i ไป j (เลือกข้อเดิมค้างไว้) */
+function txReorder(i, j) {
+  const a = TX.e.questions;
+  if (i === j || j < 0 || j >= a.length) return;
+  const cur = a[TX.sel], [m] = a.splice(i, 1);
+  a.splice(j, 0, m);
+  TX.sel = a.indexOf(cur);
+  txDrawEditor();
+}
+ACTIONS.txMove = el => { txSync(); txReorder(+el.dataset.i, +el.dataset.i + (+el.dataset.d)); };
+/* ลากจัดลำดับ (เมาส์ ปากกา และนิ้ว) */
+const txDragRow = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest ? t.closest('.txrow') : null; };
+document.addEventListener('pointerdown', e => {
+  const h = S.view === 't-ex-edit' && e.target.closest && e.target.closest('.txdrag');
+  if (!h) return;
+  e.preventDefault();
+  TX.drag = { i: +h.dataset.i, id: e.pointerId, row: h.closest('.txrow') };
+  TX.drag.row.classList.add('dragging');
+});
+document.addEventListener('pointermove', e => {
+  if (!TX.drag || e.pointerId !== TX.drag.id) return;
+  const r = txDragRow(e.clientX, e.clientY);
+  $$('.txrow.over').forEach(x => { if (x !== r) x.classList.remove('over'); });
+  if (r && r !== TX.drag.row) r.classList.add('over');
+  if (e.clientY < 80) window.scrollBy(0, -12); else if (e.clientY > window.innerHeight - 60) window.scrollBy(0, 12);
+});
+function txDragDone(e, drop) {
+  const g = TX.drag; if (!g || e.pointerId !== g.id) return;
+  TX.drag = null;
+  g.row.classList.remove('dragging');
+  $$('.txrow.over').forEach(x => x.classList.remove('over'));
+  const r = drop && txDragRow(e.clientX, e.clientY);
+  if (r && S.view === 't-ex-edit') { txSync(); txReorder(g.i, +r.dataset.i); }
+}
+document.addEventListener('pointerup', e => txDragDone(e, true));
+document.addEventListener('pointercancel', e => txDragDone(e, false));
+
+ACTIONS.txBlankMark = () => {
+  const t = $('.txform [data-f=text]'); if (!t) return;
+  t.setRangeText('____', t.selectionStart, t.selectionEnd, 'end'); t.focus();
+  t.dispatchEvent(new Event('input', { bubbles: true }));
 };
 ACTIONS.txPairAdd = el => { txSync(); TX.e.questions[+el.dataset.i].options.push({ l: '', r: '' }); txDrawEditor(); };
 ACTIONS.txPairDel = el => { txSync(); TX.e.questions[+el.dataset.i].options.splice(+el.dataset.k, 1); txDrawEditor(); };
@@ -6085,16 +6329,38 @@ ACTIONS.txPassage = async el => {
   TX.e.questions[+el.dataset.i].passage = d.sentences.map(s => s.hanzi).join('').slice(0, 800);
   txDrawEditor();
 };
+/** ข้อความผิดจากเซิร์ฟเวอร์ "ข้อที่ N: ..." -> เปิดข้อนั้นให้แก้ */
+function txJumpToError(err) {
+  const m = /^ข้อที่ (\d+)/.exec((err && err.message) || '');
+  if (m && S.view === 't-ex-edit') { TX.sel = +m[1] - 1; txDrawEditor(); }
+}
 ACTIONS.txSave = async el => {
+  if (TX.saving) return;
   txSync();
-  const e = TX.e;
-  if (!e.title.trim()) { toast('กรุณากรอกชื่อแบบฝึกหัด', 'warn'); return; }
-  el.disabled = true;
-  const r = await callA('exSaveSet', [e], { text: 'กำลังบันทึกแบบฝึกหัด...' }).catch(() => null);
-  if (!r) { el.disabled = false; return; }
-  toast(r.status === 'published' ? 'บันทึกและเผยแพร่แล้ว' : 'บันทึกแล้ว (ยังไม่เผยแพร่)', 'ok');
-  TX.d = null; TX.lesson = e.lessonId;
-  navTo('t-exercises');
+  const e = TX.e, status = el.dataset.st === 'published' ? 'published' : 'draft';
+  if (!e.title.trim()) { e.open = true; txDrawEditor(); toast('กรุณากรอกชื่อแบบฝึกหัด', 'warn'); $('#txTitle').focus(); return; }
+  if (e.status === 'published' && status === 'draft' && !(await confirmBox('ยกเลิกการเผยแพร่', 'บันทึกและซ่อนแบบฝึกหัดนี้จากนักเรียน? (คะแนนเดิมยังคงอยู่)', 'ยกเลิกการเผยแพร่'))) return;
+  TX.saving = true; $$('[data-act=txSave]').forEach(b => { b.disabled = true; });
+  try {
+    const r = await callA('exSaveSet', [txPayload(e, status)], { text: 'กำลังบันทึกแบบฝึกหัด...' });
+    const fresh = await callA('exGetSet', [r.setId], { silent: true });   // รับรหัสข้อที่เซิร์ฟเวอร์ออกให้ บันทึกครั้งต่อไปจะเป็นการแก้ไข
+    const open = e.open;
+    TX.e = Object.assign(txFromSet(fresh), { open: false });
+    if (!e.setId) TX.e.open = !!open;
+    TX.lesson = e.lessonId;
+    TX.d = await callA('exTeacherList', [], { silent: true });
+    toast(status === 'published' ? 'บันทึกและเผยแพร่แล้ว นักเรียนเห็นแบบฝึกหัดนี้' : 'บันทึกแบบร่างแล้ว (นักเรียนยังไม่เห็น)', 'ok');
+    if (S.view === 't-ex-edit') { S.params = { id: r.setId }; txDrawEditor(); }
+  } catch (err) { txJumpToError(err); }
+  finally { TX.saving = false; $$('[data-act=txSave]').forEach(b => { b.disabled = false; }); }
+};
+ACTIONS.txPreview = async () => {
+  txSync();
+  const payload = txPayload(TX.e, 'draft');
+  if (!payload.questions.length) { toast('เพิ่มข้อสอบอย่างน้อย 1 ข้อก่อนทดลองทำ', 'warn'); return; }
+  TX.pv = payload;
+  S.params.keep = true;
+  go('exset', { preview: payload });
 };
 
 /* ---------- ครู: คะแนนและประวัติ ---------- */
@@ -6191,7 +6457,7 @@ ACTIONS.txCsv = () => {
 })();
 
 XS_QUIZ.push('listen', 'order');
-Object.assign(XS_TYPE_TH, { listen: 'ฟังแล้วตอบ', order: 'เรียงคำเป็นประโยค' });
+Object.assign(XS_TYPE_TH, { listen: 'ฟังแล้วตอบ', order: 'เรียงคำเป็นประโยค', mixed: 'แบบผสม' });
 const xsFmtSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB');
 
 /* ---------- นักเรียน: เครื่องเล่นเสียงของข้อสอบฟัง ---------- */
@@ -6207,12 +6473,12 @@ function xlStopAudio() {
 }
 function xlCanAnswer(q) {
   const c = XQ.att && XQ.att.cfg;
-  if (!c || !q.audioId || c.answerRule === 'any') return true;
+  if (!c || !xsIsListen(q) || c.answerRule === 'any') return true;
   return c.answerRule === 'ended' ? !!XL.ended[q.audioId] : (XL.conf[q.audioId] || 0) > 0;
 }
 function xlHtml(q) {
   const c = XQ.att.cfg;
-  if (!c || !q.audioId) return '';
+  if (!c || !xsIsListen(q)) return '';
   const meta = c.audios.find(x => x.id === q.audioId) || {};
   const rule = c.answerRule, can = xlCanAnswer(q);
   return `<div class="xl">
@@ -6251,7 +6517,8 @@ function xlUI() {
 function xlLoad(aid) {
   if (XL.urls[aid] || XL.pend[aid] || XL.err[aid]) { xlUI(); return; }
   const id = XQ.att.attemptId;
-  XL.pend[aid] = callA('exListenAudio', [{ attemptId: id, audioId: aid }], { silent: true, quiet: true })
+  XL.pend[aid] = (XQ.att.preview ? callA('getAudioData', [aid], { silent: true, quiet: true })
+    : callA('exListenAudio', [{ attemptId: id, audioId: aid }], { silent: true, quiet: true }))
     .then(d => { XL.urls[aid] = URL.createObjectURL(b64Blob(d.b64, d.mime)); })
     .catch(e => { XL.err[aid] = 'โหลดไฟล์เสียงไม่สำเร็จ: ' + e.message; })
     .finally(() => { delete XL.pend[aid]; xlUI(); xlAuto(); });
@@ -6259,19 +6526,26 @@ function xlLoad(aid) {
 }
 function xlMount() {
   const q = XQ.att.questions[XQ.i];
-  if (!XQ.att.cfg || !q.audioId) return;
+  if (!xsIsListen(q)) return;
   xlLoad(q.audioId);
   xlAuto();
 }
 function xlAuto() {
   if (S.view !== 'exset' || !XQ.att || XQ.done) return;
   const q = XQ.att.questions[XQ.i], c = XQ.att.cfg, aid = q && q.audioId;
-  if (!c || !c.autoplay || !aid || !XL.urls[aid] || XL.auto[aid] || (XL.plays[aid] || 0) > 0 || (XL.au && !XL.au.paused)) return;
+  if (!c || !c.autoplay || !aid || !xsIsListen(q) || !XL.urls[aid] || XL.auto[aid] || (XL.plays[aid] || 0) > 0 || (XL.au && !XL.au.paused)) return;
   XL.auto[aid] = true;
   xlStart(aid, true);
 }
 function xlSend(aid, ended) {
   const id = XQ.att.attemptId;
+  if (XQ.att.preview) {   // โหมดทดลอง: นับในเครื่องเท่านั้น
+    const q = XQ.att.questions[XQ.i], before = q ? xlCanAnswer(q) : true;
+    XL.conf[aid] = XL.plays[aid] || 0;
+    if (ended) XL.ended[aid] = true;
+    if (S.view === 'exset' && !XQ.done) { if (q && xlCanAnswer(q) !== before) xsDraw(); else xlUI(); }
+    return;
+  }
   XL.report = XL.report.then(async () => {
     for (let k = 0; k < 3; k++) {
       try {
@@ -6389,8 +6663,7 @@ function xoApply(q, t) {
   XO.sel = null;
   if (t.every(x => x === null) && !n) delete XQ.ans[q.id]; else XQ.ans[q.id] = { t, n };
   XQ.rev++;
-  store.set(xsKey(XQ.att.attemptId), JSON.stringify({ rev: XQ.rev, a: XQ.ans }));
-  if (full) xsSave(); else xsQueueSave();
+  if (!XQ.att.preview) { store.set(xsKey(XQ.att.attemptId), JSON.stringify({ rev: XQ.rev, a: XQ.ans })); if (full) xsSave(); else xsQueueSave(); }
   xsDraw();
 }
 function xoMove(q, src, dst) {
@@ -6497,7 +6770,10 @@ function txDefaultConfig(type) {
 }
 function txConfigHtml() {
   const e = TX.e, c = e.config;
-  if (e.type === 'order') return `<div class="card mt"><h3>🧩 การให้คะแนนเรียงคำ</h3>
+  return (e.questions.some(q => q.kind === 'listen') ? txListenConfigHtml(c) : '') + (e.questions.some(q => q.kind === 'order') ? txOrderConfigHtml(c) : '');
+}
+function txOrderConfigHtml(c) {
+  return `<div class="card mt"><h3>🧩 การให้คะแนนเรียงคำ</h3>
     <div class="field-row"><div><label for="txcMode">วิธีคิดคะแนน</label><select id="txcMode">
         <option value="done" ${c.scoreMode !== 'tries' ? 'selected' : ''}>ได้คะแนนเต็มเมื่อเรียงถูก (ไม่หักตามจำนวนครั้ง)</option>
         <option value="tries" ${c.scoreMode === 'tries' ? 'selected' : ''}>คิดจำนวนครั้งที่ลองร่วมด้วย (ถูกครั้งแรกได้เต็ม)</option></select></div>
@@ -6505,7 +6781,8 @@ function txConfigHtml() {
       <div><label for="txcMin">คะแนนต่ำสุดเมื่อเรียงถูกในที่สุด (%)</label><input id="txcMin" type="number" min="0" max="100" value="${esc(c.minPct)}"></div></div>
     <p class="small muted mt">นับ 1 ครั้งทุกครั้งที่นักเรียนวางคำครบทุกตำแหน่งเป็นลำดับใหม่ (รวมการสลับคำหลังวางครบแล้ว) ข้อที่เรียงไม่ถูกได้ 0 คะแนน</p>
     <label class="txcheck"><input type="checkbox" id="txcShow" ${c.showAnswer !== false ? 'checked' : ''}> แสดงประโยคที่ถูก พินอิน คำแปลไทย และคำอธิบาย เมื่อเรียงถูกและในหน้าเฉลย</label></div>`;
-  if (e.type !== 'listen') return '';
+}
+function txListenConfigHtml(c) {
   return `<div class="card mt"><div class="row between"><h3>🎧 ไฟล์เสียงของชุดนี้ (${c.audios.length})</h3><button type="button" class="btn sm" data-act="txAuAdd">${ic('plus')} Upload Audio</button></div>
     <p class="small muted">รองรับ MP3, WAV, M4A, AAC, OGG, FLAC, WEBM · ไม่เกิน 10 MB ต่อไฟล์ · แนะนำ MP3 เพราะเล่นได้ทุกมือถือ · ไฟล์เดียวใช้กับหลายคำถามได้</p>
     ${c.audios.length ? `<div class="txau">${c.audios.map((x, k) => `<div class="txau-item" data-au="${k}">
@@ -6529,9 +6806,10 @@ function txConfigHtml() {
 }
 function txConfigSync() {
   const e = TX.e, c = e.config;
-  if (e.type === 'order' && $('#txcMode')) {
+  if ($('#txcMode')) {
     c.scoreMode = $('#txcMode').value; c.penalty = +$('#txcPen').value || 0; c.minPct = +$('#txcMin').value || 0; c.showAnswer = $('#txcShow').checked;
-  } else if (e.type === 'listen' && $('#txcPlays')) {
+  }
+  if ($('#txcPlays')) {
     c.maxPlays = +$('#txcPlays').value; c.answerRule = $('#txcRule').value; c.showTranscript = $('#txcScript').value;
     c.allowReplay = $('#txcReplay').checked; c.allowPause = $('#txcPause').checked; c.allowSeek = $('#txcSeek').checked; c.autoplay = $('#txcAuto').checked;
     $$('[data-au]').forEach(box => { const x = c.audios[+box.dataset.au]; if (x) x.transcript = $('[data-tr]', box).value; });
@@ -6580,7 +6858,7 @@ function txAuPreview(f, done) {
       txSync();
       done({ id: r.audioId, name: r.name, size: r.size, mime: r.mime, transcript: '' });
       txDrawEditor();
-      toast('อัปโหลดแล้ว อย่าลืมกด "บันทึกแบบฝึกหัด"', 'ok');
+      toast('อัปโหลดแล้ว อย่าลืมกดบันทึก', 'ok');
     } catch (e) { btn.disabled = false; toast('อัปโหลดไม่สำเร็จ: ' + e.message, 'err', 6500); }
     finally { loading(false); }
   };
@@ -6589,7 +6867,7 @@ ACTIONS.txAuAdd = () => {
   if (TX.e.config.audios.length >= 10) { toast('หนึ่งชุดมีไฟล์เสียงได้สูงสุด 10 ไฟล์', 'warn'); return; }
   txAuPick(x => {
     TX.e.config.audios.push(x);
-    TX.e.questions.forEach(q => { if (!q.audioId) q.audioId = x.id; });
+    TX.e.questions.forEach(q => { if (q.kind === 'listen' && !q.audioId) q.audioId = x.id; });
   });
 };
 ACTIONS.txAuSwap = el => {
@@ -6632,11 +6910,9 @@ function txAutoSegment(sentence) {
   });
   return merged;
 }
-function txOrderHtml(q, i, n) {
+function txOrderHtml(q, i) {
   const words = txSplitWords(q.words);
-  return `<div class="editor-row txq" data-i="${i}"><div class="row between"><b>ข้อที่ ${i + 1}</b><span class="row">
-      <button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="txMove" data-i="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
-      <button class="btn sm danger" data-act="txQDel" data-i="${i}" aria-label="ลบข้อนี้">${ic('trash')}</button></span></div>
+  return `<div class="txq" data-i="${i}">
     <label>ประโยคภาษาจีนที่ถูกต้อง</label><input data-f="sentence" maxlength="200" class="hanzi" value="${esc(q.sentence)}" placeholder="我每天早上七点去学校。">
     <div class="row mt"><button type="button" class="btn sm sec" data-act="txSeg" data-i="${i}">✂️ แยกคำอัตโนมัติ</button>
       <select data-f="pullS" aria-label="ดึงประโยคจากบทเรียน"><option value="">ดึงประโยคจากบทเรียน...</option></select></div>
@@ -6694,7 +6970,7 @@ document.addEventListener('change', e => {
 /* =====================================================================
    ครู: คะแนน สถิติ และประวัติ (ทุกประเภท รวมแบบฝึกอ่านออกเสียง)
    ===================================================================== */
-const TXR_TYPES = [['all', 'ทุกประเภท'], ['mcq', 'ปรนัย'], ['fill', 'เติมคำ'], ['match', 'จับคู่'], ['tf', 'ถูก / ผิด'], ['vocab', 'อ่านออกเสียงคำศัพท์'], ['sentence', 'อ่านออกเสียงประโยค'], ['test', 'ทดสอบท้ายบท (อ่าน)'], ['listen', 'ฟังแล้วตอบ'], ['order', 'เรียงคำเป็นประโยค']];
+const TXR_TYPES = [['all', 'ทุกประเภท'], ['mcq', 'ปรนัย'], ['fill', 'เติมคำ'], ['match', 'จับคู่'], ['tf', 'ถูก / ผิด'], ['vocab', 'อ่านออกเสียงคำศัพท์'], ['sentence', 'อ่านออกเสียงประโยค'], ['test', 'ทดสอบท้ายบท (อ่าน)'], ['listen', 'ฟังแล้วตอบ'], ['order', 'เรียงคำเป็นประโยค'], ['mixed', 'แบบผสม']];
 VIEWS['t-ex-results'] = async (el, p, live) => {
   const f = TX.rep.f = Object.assign({ type: 'all' }, TX.rep.f);
   if (!f.type) f.type = 'all';
