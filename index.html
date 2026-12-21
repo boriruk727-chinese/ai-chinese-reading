@@ -292,6 +292,12 @@ td.num,th.num{text-align:right}
 .xw-row .ex-nums{display:flex;flex-wrap:wrap;gap:4px 16px}
 .xscard h3{margin:0;overflow-wrap:anywhere}
 .xs-desc{margin:0;overflow-wrap:anywhere}
+.xc-types{display:flex;flex-wrap:wrap;gap:6px}
+.xc-type,.xc-lock{white-space:normal;text-align:left;line-height:1.5}.xc-type{font-weight:700;background:var(--g-light);color:var(--g-dark);border:1px solid #efd3ce}
+.xc-desc{line-height:1.65;overflow-wrap:anywhere;border-left:4px solid var(--g);padding:2px 0 2px 10px}.xc-desc p{margin:2px 0;white-space:pre-line}.xc-desc ul{margin:4px 0;padding-left:18px}
+.xc-info{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
+.exrows .xw-row{margin:0;box-shadow:none}
+@media (max-width:520px){.xscard .xs-act .btn{flex:1 1 100%;min-height:46px}}
 .xs-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .xs-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 0}
 .xs-info div{background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
@@ -5513,8 +5519,8 @@ VIEWS.exercises = async (el, p, live) => {
   };
   el.innerHTML = `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด <span class="muted small">Exercises · 练习</span></h2></div>
     <div class="card"><label for="exLesson"><b>เลือกบทเรียน</b></label><select id="exLesson"><option value="">ทุกบทเรียน</option>${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === EX.lessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(xsName(l.titleTh || l.title))}</option>`).join('')}</select>
-      <div class="exlegend mt" aria-label="ความหมายของสถานะ">${['notdone', 'doing', 'done', 'passed', 'retry'].map(k => `<span class="chip ${ST_CLASS[k]}">${{ notdone: 'ยังไม่ทำ', doing: 'กำลังทำ', done: 'ทำแล้ว', passed: 'ผ่านเกณฑ์', retry: 'ต้องฝึกเพิ่มเติม' }[k]}</span>`).join('')}</div>
-      <p class="muted small" style="margin:8px 0 0">ผ่านเกณฑ์ = คะแนนสูงสุดตั้งแต่ ${d.passPercent}% ขึ้นไป · ต่ำกว่านี้แสดง "ต้องฝึกเพิ่มเติม" (Pre-test เป็นการวัดพื้นฐาน จึงแสดงเพียง "ทำแล้ว") · "กำลังทำ" = เริ่มแล้วแต่ยังทำไม่ครบ</p></div>
+      <div class="exlegend mt" aria-label="ความหมายของสถานะ">${Object.values(XC_ST).map(v => `<span class="chip ${v[0]}">${v[1]}</span>`).join('')}</div>
+      <p class="muted small" style="margin:8px 0 0">ผ่านเกณฑ์ = คะแนนสูงสุดตั้งแต่ ${d.passPercent}% ขึ้นไป · ต่ำกว่านี้แสดง "ไม่ผ่านเกณฑ์" (Pre-test เป็นการวัดพื้นฐาน จึงแสดงเพียง "ทำเสร็จแล้ว") · "กำลังทำ" = เริ่มแล้วแต่ยังทำไม่ครบ</p></div>
     <div id="exList" class="mt"></div>`;
   $('#exLesson', el).addEventListener('change', e => { EX.lessonId = e.target.value; draw(); });
   draw();
@@ -5527,21 +5533,27 @@ function exRow(l, e) {
   else if (e.act && e.act.t === 'ex') act = `<button class="btn sm" data-act="startEx" data-type="${e.act.type}" data-id="${esc(l.lessonId)}">${ic('edit')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'set') act = `<button class="btn sm" data-act="xsOpen" data-id="${esc(e.act.setId)}">${ic('edit')} ${e.status === 'doing' ? 'ทำต่อ' : e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'video') act = `<button class="btn sm" data-act="vWatch" data-id="${esc(e.act.videoId)}">${ic('play')} ${e.status === 'passed' ? 'ดูทบทวน' : (e.status === 'doing' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ')}</button>`;
-  return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.kind === 'set' ? 'แบบฝึกหัดที่ ' + e.no + (xsName(e.label) ? ': ' + xsName(e.label) : '') : e.label)}</b><div class="muted small">${esc(e.note || '')}</div></div>
-    <span class="chip ${ST_CLASS[e.status]} ex-st">${esc(e.statusLabel)}</span>
+  return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.kind === 'set' ? 'แบบฝึกหัดที่ ' + e.no + (xsName(e.label) ? ': ' + xsName(e.label) : '') : e.label)}</b><div class="muted small">${esc(e.note || '')}</div>${e.kind === 'video' ? '<div class="small">ดูวิดีโอบทเรียนและตอบคำถามที่แทรกระหว่างวิดีโอ</div>' : ''}</div>
+    <span class="chip ${ST_CLASS[e.status]} ex-st">${esc(XC_ST[e.status] ? XC_ST[e.status][1] : e.statusLabel)}</span>
     <div class="ex-nums"><span>ล่าสุด <b>${pctTxt(e.latest)}</b></span><span>สูงสุด <b>${pctTxt(e.best)}</b></span><span>ทำแล้ว <b>${e.attempts}</b> ${e.kind === 'video' ? 'วิดีโอ' : 'ครั้ง'}</span></div>
     <div class="ex-act">${act}</div></div>`;
 }
 function exLesson(l) {
   let off = 0;   // เลขข้อต่อจากชุดของครู
-  l.exercises.forEach(e => {
-    if (e.kind === 'set') off += parseInt(e.note, 10) || 0;
-    else if (e.kind === 'vocab' || e.kind === 'sentence') { XW_OFF[l.lessonId + '|' + e.kind] = off; off += parseInt(e.note, 10) || 0; }
+  const rows = l.exercises.map(e => {
+    if (e.kind !== 'set' && e.kind !== 'vocab' && e.kind !== 'sentence' && e.kind !== 'test') return exRow(l, e);
+    const rand = e.kind === 'test', n = e.count || 0;
+    if (e.kind === 'vocab' || e.kind === 'sentence') XW_OFF[l.lessonId + '|' + e.kind] = off;
+    const range = rand ? '' : xcRange(off + 1, n);
+    if (!rand) off += n;
+    return xcCard({ no: e.no, title: e.kind === 'set' ? e.label : '', desc: e.description, kinds: e.kinds, words: e.words, sents: e.sents, count: n, range, random: rand,
+      max: e.max, time: e.timeLimitMin ? e.timeLimitMin + ' นาที' : 'ไม่จำกัด', limit: e.limit || 0, attempts: e.attempts, latest: e.latest, best: e.best, status: e.status, last: e.last || '', lock: e.lock,
+      open: e.kind === 'set' ? `data-act="xsOpen" data-id="${esc(e.act.setId)}"` : `data-act="startEx" data-type="${e.kind}" data-id="${esc(l.lessonId)}"` }, 'div');
   });
   return `<div class="card exlesson" data-lid="${esc(l.lessonId)}"><div class="row between"><div><span class="chip">บทที่ ${l.order}</span>${l.hsk ? ` <span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''} ${studyChip(l)}<h3 class="hanzi mt" style="margin-bottom:2px">${esc(xsName(l.title))}</h3><div class="muted">${esc(xsName(l.titleTh))}</div></div>
       <button class="btn sm sec" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบทเรียน</button></div>
     <div class="row between small mt"><span>ทำแล้ว ${l.exDone} / ${l.exercises.length} รายการ</span><b>ความคืบหน้าบทเรียน ${l.progress}%</b></div>${progBar(l.progress, 'ความคืบหน้าบทที่ ' + l.order)}
-    <div class="exrows mt">${l.exercises.length ? l.exercises.map(e => exRow(l, e)).join('') : '<div class="muted small">บทนี้ยังไม่มีแบบฝึกหัด</div>'}</div></div>`;
+    <div class="exrows mt">${rows.length ? rows.join('') : '<div class="muted small">บทนี้ยังไม่มีแบบฝึกหัด</div>'}</div></div>`;
 }
 
 /* =====================================================================
@@ -5551,7 +5563,6 @@ function exLesson(l) {
    เฉลยและคะแนนมาจากเซิร์ฟเวอร์เท่านั้น
    ===================================================================== */
 const XS_QUIZ = ['mcq', 'fill', 'match', 'tf'];
-const XS_ST = { notdone: ['grey', 'ยังไม่เริ่ม'], doing: ['warn', 'กำลังทำ'], passed: ['ok', 'ทำเสร็จแล้ว · ผ่านเกณฑ์'], retry: ['bad', 'ทำเสร็จแล้ว · ต้องฝึกเพิ่ม'] };
 function xsCell(v) {
   const s = String(v == null ? '' : v);
   if (/^media:[A-Za-z0-9_-]+$/.test(s)) return `<img class="xs-thumb" alt="รูปภาพ" width="72" height="72" data-media="${esc(s.slice(6))}" data-thumb="1" decoding="async">`;
@@ -5559,7 +5570,55 @@ function xsCell(v) {
   return `<span class="hanzi">${esc(s)}</span>`;
 }
 
-/* ---------- แท็บแบบฝึกหัดของหน้าบทเรียน: รายการเดียวต่อเนื่องตามลำดับที่ครูจัด ไม่แยกและไม่บอกประเภท ---------- */
+/* ---------- การ์ดแบบฝึกหัด: ใช้ร่วมกันทั้งแท็บในหน้าบทเรียนและเมนู “แบบฝึกหัด” ---------- */
+const XC_TYPES = {
+  read_word: { icon: '🎙️', label: 'Reading Aloud – อ่านออกเสียงคำศัพท์', title: 'อ่านออกเสียงคำศัพท์ภาษาจีน', desc: 'ฝึกอ่านออกเสียงคำศัพท์ภาษาจีนทีละคำ ฟังเสียงตัวอย่างและบันทึกเสียงของตนเอง ระบบจะประเมินความถูกต้องในการอ่านและแสดงคะแนนให้ทราบ' },
+  read_sentence: { icon: '🎙️', label: 'Sentence Reading – อ่านออกเสียงประโยค', title: 'อ่านออกเสียงประโยคภาษาจีน', desc: 'ฝึกอ่านประโยคภาษาจีนให้ถูกต้องตามเสียงพยัญชนะ สระ และวรรณยุกต์ ฟังเสียงตัวอย่างก่อนอ่านและบันทึกเสียงเพื่อรับผลประเมิน' },
+  mcq: { icon: '📄', label: 'Multiple Choice – เลือกคำตอบ', title: 'เลือกคำตอบให้ถูกต้อง', desc: 'อ่านคำถามและเลือกคำตอบที่ถูกต้องจากตัวเลือกที่กำหนด' },
+  fill: { icon: '✏️', label: 'Fill in the Blank – เติมคำ', title: 'เติมคำในช่องว่าง', desc: 'อ่านประโยคและเติมคำศัพท์ภาษาจีนให้สมบูรณ์ตามบริบท' },
+  tf: { icon: '✔️', label: 'True / False – ถูกหรือผิด', title: 'ถูกหรือผิด', desc: 'อ่านข้อความหรือพิจารณาข้อมูลที่กำหนด แล้วเลือกว่าข้อความนั้นถูกหรือผิด' },
+  match: { icon: '🔗', label: 'Matching – จับคู่', title: 'จับคู่คำศัพท์กับความหมาย', desc: 'จับคู่คำศัพท์ภาษาจีนกับความหมายหรือข้อความที่สัมพันธ์กันให้ถูกต้อง' },
+  listen: { icon: '🎧', label: 'Listening Comprehension – ฟังแล้วตอบ', title: 'ฟังเสียงแล้วตอบคำถาม', desc: 'ฟังเสียงภาษาจีนที่กำหนด แล้วตอบคำถามจากข้อมูลที่ได้ยิน' },
+  order: { icon: '🧩', label: 'Sentence Ordering – เรียงประโยค', title: 'เรียงคำให้เป็นประโยค', desc: 'เรียงคำหรือกลุ่มคำภาษาจีนที่สลับลำดับให้เป็นประโยคที่ถูกต้องตามหลักไวยากรณ์' }
+};
+const XC_ST = { notdone: ['grey', 'ยังไม่เริ่มทำ'], doing: ['warn', 'กำลังทำ'], done: ['', 'ทำเสร็จแล้ว'], passed: ['ok', 'ทำเสร็จแล้ว · ผ่านเกณฑ์'], retry: ['bad', 'ทำเสร็จแล้ว · ไม่ผ่านเกณฑ์'] };
+const XC_RANDOM = 'ระบบสุ่มข้อจากบทเรียนนี้ ทำได้ข้อละ 1 ครั้ง';
+const xcKinds = x => (x.kinds || []).filter(k => XC_TYPES[k]);
+/** จำนวนที่ต้องทำ: แบบอ่านนับเป็นคำ/ประโยค แบบอื่นนับเป็นข้อ */
+function xcCount(x) {
+  const k = xcKinds(x);
+  if (!k.some(v => v.indexOf('read_') === 0)) return `${x.count} ข้อ`;
+  const w = k.includes('read_word') ? x.words : 0, s = k.includes('read_sentence') ? x.sents : 0;
+  return w && s ? `คำศัพท์ ${w} คำ · ประโยค ${s} ประโยค` : w ? `${w} คำ` : `${s} ประโยค`;
+}
+/** คำอธิบาย: ข้อความของครูก่อน ถ้าไม่มีใช้คำอธิบายมาตรฐานตามชนิดในชุด */
+function xcDesc(x) {
+  const own = xsName(x.desc), k = xcKinds(x);
+  let body = own ? `<p>${esc(own)}</p>`
+    : k.length === 1 ? `<p>${esc(XC_TYPES[k[0]].desc)}</p>`
+    : k.length ? `<ul>${k.map(v => `<li><b>${esc(XC_TYPES[v].label.split(' – ')[1])}:</b> ${esc(XC_TYPES[v].desc)}</li>`).join('')}</ul>` : '';
+  if (x.random) body += `<p>${XC_RANDOM}</p>`;
+  return body ? `<div class="xc-desc"><b>คำอธิบาย:</b>${body}</div>` : '';
+}
+function xcCard(x, tag) {
+  const k = xcKinds(x), st = XC_ST[x.status] || XC_ST.notdone;
+  const title = xsName(x.title) || (x.random ? 'อ่านออกเสียงทบทวนบทเรียน' : k.length === 1 ? XC_TYPES[k[0]].title : 'แบบฝึกหัดแบบผสม');
+  const full = x.limit && x.attempts >= x.limit;
+  const label = x.status === 'doing' ? 'ทำต่อ' : full ? 'ดูรายละเอียด' : x.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำแบบฝึกหัด';
+  const act = x.lock ? `<div class="xs-act"><span class="chip warn xc-lock">🔒 ${esc(x.lock)}</span></div>` : x.hide ? ''
+    : `<div class="xs-act"><button class="btn${x.cur === false ? ' sec' : ''}" ${x.open}>${ic('edit')} ${label}</button>${x.last ? `<button class="btn sec" data-act="xsSee" data-id="${esc(x.last)}">${ic('check')} ดูผลล่าสุด</button>` : ''}</div>`;
+  return `<${tag} class="card xscard xw-row${x.cur ? ' cur' : ''}">
+    <div class="xw-top"><b class="xw-range">แบบฝึกหัดที่ ${x.no}</b><span class="chip ${st[0]}">${st[1]}</span></div>
+    <h3 class="hanzi">${esc(title)}</h3>
+    <div class="xc-types">${k.map(v => `<span class="chip xc-type"><span aria-hidden="true">${XC_TYPES[v].icon}</span> ${esc(XC_TYPES[v].label)}</span>`).join('')}</div>
+    ${xcDesc(x)}
+    <ul class="xc-info"><li>จำนวน <b>${xcCount(x)}</b>${x.range ? ` <span class="muted">(${x.range})</span>` : ''}</li><li>คะแนนเต็ม <b>${x.max}</b> คะแนน</li><li>เวลา <b>${x.time}</b></li></ul>
+    <div class="ex-nums"><span>ล่าสุด <b>${pctTxt(x.latest)}</b></span><span>สูงสุด <b>${pctTxt(x.best)}</b></span><span>ทำแล้ว <b>${x.attempts}${x.limit ? ' / ' + x.limit : ''}</b> ครั้ง</span></div>
+    ${act}</${tag}>`;
+}
+const xcRange = (from, count) => !count ? '' : count === 1 ? `ข้อ ${from}` : `ข้อ ${from}–${from + count - 1}`;
+
+/* ---------- แท็บแบบฝึกหัดของหน้าบทเรียน: รายการเดียวต่อเนื่องตามลำดับที่ครูจัด ไม่จัดกลุ่มตามประเภท ---------- */
 /** ข้อความที่แสดงให้นักเรียน: ตัด "ทดสอบท้ายบท (ที่ n)" ออกเฉพาะตอนแสดงผล (ข้อมูลในชีตไม่ถูกแก้) */
 function xsName(t) {
   return String(t == null ? '' : t).replace(/(แบบ)?ทดสอบท้ายบท(เรียน)?(\s*ที่)?\s*[0-9๐-๙]*/g, '').replace(/^[\s:·|\-–—]+|[\s:·|\-–—]+$/g, '');
@@ -5572,18 +5631,18 @@ function xsExercisesPanel(d) {
   const items = [];
   let n = 0;
   (d.activity.sets || []).forEach(s => {
-    items.push({ status: s.status, attempts: s.attempts, latest: s.latest, best: s.best, title: xsName(s.title), desc: xsName(s.description),
+    items.push({ status: s.status, attempts: s.attempts, latest: s.latest, best: s.best, title: s.title, desc: s.description, kinds: s.kinds, words: s.words, sents: s.sents,
       from: n + 1, count: s.count, max: s.maxScore, limit: s.attemptLimit || 0, time: s.timeLimitMin ? s.timeLimitMin + ' นาที' : 'ไม่จำกัด', last: s.lastAttemptId,
       open: `data-act="xsOpen" data-id="${esc(s.setId)}"` });
     n += s.count;
   });
-  const nv = d.vocabulary.length, ns = d.sentences.length;
-  [['vocab', nv], ['sentence', ns], ['test', nv + ns]].forEach(([type, count]) => {
-    if (!count) return;
-    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, rand = type === 'test';
+  const nv = d.vocabulary.length, ns = d.sentences.length, tn = d.activity.testN || { words: 3, sents: 2 };
+  [['vocab', nv, 0], ['sentence', 0, ns], ['test', Math.min(tn.words, nv), Math.min(tn.sents, ns)]].forEach(([type, words, sents]) => {
+    if (!words && !sents) return;
+    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, rand = type === 'test', count = words + sents;
     if (!rand) XW_OFF[lid + '|' + type] = n;
-    items.push({ status: r.status, attempts: r.attempts, latest: r.latest, best: r.best, title: '', desc: rand ? 'ระบบสุ่มข้อจากบทเรียนนี้ ทำได้ข้อละ 1 ครั้ง' : '',
-      from: rand ? 0 : n + 1, count: rand ? 0 : count, max: 100, time: 'ไม่จำกัด', last: '',
+    items.push({ status: r.status, attempts: r.attempts, latest: r.latest, best: r.best, title: '', desc: '', random: rand, kinds: [words ? 'read_word' : '', sents ? 'read_sentence' : ''].filter(Boolean), words, sents,
+      from: rand ? 0 : n + 1, count, max: 100, time: 'ไม่จำกัด', last: '',
       open: `data-act="startEx" data-type="${type}" data-id="${esc(lid)}"` });
     if (!rand) n += count;
   });
@@ -5591,26 +5650,17 @@ function xsExercisesPanel(d) {
   let cur = items.findIndex(x => x.status === 'doing');
   if (cur < 0) cur = items.findIndex(x => x.status === 'notdone');
   const done = items.filter(x => x.status === 'passed' || x.status === 'retry').length;
-  const range = x => !x.count ? 'ข้อสุ่ม' : x.count === 1 ? `ข้อ ${x.from}` : `ข้อ ${x.from}–${x.from + x.count - 1}`;
+  const range = x => (x.random ? '' : xcRange(x.from, x.count));
   const main = gate.locked
     ? `<div class="notice warn small mt">🔒 ต้องดูวิดีโอให้จบและตอบคำถามถูกครบก่อน${gate.pending.length ? `: ${esc(gate.pending.map(x => x.title).join(', '))}` : ''}</div><button class="btn sec sm" data-act="goVideos">${ic('play')} ไปดูวิดีโอ</button>`
     : cur < 0 ? '<div class="notice small mt">ทำแบบฝึกหัดของบทนี้ครบแล้ว เลือกข้อด้านล่างเพื่อทำอีกครั้ง</div>'
-    : `<div class="mt"><button class="btn lg xw-start" ${items[cur].open}>${ic('play')} ${items[cur].status === 'doing' ? 'ทำต่อ' : done ? 'ทำข้อต่อไป' : 'เริ่มทำแบบฝึกหัด'}${items[cur].count ? ` (${range(items[cur])})` : ''}</button></div>`;
+    : `<div class="mt"><button class="btn lg xw-start" ${items[cur].open}>${ic('play')} ${items[cur].status === 'doing' ? 'ทำต่อ' : done ? 'ทำข้อต่อไป' : 'เริ่มทำแบบฝึกหัด'}${` (แบบฝึกหัดที่ ${cur + 1})`}</button></div>`;
   return `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2></div>
     <div class="card xw-head"><div class="hanzi xw-lesson"><b>${esc(xsName(L.title))}</b>${xsName(L.titleTh) ? ' · ' + esc(xsName(L.titleTh)) : ''}</div>
       <p class="small muted"><b>คำชี้แจง:</b> ทำแบบฝึกหัดตามลำดับข้อ อ่านโจทย์แล้วตอบในพื้นที่ของแต่ละข้อ เมื่อตอบเสร็จให้กดส่งคำตอบเพื่อดูคะแนน แล้วทำข้อต่อไป</p>
       <div class="row between small"><span>ทำแล้ว ${done} / ${items.length} แบบฝึกหัด</span></div>
       <div class="progress"><i style="width:${done / items.length * 100}%"></i></div>${main}</div>
-    <ol class="xw-list">${items.map((x, i) => {
-      const st = XS_ST[x.status] || XS_ST.notdone;
-      return `<li class="card xscard xw-row${i === cur && !gate.locked ? ' cur' : ''}">
-        <div class="xw-top"><b class="xw-range">${range(x)}</b><span class="chip ${st[0]}">${st[1]}</span></div>
-        ${x.title ? `<h3>${esc(x.title)}</h3>` : ''}
-        ${x.desc ? `<p class="small muted xs-desc">${esc(x.desc)}</p>` : ''}
-        <div class="ex-nums"><span>คะแนนเต็ม <b>${x.max}</b></span><span>เวลา <b>${x.time}</b></span><span>ล่าสุด <b>${pctTxt(x.latest)}</b></span><span>สูงสุด <b>${pctTxt(x.best)}</b></span><span>ทำแล้ว <b>${x.attempts}${x.limit ? ' / ' + x.limit : ''}</b> ครั้ง</span></div>
-        ${gate.locked ? '' : `<div class="xs-act"><button class="btn${i === cur ? '' : ' sec'}" ${x.open}>${ic('edit')} ${x.status === 'doing' ? 'ทำต่อ' : x.limit && x.attempts >= x.limit ? 'ดูรายละเอียด' : x.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>${x.last ? `<button class="btn sec" data-act="xsSee" data-id="${esc(x.last)}">${ic('check')} ดูผลล่าสุด</button>` : ''}</div>`}
-      </li>`;
-    }).join('')}</ol>`;
+    <ol class="xw-list">${items.map((x, i) => xcCard(Object.assign(x, { no: i + 1, range: range(x), cur: i === cur && !gate.locked, hide: gate.locked }), 'li')).join('')}</ol>`;
 }
 ACTIONS.xsOpen = el => go('exset-start', { setId: el.dataset.id });
 ACTIONS.xsSee = el => go('exset-result', { attemptId: el.dataset.id });
@@ -6242,7 +6292,7 @@ function txDrawEditor() {
           <span class="muted small">LessonID: <code>${esc(L ? L.lessonId : e.lessonId)}</code></span></div>
         <div><label for="txTitle">ชื่อแบบฝึกหัด</label><input id="txTitle" value="${esc(e.title)}" maxlength="150" placeholder="เช่น ฝึกคำศัพท์บทที่ 1"></div>
         <div><label for="txHsk">ระดับ HSK</label><select id="txHsk"><option value="">ตามบทเรียน</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${String(e.hsk) === String(n) ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div></div>
-      <label for="txDesc">รายละเอียดแบบฝึกหัด (ไม่บังคับ)</label><textarea id="txDesc" maxlength="500" rows="2" placeholder="แบบฝึกหัดนี้ฝึกเรื่องอะไร">${esc(e.description)}</textarea>
+      <label for="txDesc">คำอธิบายลักษณะแบบฝึกหัด (แสดงใต้ชื่อในหน้านักเรียน)</label><textarea id="txDesc" maxlength="500" rows="2" placeholder="เว้นว่าง = ใช้คำอธิบายมาตรฐานตามประเภทแบบฝึกหัด">${esc(e.description)}</textarea>
       <label for="txInstructions">คำชี้แจง (นักเรียนอ่านก่อนกดเริ่มทำ พิมพ์ได้ทั้งไทย จีน อังกฤษ และขึ้นบรรทัดใหม่ได้)</label><textarea id="txInstructions" maxlength="2000" rows="4" placeholder="เช่น 请选择正确答案。เลือกคำตอบที่ถูกต้องเพียงข้อเดียว">${esc(e.instructions)}</textarea>
       <div class="field-row">
         <div><label for="txCount">จำนวนข้อที่ให้ทำ (0 = ทุกข้อ)</label><input id="txCount" type="number" min="0" max="40" value="${esc(e.questionCount)}"></div>
@@ -7369,7 +7419,7 @@ function rdDrawEditor() {
         <div><label for="rdTitle">ชื่อแบบฝึก</label><input id="rdTitle" maxlength="150" value="${esc(e.title)}" placeholder="เช่น ฝึกอ่านคำศัพท์เรื่องอากาศ"></div>
         <div><label for="rdHsk">ระดับ HSK</label><select id="rdHsk"><option value="">ตามบทเรียน</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${String(e.hsk) === String(n) ? 'selected' : ''}>HSK ${n}</option>`).join('')}</select></div>
         <div><label for="rdDiff">ระดับความยาก</label><select id="rdDiff">${Object.entries(RD_DIFF_TH).map(([k, v]) => `<option value="${k}" ${c.difficulty === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
-      <label for="rdDesc">คำอธิบาย (แสดงบนการ์ดแบบฝึก)</label><textarea id="rdDesc" rows="2" maxlength="500">${esc(e.description)}</textarea>
+      <label for="rdDesc">คำอธิบายลักษณะแบบฝึกหัด (แสดงใต้ชื่อในหน้านักเรียน)</label><textarea id="rdDesc" rows="2" maxlength="500" placeholder="เว้นว่าง = ใช้คำอธิบายมาตรฐานตามประเภท">${esc(e.description)}</textarea>
       <label for="rdHow">คำชี้แจง (นักเรียนอ่านก่อนเริ่ม)</label><textarea id="rdHow" rows="3" maxlength="2000" placeholder="ฟังเสียงต้นแบบ กดบันทึกเสียง อ่านให้ชัดเจน แล้วกดส่งตรวจ">${esc(e.instructions)}</textarea>
       <div class="field-row">${num('rdWordCount', 'จำนวนคำที่ให้ฝึก (0 = ทุกคำ)', c.wordCount, 0, 40)}${num('rdSentCount', 'จำนวนประโยคที่ให้ฝึก (0 = ทุกประโยค)', c.sentCount, 0, 40)}${num('rdWordPts', 'คะแนนต่อคำ', c.wordPoints, 0.5, 100, 0.5)}${num('rdSentPts', 'คะแนนต่อประโยค', c.sentPoints, 0.5, 100, 0.5)}</div>
       <div class="field-row"><div><label for="rdRetries">อ่านใหม่ได้ (ต่อข้อ หลังครั้งแรก)</label><select id="rdRetries">${[-1, 0, 1, 2, 3, 5, 10].concat([-1, 0, 1, 2, 3, 5, 10].includes(c.retries) ? [] : [c.retries]).map(v => `<option value="${v}" ${c.retries === v ? 'selected' : ''}>${v < 0 ? 'ไม่จำกัด' : v + ' ครั้ง'}</option>`).join('')}</select></div>
