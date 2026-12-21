@@ -597,6 +597,23 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .txpv{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}
 .txpv-h{font-weight:700;background:var(--grad);color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .txbar{gap:8px;flex-wrap:wrap;align-items:center}.txbar .btn{min-height:44px}
+/* AI Auto Quiz Generator */
+.aqsteps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 12px;flex-wrap:wrap}
+.aqsteps li{flex:1 1 140px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#f6ecea;color:var(--muted);font-size:.9rem;min-width:0}
+.aqsteps li b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e9d6d2;color:#7a4a44}
+.aqsteps li.on{background:var(--grad);color:#fff}.aqsteps li.on b{background:#fff;color:var(--g-dark)}
+.aqsteps li.done{background:var(--ok-bg);color:#1B5E20}.aqsteps li.done b{background:#2e7d32;color:#fff}
+.aqdrop{border:2px dashed #e8bdb5;border-radius:14px;padding:16px;text-align:center;background:#fffaf9}
+.aqfiles{list-style:none;padding:0;margin:0}.aqfiles li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.aqfn{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.bad-t{color:var(--bad)}
+.aqkind{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;flex-wrap:wrap}
+.aqkind.on{border-color:var(--g);background:#fff7f5}.aqkind input[type=number]{width:80px}
+.aqquick{gap:8px;flex-wrap:wrap;align-items:center}.aqmode{gap:14px;flex-wrap:wrap}
+.aqprog .progress{margin:14px 0}.aqprog .progress>i{transition:width .3s}
+.aqnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f2f7fd;border:1px solid #cfe0f3}
+.aqbar .aqsteps{margin-bottom:10px}
+@media (max-width:560px){.aqsteps li{flex:1 1 100%}.aqkind{align-items:flex-start}}
+
 .xs-pv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
 @media (max-width:900px){.txb{grid-template-columns:minmax(0,1fr)}.txpv{position:static;max-height:none;overflow:visible}}
 @media (max-width:620px){.txrow{flex-wrap:wrap}.txpick{flex:1 1 calc(100% - 50px)}.txtools{width:100%;justify-content:flex-end}.txkinds{grid-template-columns:repeat(2,minmax(0,1fr))}.txbar .btn{flex:1 1 100%}.txbar .grow{display:none}}
@@ -781,7 +798,7 @@ const NAV = {
   student: [['home', 'หน้าแรก', 'home'], ['lessons', 'บทเรียน', 'book'], ['vocab', 'คำศัพท์', 'vocab'], ['exercises', 'แบบฝึกหัด', 'clip'], ['history', 'ประวัติและคะแนน', 'award']],
   teacher: [['t-dash', 'ภาพรวม', 'layout'], ['t-students', 'นักเรียน', 'users'], ['t-report', 'รายงานผล', 'file'], ['t-prepost', 'ผลสอบก่อน-หลัง', 'chart'], ['t-readrep', 'อ่านรายตัวอักษร', 'mic'], ['t-exercises', 'แบบฝึกหัด', 'clip'], ['t-lessons', 'จัดการบทเรียน', 'edit']]
 };
-const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 't-vreport': 't-lessons', 'lvideo': 'lessons', 'video': 'lessons', 'charread': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history', 'scores': 'history', 'rc-hist': 'history', 'exset-start': 'lessons', 'exset': 'lessons', 'exset-result': 'lessons', 'retry-done': 'lessons', 't-ex-edit': 't-exercises', 't-ex-results': 't-exercises' };
+const NAV_GROUP = { 't-lesson-edit': 't-lessons', 't-questions': 't-lessons', 't-videos': 't-lessons', 't-video-edit': 't-lessons', 't-vreport': 't-lessons', 'lvideo': 'lessons', 'video': 'lessons', 'charread': 'lessons', 'test': 'lessons', 'test-result': 'lessons', 'lesson': 'lessons', 'practice': 'lessons', 'result': 'lessons', 'home': 'home', 'history': 'history', 'scores': 'history', 'rc-hist': 'history', 'exset-start': 'lessons', 'exset': 'lessons', 'exset-result': 'lessons', 'retry-done': 'lessons', 't-ex-edit': 't-exercises', 't-ex-results': 't-exercises', 't-ex-ai': 't-exercises' };
 /* ภาพรวมของนักเรียน (หน้าแรก/บทเรียน/แบบฝึกหัด) เก็บชั่วคราวเพื่อไม่ต้องโหลดซ้ำเมื่อสลับหมวด; ล้างทุกครั้งที่เข้าหน้าที่ทำให้ข้อมูลเปลี่ยน */
 const SO = { data: null, at: 0, vocab: null, vat: 0 };
 const SO_STALE_VIEWS = ['practice', 'result', 'test', 'test-result', 'video', 'charread', 'lesson', 'exset', 'exset-result'];
@@ -5992,10 +6009,11 @@ function txDrawList() {
     }).join('');
     return `<div class="card xw-head mt"><div class="row between"><div class="hanzi xw-lesson"><b>บทที่ ${l.order}: ${esc(l.title)}</b>${l.titleTh ? ' · ' + esc(l.titleTh) : ''}</div>${l.status === 'published' ? '' : '<span class="chip grey">บทเรียนฉบับร่าง</span>'}</div>
         <p class="small muted">LessonID: <code>${esc(l.lessonId)}</code> · นักเรียนเห็นแบบฝึกหัดที่เผยแพร่ เรียงตามลำดับนี้</p>
-        <button class="btn" data-act="txNew" data-lesson="${esc(l.lessonId)}">${ic('plus')} เพิ่มแบบฝึกหัดใหม่</button></div>
+        <div class="row"><button class="btn" data-act="txNew" data-lesson="${esc(l.lessonId)}">${ic('plus')} เพิ่มแบบฝึกหัดใหม่</button><button class="btn sec" data-act="aqOpen" data-lesson="${esc(l.lessonId)}">🤖 สร้างข้อสอบด้วย AI</button></div></div>
       ${cards ? `<ol class="xw-list">${cards}</ol>` : `<div class="card center muted mt">${sets.length ? 'ไม่พบแบบฝึกหัดตามตัวกรอง' : 'บทนี้ยังไม่มีแบบฝึกหัด'}</div>`}`;
   };
   el.innerHTML = `<div class="section-title"><h2>${ic('clip')} แบบฝึกหัด</h2><div class="grow"></div>
+      <button class="btn" data-act="aqOpen">🤖 AI Auto Quiz Generator – สร้างข้อสอบด้วย AI</button>
       <button class="btn sec" data-act="txResults">${ic('chart')} คะแนนของนักเรียนทั้งหมด</button></div>
     <div class="card"><label for="txLesson">เลือกบทเรียน</label>
       <select id="txLesson">${d.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === TX.lesson ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}<option value="" ${TX.lesson === '' ? 'selected' : ''}>ทุกบทเรียน</option></select>
@@ -6084,7 +6102,7 @@ function txIsBlank(q) {
 function txPayload(e, status) {
   const qs = e.questions.slice();
   while (qs.length && txIsBlank(qs[qs.length - 1])) qs.pop();
-  return Object.assign({}, e, { status, type: qs[0] ? qs[0].kind : (e.type === 'mixed' ? 'mcq' : e.type), questions: qs });
+  return Object.assign({}, e, { status, type: qs[0] ? qs[0].kind : (e.type === 'mixed' ? 'mcq' : e.type), questions: qs, ai: undefined });
 }
 
 VIEWS['t-ex-edit'] = async (el, p, live) => {
@@ -6190,7 +6208,7 @@ function txActionsHtml(e) {
   return `<div class="row txbar">
     <button class="btn sec" data-act="txPreview">${ic('eye')} ทดลองทำแบบนักเรียน (Preview)</button><div class="grow"></div>
     ${pub ? `<button class="btn sec" data-act="txSave" data-st="draft">ยกเลิกการเผยแพร่</button><button class="btn lg" data-act="txSave" data-st="published">${ic('check')} บันทึก (เผยแพร่อยู่)</button>`
-    : `<button class="btn sec" data-act="txSave" data-st="draft">${ic('check')} บันทึกแบบร่าง</button><button class="btn lg" data-act="txSave" data-st="published">🚀 เผยแพร่</button>`}</div>`;
+    : `<button class="btn sec" data-act="txSave" data-st="draft">${ic('check')} บันทึกแบบร่าง</button><button class="btn lg" data-act="txSave" data-st="published">${e.ai ? '✅ ยืนยันและเผยแพร่' : '🚀 เผยแพร่'}</button>`}</div>`;
 }
 function txDrawEditor() {
   const el = $('#app'), e = TX.e, y = window.scrollY, qs = e.questions;
@@ -6199,6 +6217,7 @@ function txDrawEditor() {
   el.innerHTML = `<div class="row between"><button class="btn sec sm" data-act="txBack">${ic('left')} กลับ</button>
       <span class="chip ${e.status === 'published' ? 'ok' : 'grey'}">${e.status === 'published' ? 'เผยแพร่อยู่' : e.setId ? 'แบบร่าง' : 'ยังไม่ได้บันทึก'}</span></div>
     <div class="section-title"><h2>${e.setId ? 'แก้ไขแบบฝึกหัด' : 'สร้างแบบฝึกหัดใหม่'}</h2></div>
+    ${aqBar(e)}
     ${txActionsHtml(e)}
     <details class="card mt" id="txSettings" ${!e.setId || e.open ? 'open' : ''}><summary><b>ตั้งค่าแบบฝึกหัด</b> <span class="muted small">${esc(xsLessonName(e.lessonId))}</span></summary>
       <div class="field-row mt">
@@ -6226,7 +6245,7 @@ function txDrawEditor() {
       <div class="txkinds">${TX_KINDS.map(([k, t, icon]) => `<button type="button" class="btn sec" data-act="txQAdd" data-kind="${k}"><span aria-hidden="true">${icon}</span> ${t}</button>`).join('')}</div></div>
     ${txConfigHtml()}
     ${q ? `<div class="txb mt">
-      <section class="card txform" aria-label="กรอกข้อมูลข้อสอบ"><h3>✏️ กรอกข้อมูล · ข้อ ${TX.sel + 1} (${XS_TYPE_TH[q.kind]})</h3>${txQHtml(q, TX.sel)}</section>
+      <section class="card txform" aria-label="กรอกข้อมูลข้อสอบ"><h3>✏️ กรอกข้อมูล · ข้อ ${TX.sel + 1} (${XS_TYPE_TH[q.kind]})</h3>${txQHtml(q, TX.sel)}${aqQNote(q, TX.sel)}</section>
       <section class="txpv" aria-label="ตัวอย่างที่นักเรียนเห็น"><div class="txpv-h">👀 ตัวอย่างที่นักเรียนเห็น · ข้อ ${TX.sel + 1}/${qs.length}</div>
         <div class="card xs-card" id="txPvBox" inert></div>
         <div class="keybox small mt">เฉลย (นักเรียนไม่เห็น): <b class="hanzi" id="txKey"></b></div>
@@ -6400,6 +6419,10 @@ ACTIONS.txSave = async el => {
   txSync();
   const e = TX.e, status = el.dataset.st === 'published' ? 'published' : 'draft';
   if (!e.title.trim()) { e.open = true; txDrawEditor(); toast('กรุณากรอกชื่อแบบฝึกหัด', 'warn'); $('#txTitle').focus(); return; }
+  if (e.ai && !e.ai.confirmed && status === 'published') {
+    if (!(await confirmBox('ยืนยันก่อนเผยแพร่ข้อสอบที่ AI สร้าง', 'ข้อสอบชุดนี้สร้างด้วย AI ซึ่งอาจผิดพลาดได้ ครูได้ตรวจโจทย์ ตัวเลือก เฉลย และคำอธิบายของทุกข้อแล้วใช่หรือไม่? เมื่อเผยแพร่ นักเรียนจะเห็นทันที', 'ตรวจแล้ว เผยแพร่'))) return;
+    e.ai.confirmed = true;
+  }
   if (e.status === 'published' && status === 'draft' && !(await confirmBox('ยกเลิกการเผยแพร่', 'บันทึกและซ่อนแบบฝึกหัดนี้จากนักเรียน? (คะแนนเดิมยังคงอยู่)', 'ยกเลิกการเผยแพร่'))) return;
   TX.saving = true; $$('[data-act=txSave]').forEach(b => { b.disabled = true; });
   try {
@@ -6407,6 +6430,7 @@ ACTIONS.txSave = async el => {
     const fresh = await callA('exGetSet', [r.setId], { silent: true });   // รับรหัสข้อที่เซิร์ฟเวอร์ออกให้ บันทึกครั้งต่อไปจะเป็นการแก้ไข
     const open = e.open;
     TX.e = Object.assign(txFromSet(fresh), { open: false });
+    if (e.ai) { TX.e.ai = e.ai; if (fresh.questions.length === e.questions.length) TX.e.questions.forEach((q, k) => { ['evidence', 'script'].forEach(f => { if (e.questions[k][f]) q[f] = e.questions[k][f]; }); }); }
     if (!e.setId) TX.e.open = !!open;
     TX.lesson = e.lessonId;
     TX.d = await callA('exTeacherList', [], { silent: true });
@@ -6423,6 +6447,622 @@ ACTIONS.txPreview = async () => {
   S.params.keep = true;
   go('exset-start', { preview: payload });
 };
+
+
+/* =====================================================================
+   ครู: AI สร้างข้อสอบอัตโนมัติ (AI Auto Quiz Generator) — 4 ขั้นตอน
+   1 นำเข้าเนื้อหา  2 กำหนดรูปแบบและจำนวน  3 AI วิเคราะห์และสร้าง  4 ตรวจสอบ แก้ไข บันทึก (ใช้ตัวสร้างโจทย์เดิม)
+   - ไฟล์ถูกอ่านในเบราว์เซอร์ ไม่อัปโหลดเก็บ (รูป/PDF สแกนส่งให้ AI อ่านข้อความชั่วคราวเท่านั้น)
+   - ข้อสอบที่ได้เป็นแบบร่างในตัวสร้างโจทย์เดิม บันทึกผ่าน exSaveSet เดิม (ไม่มีฐานข้อมูลข้อสอบแยก) และไม่เผยแพร่เอง
+   ===================================================================== */
+const AQ_KIND_ORDER = ['mcq', 'fill', 'tf', 'match', 'listen', 'order'];
+const AQ_KIND_TH = { mcq: 'ปรนัย 4 ตัวเลือก', fill: 'เติมคำในช่องว่าง', tf: 'ถูก / ผิด', match: 'จับคู่', listen: 'ฟังแล้วตอบ (AI เขียนบทพูดให้อัดเสียง)', order: 'เรียงคำเป็นประโยค' };
+const AQ_KIND_ICON = { mcq: '🔘', fill: '✏️', tf: '✔️', match: '🔗', listen: '🎧', order: '🧩' };
+const AQ_EXT = { pdf: 'pdf', doc: 'doc', docx: 'docx', txt: 'txt', ppt: 'ppt', pptx: 'pptx', jpg: 'img', jpeg: 'img', png: 'img' };
+const AQ_ACCEPT = '.pdf,.doc,.docx,.txt,.ppt,.pptx,.jpg,.jpeg,.png';
+const AQ_LIM = { fileBytes: 8 * 1024 * 1024, files: 10, images: 12, chars: 60000, chunk: 10000, perCall: 8, maxQ: 40, pdfPages: 80, pdfScans: 8 };
+const AQ_LANG_TH = { zh: 'จีนล้วน (โจทย์และตัวเลือกเป็นภาษาจีน)', zh_th: 'จีน + คำแปลไทยของโจทย์', th_q: 'โจทย์ไทย ตัวเลือกเป็นภาษาจีน', mixed: 'ผสม (ให้ AI เลือกที่เหมาะกับแต่ละประเภท)' };
+const AQ_DIFF_TH = { easy: 'ง่าย (จำคำ/ประโยคตรง ๆ)', medium: 'ปานกลาง (เข้าใจประโยค ใช้คำในบริบท)', hard: 'ยาก (เชื่อมหลายประโยค ไวยากรณ์ละเอียด)' };
+const AQ_TOKEN_RE = /⟦[^⟧]*⟧/g;
+const aq0 = () => ({
+  step: 1, tab: 'file', files: [], text: '', ocr: [], reading: false, busy: false, cancel: false, ai: null, nid: 1,
+  cfg: { total: 10, kinds: { mcq: { on: true, n: 10 }, fill: { on: false, n: 0 }, tf: { on: false, n: 0 }, match: { on: false, n: 0 }, listen: { on: false, n: 0 }, order: { on: false, n: 0 } },
+    difficulty: 'medium', hsk: '2', hskCustom: '', lang: 'zh_th', scoreMode: 'each', ptsEach: 1, totalScore: 100, ptsKind: { mcq: 1, fill: 1, tf: 1, match: 2, listen: 2, order: 2 }, saveLessonId: '', title: '' },
+  prog: { done: 0, total: 0, msg: '' }, out: [], res: null, err: null
+});
+let AQ = aq0();
+
+const aqName = k => ({ mcq: 'ปรนัย', fill: 'เติมคำ', tf: 'ถูก / ผิด', match: 'จับคู่', listen: 'ฟังแล้วตอบ', order: 'เรียงประโยค' }[k] || k);
+const aqNorm = s => String(s || '').toLowerCase().replace(/[\s\u3000.,!?;:'"“”‘’。，！？、；：()（）\[\]【】《》…—\-_·|/\\]/g, '');
+const aqClean = s => String(s || '').replace(AQ_TOKEN_RE, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const aqChars = () => aqClean(AQ.text).replace(/\s/g, '').length;
+const aqBadge = (st) => ({ wait: ['grey', 'รอ'], read: ['', 'กำลังอ่าน...'], ok: ['ok', 'อ่านแล้ว'], ocr: ['warn', 'รอ AI อ่านข้อความจากรูป'], err: ['bad', 'ผิดพลาด'], warn: ['warn', 'อ่านได้บางส่วน'] }[st] || ['grey', st]);
+
+VIEWS['t-ex-ai'] = async (el, p, live) => {
+  if (p.fresh) AQ = aq0();
+  const again = p.again; p.fresh = false; p.again = false;   // กลับจากตัวสร้างโจทย์แล้วไม่รีเซ็ตซ้ำ
+  if (p.lesson && !AQ.cfg.saveLessonId) AQ.cfg.saveLessonId = p.lesson;
+  const [list, st] = await Promise.all([TX.d ? Promise.resolve(TX.d) : callA('exTeacherList'), callA('getAiStatus', [], { silent: true, quiet: true }).catch(() => null)]);
+  if (!live()) return;
+  TX.d = list;
+  AQ.ai = st ? !!st.ai : null;
+  if (!AQ.cfg.saveLessonId || !list.lessons.some(l => l.lessonId === AQ.cfg.saveLessonId)) AQ.cfg.saveLessonId = (TX.lesson && list.lessons.some(l => l.lessonId === TX.lesson)) ? TX.lesson : (list.lessons[0] ? list.lessons[0].lessonId : '');
+  if (again) AQ.step = 2;
+  if (AQ.busy) AQ.busy = false;
+  aqDraw();
+};
+
+function aqSteps() {
+  const names = ['นำเข้าเนื้อหา', 'กำหนดรูปแบบและจำนวน', 'AI วิเคราะห์และสร้าง', 'ตรวจสอบ แก้ไข บันทึก'];
+  return `<ol class="aqsteps" aria-label="ขั้นตอน">${names.map((n, i) => `<li class="${AQ.step === i + 1 ? 'on' : AQ.step > i + 1 ? 'done' : ''}" ${AQ.step === i + 1 ? 'aria-current="step"' : ''}><b>${AQ.step > i + 1 ? '✓' : i + 1}</b><span>${n}</span></li>`).join('')}</ol>`;
+}
+function aqNoAi() {
+  if (AQ.ai !== false) return '';
+  return `<div class="notice mt"><b>ยังไม่ได้ตั้งค่า AI (Anthropic API key)</b> — ตัวสร้างข้อสอบอัตโนมัติและการอ่านข้อความจากรูป (OCR) ต้องใช้คีย์ ระบบจะไม่สร้างข้อสอบปลอมเมื่อไม่มี AI<br>
+    สิ่งที่ต้องตั้งค่า: เปิด “จัดการบทเรียน” → เลือกบทเรียน → “AI สร้างคำศัพท์” → ส่วน “ตัวเลือกเสริม: ยกระดับด้วยคีย์” แล้วบันทึก Anthropic API key (หรือใส่ที่ Apps Script → Project Settings → Script properties ชื่อ <code>ANTHROPIC_API_KEY</code>) · คีย์เก็บบนเซิร์ฟเวอร์เท่านั้น ไม่ถูกส่งมาที่หน้าเว็บ และค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน<br>
+    ระหว่างนี้ยังนำเข้า/แก้ไขเนื้อหาและตั้งค่าไว้ล่วงหน้าได้ หรือสร้างข้อสอบเองในตัวสร้างโจทย์ได้ตามปกติ</div>`;
+}
+function aqDraw() {
+  const el = $('#app'), y = window.scrollY;
+  if (!el || S.view !== 't-ex-ai') return;
+  el.innerHTML = `<div class="row between"><button class="btn sec sm" data-act="aqExit">${ic('left')} กลับไปหน้าแบบฝึกหัด</button><span class="chip grey">ยังไม่บันทึกอะไรจนกว่าครูกดบันทึก</span></div>
+    <div class="section-title"><h2>🤖 AI Auto Quiz Generator – สร้างข้อสอบด้วย AI</h2></div>
+    ${aqSteps()}${aqNoAi()}
+    <div id="aqBody">${AQ.step === 1 ? aqStep1() : AQ.step === 2 ? aqStep2() : aqStep3()}</div>`;
+  window.scrollTo(0, y);
+  if (AQ.step === 1) aqDrawCount();
+  if (AQ.step === 2) aqDrawSum();
+}
+ACTIONS.aqExit = async () => {
+  if ((AQ.text.trim() || AQ.out.length) && !(await confirmBox('ออกจากตัวสร้างข้อสอบ AI', 'เนื้อหาและการตั้งค่าที่นำเข้าไว้จะหายเมื่อออกจากหน้านี้ ต้องการออกหรือไม่?', 'ออก'))) return;
+  AQ.cancel = true; AQ = aq0();
+  go('t-exercises', {}, false);
+};
+
+/* ---------- ขั้นที่ 1: นำเข้าเนื้อหา ---------- */
+function aqStep1() {
+  const L = TX.d.lessons;
+  return `<div class="card"><div class="tabs" role="tablist"><button class="tab ${AQ.tab === 'file' ? 'on' : ''}" data-act="aqTab" data-t="file" role="tab">📎 อัปโหลดไฟล์</button><button class="tab ${AQ.tab === 'lesson' ? 'on' : ''}" data-act="aqTab" data-t="lesson" role="tab">📚 เลือกจากบทเรียนเดิม</button></div>
+    ${AQ.tab === 'file' ? `<div class="aqdrop" id="aqDrop"><p><b>ลากไฟล์มาวาง หรือเลือกไฟล์</b> (เลือกได้หลายไฟล์ สูงสุด ${AQ_LIM.files} ไฟล์ ไฟล์ละไม่เกิน ${AQ_LIM.fileBytes / 1048576} MB)</p>
+        <p class="small muted">รองรับ PDF · DOC · DOCX · TXT · PPT · PPTX · JPG · JPEG · PNG — ไฟล์ถูกอ่านในเบราว์เซอร์ของท่านและ<b>ไม่ถูกเก็บ</b> ไว้ในระบบ (รูปและ PDF สแกนจะส่งให้ AI อ่านข้อความชั่วคราวเท่านั้น)</p>
+        <label class="btn" for="aqFile">${ic('plus')} เลือกไฟล์</label><input type="file" id="aqFile" class="hidden" multiple accept="${AQ_ACCEPT}"></div>`
+    : `<label for="aqLessonSel">เลือกบทเรียนที่ต้องการใช้เนื้อหา (ชื่อบท คำอธิบาย คำศัพท์ ประโยค)</label>
+        <div class="row"><select id="aqLessonSel" class="grow">${L.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === AQ.cfg.saveLessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
+        <button class="btn" data-act="aqLessonGet">ดึงเนื้อหาบทเรียนนี้</button></div><p class="small muted">เนื้อหาจะถูกเพิ่มลงในกล่องข้อความด้านล่าง แก้ไขหรือเพิ่มเติมได้ก่อนสร้างข้อสอบ</p>`}
+    <div id="aqFiles">${aqFilesHtml()}</div></div>
+    <div class="card mt"><div class="row between"><label for="aqText" style="margin:0"><b>เนื้อหาที่จะใช้สร้างข้อสอบ</b> (แก้ไขได้ หรือวาง 汉字 พินอิน คำแปลไทย บทสนทนา บทอ่าน คำศัพท์ ไวยากรณ์ คำบรรยายภาพ)</label><span class="small muted" id="aqCount"></span></div>
+      <textarea id="aqText" rows="14" class="hanzi" placeholder="วางหรือพิมพ์เนื้อหาที่นี่ เช่น&#10;下雨了，我带雨伞去学校。&#10;雨伞 | yǔsǎn | ร่ม">${esc(AQ.text)}</textarea>
+      <p class="small muted">ระบบสร้างข้อสอบจาก “ข้อความในกล่องนี้” เท่านั้น ถ้าเนื้อหาไม่พอ AI จะไม่แต่งเพิ่ม · ใช้ได้สูงสุด ${AQ_LIM.chars.toLocaleString()} ตัวอักษร</p></div>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn lg" data-act="aqNext1" ${AQ.busy || AQ.reading ? 'disabled' : ''}>ถัดไป: กำหนดรูปแบบข้อสอบ →</button></div>`;
+}
+function aqFilesHtml() {
+  if (!AQ.files.length) return AQ.tab === 'file' ? '<p class="small muted mt">ยังไม่มีไฟล์</p>' : '';
+  return `<ul class="aqfiles mt">${AQ.files.map(f => { const [c, t] = aqBadge(f.st); return `<li><span class="aqfn">${f.kind === 'lesson' ? '📚' : f.kind === 'img' ? '🖼️' : '📄'} <b>${esc(f.name)}</b> <span class="small muted">${f.size ? fmtSize(f.size) : ''}</span></span>
+      <span class="chip ${c}">${t}</span><span class="small ${f.st === 'err' ? 'bad-t' : 'muted'}">${esc(f.msg || '')}</span>
+      <button class="btn sm danger" data-act="aqFileDel" data-id="${f.id}" aria-label="นำ ${esc(f.name)} ออก" ${f.st === 'read' ? 'disabled' : ''}>${ic('trash')}</button></li>`; }).join('')}</ul>
+    ${AQ.ocr.length ? `<div class="notice info small mt">มีรูป/หน้าสแกน ${AQ.ocr.length} ภาพที่ต้องให้ AI อ่านข้อความ (OCR) — จะทำให้เมื่อกด “ถัดไป” หรือกด <button class="btn sm sec" data-act="aqOcrNow" ${AQ.busy || AQ.ai === false ? 'disabled' : ''}>อ่านข้อความจากรูปตอนนี้</button></div>` : ''}`;
+}
+function aqDrawFiles() { const b = $('#aqFiles'); if (b) b.innerHTML = aqFilesHtml(); const n = $('[data-act=aqNext1]'); if (n) n.disabled = AQ.busy || AQ.reading; aqDrawCount(); }
+function aqDrawCount() {
+  const c = $('#aqCount'), t = $('#aqText'); if (!c) return;
+  if (t && t.value !== AQ.text) t.value = AQ.text;
+  const n = aqChars();
+  c.textContent = `${n.toLocaleString()} ตัวอักษร` + (n > AQ_LIM.chars ? ` · ใช้เฉพาะ ${AQ_LIM.chars.toLocaleString()} ตัวแรก` : '');
+  c.className = 'small ' + (n > AQ_LIM.chars ? 'bad-t' : 'muted');
+}
+ACTIONS.aqTab = el => { AQ.tab = el.dataset.t; aqDraw(); };
+document.addEventListener('input', ev => {
+  if (S.view !== 't-ex-ai') return;
+  if (ev.target.id === 'aqText') { AQ.text = ev.target.value; aqDrawCount(); }
+});
+document.addEventListener('change', ev => {
+  if (S.view !== 't-ex-ai') return;
+  const t = ev.target;
+  if (t.id === 'aqFile') { const fl = Array.from(t.files || []); t.value = ''; aqAddFiles(fl); }
+  else if (t.id === 'aqLessonSel') AQ.cfg.saveLessonId = t.value;
+  else if (t.dataset && t.dataset.aq) aqCfgInput(t, true);
+});
+document.addEventListener('input', ev => { if (S.view === 't-ex-ai' && ev.target.dataset && ev.target.dataset.aq) aqCfgInput(ev.target, false); });
+['dragover', 'drop'].forEach(n => document.addEventListener(n, ev => {
+  if (S.view !== 't-ex-ai' || !ev.target.closest || !ev.target.closest('#aqDrop')) return;
+  ev.preventDefault();
+  if (n === 'drop' && ev.dataTransfer) aqAddFiles(Array.from(ev.dataTransfer.files || []));
+}));
+
+/* ---------- อ่านไฟล์ในเบราว์เซอร์ ---------- */
+function aqInsert(f, content) {
+  const block = `【ไฟล์: ${f.name}】\n${content}`.trim();
+  AQ.text = (AQ.text.trim() ? AQ.text.replace(/\s+$/, '') + '\n\n' : '') + block;
+  f.blocks.push(block);
+  aqDrawCount();
+}
+async function aqAddFiles(list) {
+  if (AQ.reading) { toast('กำลังอ่านไฟล์ก่อนหน้า รอสักครู่', 'warn'); return; }
+  if (!list.length) return;
+  const fresh = [];
+  for (const file of list) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase(), kind = AQ_EXT[ext];
+    const f = { id: AQ.nid++, name: file.name, size: file.size, kind: kind || '', ext, file, st: 'wait', msg: '', blocks: [] };
+    if (!kind) { f.st = 'err'; f.msg = 'ชนิดไฟล์ไม่รองรับ (ใช้ PDF, DOC, DOCX, TXT, PPT, PPTX, JPG, PNG)'; }
+    else if (AQ.files.some(x => x.name === file.name && x.size === file.size && x.st !== 'err')) { toast(`“${file.name}” เพิ่มไว้แล้ว`, 'warn'); continue; }
+    else if (AQ.files.filter(x => x.st !== 'err').length + fresh.filter(x => x.st !== 'err').length >= AQ_LIM.files) { f.st = 'err'; f.msg = `เพิ่มได้ไม่เกิน ${AQ_LIM.files} ไฟล์`; }
+    else if (file.size > AQ_LIM.fileBytes) { f.st = 'err'; f.msg = `ไฟล์ใหญ่เกิน ${AQ_LIM.fileBytes / 1048576} MB`; }
+    else if (!file.size) { f.st = 'err'; f.msg = 'ไฟล์ว่างเปล่า'; }
+    fresh.push(f);
+  }
+  AQ.files.push(...fresh);
+  aqDrawFiles();
+  AQ.reading = true; aqDrawFiles();
+  try {
+    for (const f of fresh) {
+      if (f.st !== 'wait') continue;
+      f.st = 'read'; aqDrawFiles();
+      try { await aqReadFile(f); } catch (e) { f.st = 'err'; f.msg = e.message || 'อ่านไฟล์ไม่สำเร็จ'; f.hasOcr = 0; AQ.ocr = AQ.ocr.filter(o => o.fid !== f.id); }
+      aqDrawFiles();
+      if (S.view !== 't-ex-ai') return;
+    }
+  } finally { AQ.reading = false; if (S.view === 't-ex-ai') aqDrawFiles(); }
+}
+async function aqReadFile(f) {
+  const file = f.file, head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const is = (...b) => b.every((v, i) => head[i] === v), zip = is(0x50, 0x4B), ole = is(0xD0, 0xCF, 0x11, 0xE0);
+  let kind = f.kind;
+  if (kind === 'doc' && zip) kind = 'docx'; if (kind === 'ppt' && zip) kind = 'pptx';
+  const sigOk = { pdf: is(0x25, 0x50, 0x44, 0x46), docx: zip, pptx: zip, doc: ole, ppt: ole, img: is(0xFF, 0xD8, 0xFF) || is(0x89, 0x50, 0x4E, 0x47), txt: true }[kind];
+  if (!sigOk) throw new Error('ไฟล์เสียหายหรือชนิดไฟล์ไม่ตรงกับนามสกุล เปิดไฟล์ในโปรแกรมเดิมเพื่อตรวจสอบ หรือบันทึกใหม่แล้วลองอีกครั้ง');
+  let text = '', warn = '';
+  if (kind === 'txt') text = await aqReadTxt(file);
+  else if (kind === 'docx') {
+    const x = await officeXml(file, /^word\/document\.xml$/).catch(() => { throw new Error('เปิดไฟล์ Word ไม่ได้ (ไฟล์อาจเสียหายหรือมีรหัสผ่าน)'); });
+    if (!x.length) throw new Error('ไม่พบเนื้อหาในไฟล์ Word นี้');
+    text = officeParas(x[0].xml).join('\n');
+  } else if (kind === 'pptx') {
+    const xs = await officeXml(file, /^ppt\/slides\/slide\d+\.xml$/).catch(() => { throw new Error('เปิดไฟล์ PowerPoint ไม่ได้ (ไฟล์อาจเสียหายหรือมีรหัสผ่าน)'); });
+    if (!xs.length) throw new Error('ไม่พบสไลด์ในไฟล์นี้');
+    xs.sort((a, b) => parseInt(a.name.replace(/\D/g, ''), 10) - parseInt(b.name.replace(/\D/g, ''), 10));
+    text = xs.map((s, i) => { const p = officeParas(s.xml).join('\n'); return p ? `สไลด์ ${i + 1}:\n${p}` : ''; }).filter(Boolean).join('\n\n');
+  } else if (kind === 'doc') { text = aqLegacyDoc(await file.arrayBuffer()); warn = 'ไฟล์ .doc รุ่นเก่า อ่านข้อความแบบประมาณ อาจไม่ครบหรือมีอักษรแปลก — ตรวจในกล่องข้อความ หรือบันทึกเป็น .docx/PDF จะแม่นกว่า'; }
+  else if (kind === 'ppt') { text = aqLegacyPpt(await file.arrayBuffer()); warn = 'ไฟล์ .ppt รุ่นเก่า อ่านข้อความแบบประมาณ อาจไม่ครบ — ตรวจในกล่องข้อความ หรือบันทึกเป็น .pptx/PDF จะแม่นกว่า'; }
+  else if (kind === 'pdf') {
+    const r = await aqReadPdf(file);
+    text = r.text; warn = r.warn;
+    const tks = r.images.map((im, i) => aqQueueOcr(f, im, r.labels[i]));
+    if (tks.length) text += (text ? '\n\n' : '') + tks.join('\n');
+  } else if (kind === 'img') {
+    const blob = await aqPrepImage(file);
+    if (AQ.ocr.length + 1 > AQ_LIM.images) throw new Error(`รูปที่ต้องอ่านเกิน ${AQ_LIM.images} ภาพ`);
+    const tk = aqQueueOcr(f, blob, '');
+    text = tk;
+  }
+  text = text.replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim();
+  const real = text.replace(AQ_TOKEN_RE, '').replace(/\s/g, '').length;
+  if (!text || (!real && !f.hasOcr)) throw new Error(kind === 'doc' || kind === 'ppt' ? 'อ่านข้อความจากไฟล์รุ่นเก่านี้ไม่ได้ กรุณาบันทึกเป็น .docx / .pptx หรือ PDF แล้วอัปโหลดใหม่' : 'ไม่พบข้อความในไฟล์นี้');
+  if (real < 12 && !f.hasOcr) warn = (warn ? warn + ' · ' : '') + 'ข้อความน้อยมาก';
+  aqInsert(f, text);
+  f.st = f.hasOcr ? 'ocr' : warn ? 'warn' : 'ok';
+  f.msg = f.hasOcr ? (warn || `${real.toLocaleString()} ตัวอักษร + ${f.hasOcr} ภาพรอ OCR`) : (warn || `${real.toLocaleString()} ตัวอักษร`);
+}
+async function aqReadTxt(file) {
+  const buf = await file.arrayBuffer();
+  let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch (e) { try { t = new TextDecoder('gb18030').decode(buf); } catch (e2) { t = new TextDecoder().decode(buf); } }
+  t = t.replace(/^\uFEFF/, '');
+  if ((t.match(/[\u0000-\u0008\u000E-\u001F]/g) || []).length > Math.max(5, t.length * 0.02)) throw new Error('ไม่ใช่ไฟล์ข้อความ (พบข้อมูลไบนารี)');
+  return t;
+}
+function aqLegacyDoc(buf) {
+  const u8 = new Uint8Array(buf);
+  const pass = off => {
+    const runs = []; let cur = '';
+    for (let i = off; i + 1 < u8.length; i += 2) {
+      const c = u8[i] | (u8[i + 1] << 8);
+      const ok = c === 13 || c === 10 || c === 9 || (c >= 32 && c < 127) || (c >= 0x3000 && c <= 0x303F) || (c >= 0x3400 && c <= 0x9FFF) || (c >= 0xFF00 && c <= 0xFFEF) || (c >= 0x0E00 && c <= 0x0E7F) || (c >= 0xC0 && c <= 0x24F) || (c >= 0x2010 && c <= 0x203A);
+      if (ok) cur += String.fromCharCode(c); else { if (cur.length >= 4 && /[A-Za-z\u3400-\u9FFF\u0E00-\u0E7F]/.test(cur)) runs.push(cur); cur = ''; }
+    }
+    if (cur.length >= 4) runs.push(cur);
+    return runs.filter((r, i) => r !== runs[i - 1]).join('\n').replace(/\r/g, '\n');
+  };
+  const a = pass(0), b = pass(1);
+  return (a.length >= b.length ? a : b).replace(/\n{3,}/g, '\n\n');
+}
+function aqLegacyPpt(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), out = [];
+  for (let i = 0; i + 8 < u8.length; i++) {
+    const type = u8[i + 2] | (u8[i + 3] << 8);
+    if ((type !== 0x0FA0 && type !== 0x0FA8) || (u8[i] & 0x0F) !== 0) continue;
+    const len = dv.getUint32(i + 4, true);
+    if (len < 2 || len > 30000 || i + 8 + len > u8.length) continue;
+    const seg = u8.subarray(i + 8, i + 8 + len);
+    let s = type === 0x0FA0 ? new TextDecoder('utf-16le').decode(seg.subarray(0, len - (len % 2))) : new TextDecoder('latin1').decode(seg);
+    s = s.replace(/[\r\u000B]/g, '\n').replace(/[\u0000-\u0008\u000E-\u001F]/g, '').trim();
+    if (s.length >= 2 && !/[\uFFFD]/.test(s)) { out.push(s); i += 7 + len; }
+  }
+  return out.join('\n');
+}
+async function aqReadPdf(file) {
+  const lib = await loadPdfJs();
+  let pdf;
+  try { pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; }
+  catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'PDF นี้มีรหัสผ่าน เปิดรหัสผ่านก่อนอัปโหลด' : 'เปิด PDF ไม่ได้ (ไฟล์อาจเสียหาย)'); }
+  const n = Math.min(pdf.numPages, AQ_LIM.pdfPages), parts = [], images = [], labels = [], tokens = [];
+  let skipped = 0;
+  for (let p = 1; p <= n; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const t = tc.items.map(it => it.str + (it.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim();
+    if (t.replace(/\s/g, '').length >= 8) parts.push(t);
+    else if (images.length < AQ_LIM.pdfScans && AQ.ocr.length + images.length < AQ_LIM.images) {
+      const v1 = page.getViewport({ scale: 1 }), sc = Math.min(2.5, 1600 / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
+      const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      const task = page.render({ canvasContext: cx, viewport: vp });
+      await Promise.race([task.promise, new Promise((_, rej) => setTimeout(() => { try { task.cancel(); } catch (e) { /* ไม่เป็นไร */ } rej(new Error(`วาดหน้า ${p} ของ PDF ไม่สำเร็จ (หมดเวลา) ลองใหม่ หรือแปลงหน้านั้นเป็นรูป JPG แล้วอัปโหลด`)); }, 25000))]);
+      images.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82))); labels.push(`หน้า ${p}`);
+    } else skipped++;
+    page.cleanup();
+  }
+  try { await pdf.destroy(); } catch (e) { /* ไม่เป็นไร */ }
+  let warn = '';
+  if (pdf.numPages > n) warn += `อ่านเฉพาะ ${n} หน้าแรกจาก ${pdf.numPages} หน้า. `;
+  if (images.length) warn += `${images.length} หน้าเป็นภาพสแกน (ต้อง OCR). `;
+  if (skipped) warn += `ข้าม ${skipped} หน้าสแกนที่เกินขีดจำกัด (${AQ_LIM.pdfScans} หน้า/ไฟล์). `;
+  return { text: parts.join('\n\n'), images, labels, tokens, warn: warn.trim() };
+}
+async function aqPrepImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('เปิดรูปไม่ได้ (ไฟล์รูปอาจเสียหาย)')); i.src = url; });
+    const s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    let q = 0.85, b;
+    do { b = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); q -= 0.15; } while (b && b.size > 1500000 && q > 0.3);
+    if (!b) throw new Error('แปลงรูปไม่สำเร็จ');
+    return b;
+  } finally { URL.revokeObjectURL(url); }
+}
+function aqQueueOcr(f, blob, label) {
+  const token = `⟦รอ AI อ่านข้อความจากรูป #${f.id}${label ? ' ' + label : ''}⟧`;
+  AQ.ocr.push({ fid: f.id, token, blob, name: f.name });
+  f.hasOcr = (f.hasOcr || 0) + 1;
+  return token;
+}
+ACTIONS.aqFileDel = async el => {
+  const f = AQ.files.find(x => x.id === +el.dataset.id); if (!f) return;
+  let edited = false;
+  f.blocks.forEach(b => { const i = AQ.text.indexOf(b); if (i < 0) { edited = true; return; } AQ.text = (AQ.text.slice(0, i).replace(/\s+$/, '') + '\n\n' + AQ.text.slice(i + b.length).replace(/^\s+/, '')).trim(); });
+  AQ.ocr = AQ.ocr.filter(o => o.fid !== f.id);
+  AQ.files = AQ.files.filter(x => x !== f);
+  if (edited) toast('ข้อความจากไฟล์นี้ถูกแก้ไขในกล่องข้อความแล้ว จึงไม่ลบออกให้ — ลบส่วนนั้นเองได้ในกล่องข้อความ', 'warn', 6000);
+  aqDrawFiles();
+};
+ACTIONS.aqLessonGet = async () => {
+  const id = ($('#aqLessonSel') || {}).value; if (!id) return;
+  const r = await callA('aiQuizLesson', [{ lessonId: id }], { text: 'กำลังดึงเนื้อหาบทเรียน...' }).catch(() => null);
+  if (!r) return;
+  AQ.cfg.saveLessonId = id;
+  if (/^[1-4]$/.test(String(r.hsk))) { AQ.cfg.hsk = String(r.hsk); }
+  let f = AQ.files.find(x => x.kind === 'lesson' && x.lessonId === id);
+  if (f) { f.blocks.forEach(b => { AQ.text = AQ.text.replace(b, ''); }); f.blocks = []; }
+  else { f = { id: AQ.nid++, name: 'บทเรียน: ' + r.title, kind: 'lesson', lessonId: id, size: 0, blocks: [] }; AQ.files.push(f); }
+  const block = `【บทเรียน: ${r.title}】\n${r.text}`;
+  AQ.text = (AQ.text.trim() ? AQ.text.replace(/\s+$/, '') + '\n\n' : '') + block; f.blocks = [block];
+  f.st = r.vocabulary + r.sentences ? 'ok' : 'warn'; f.msg = `คำศัพท์ ${r.vocabulary} · ประโยค ${r.sentences}` + (r.vocabulary + r.sentences ? '' : ' (บทนี้ยังไม่มีเนื้อหา)');
+  aqDrawFiles();
+  toast(r.vocabulary + r.sentences ? 'ดึงเนื้อหาบทเรียนแล้ว แก้ไขในกล่องข้อความได้' : 'บทนี้ยังไม่มีคำศัพท์หรือประโยค', r.vocabulary + r.sentences ? 'ok' : 'warn');
+};
+
+/* ---------- OCR (AI อ่านข้อความจากรูป ผ่านเซิร์ฟเวอร์) ---------- */
+async function aqRunOcr() {
+  if (!AQ.ocr.length) return true;
+  if (AQ.ai === false) { toast('ยังไม่ได้ตั้งค่า AI จึงอ่านข้อความจากรูปไม่ได้ — ตั้งค่าคีย์ หรือพิมพ์/วางข้อความแทน แล้วลบรูปที่ค้างอยู่', 'err', 7000); return false; }
+  AQ.busy = true; aqDrawFiles();
+  let ok = true;
+  try {
+    const q = AQ.ocr.slice();
+    for (let i = 0; i < q.length; i += 4) {
+      const grp = q.slice(i, i + 4);
+      loading(true, `AI กำลังอ่านข้อความจากรูป ${Math.min(i + 4, q.length)}/${q.length}...`);
+      let r;
+      try { r = await callA('aiQuizOcr', [{ images: await Promise.all(grp.map(async o => ({ b64: await blobB64(o.blob) }))) }], { silent: true, quiet: true }); }
+      catch (e) { toast('อ่านข้อความจากรูปไม่สำเร็จ: ' + e.message, 'err', 7000); ok = false; break; }
+      finally { loading(false); }
+      grp.forEach((o, k) => {
+        const page = r.pages[k], f = AQ.files.find(x => x.id === o.fid), txt = page && page.text ? page.text.trim() : '';
+        AQ.text = AQ.text.split(o.token).join(txt);
+        if (f) { f.blocks = f.blocks.map(b => b.split(o.token).join(txt)); f.hasOcr--; if (!txt) { f.st = 'warn'; f.msg = 'AI อ่านข้อความจากรูป/หน้านี้ไม่ได้ (อาจไม่ชัด)'; } else if (f.hasOcr <= 0) { f.st = 'ok'; f.msg = 'อ่านข้อความจากรูปแล้ว (OCR) ตรวจความถูกต้องในกล่องข้อความ'; } }
+        AQ.ocr = AQ.ocr.filter(x => x !== o);
+      });
+    }
+  } finally { AQ.busy = false; if (S.view === 't-ex-ai') { aqDrawFiles(); } }
+  return ok;
+}
+ACTIONS.aqOcrNow = async () => { if (AQ.busy) return; if (await aqRunOcr()) toast('อ่านข้อความจากรูปเสร็จแล้ว ตรวจในกล่องข้อความ', 'ok'); };
+ACTIONS.aqNext1 = async () => {
+  if (AQ.busy || AQ.reading) return;
+  if (AQ.ocr.length && !(await aqRunOcr())) return;
+  if (S.view !== 't-ex-ai') return;
+  if (aqChars() < 30) { toast('เนื้อหาน้อยเกินไป (ต้องมีอย่างน้อย 30 ตัวอักษร) กรุณาอัปโหลดไฟล์ เลือกบทเรียน หรือวางข้อความเพิ่ม', 'warn', 5000); return; }
+  AQ.step = 2; aqDraw(); window.scrollTo(0, 0);
+};
+
+/* ---------- ขั้นที่ 2: รูปแบบและจำนวน ---------- */
+const aqPlan = () => AQ_KIND_ORDER.filter(k => AQ.cfg.kinds[k].on && AQ.cfg.kinds[k].n > 0).map(k => ({ kind: k, count: AQ.cfg.kinds[k].n }));
+function aqSpread(total, keys, weights) {
+  let w = keys.map(k => weights ? Math.max(0, weights[k] || 0) : 1), sw = w.reduce((x, y) => x + y, 0);
+  if (!sw) { w = keys.map(() => 1); sw = keys.length; }
+  const raw = w.map(x => total * x / sw), fl = raw.map(Math.floor);
+  let left = total - fl.reduce((x, y) => x + y, 0);
+  raw.map((r, i) => [r - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(pr => { if (left > 0) { fl[pr[1]]++; left--; } });
+  return fl;
+}
+function aqRedistribute(keepRatio) {
+  const c = AQ.cfg, on = AQ_KIND_ORDER.filter(k => c.kinds[k].on);
+  AQ_KIND_ORDER.forEach(k => { if (!c.kinds[k].on) c.kinds[k].n = 0; });
+  if (!on.length) return;
+  const cur = {}; on.forEach(k => { cur[k] = c.kinds[k].n; });
+  const sum = on.reduce((a, k) => a + cur[k], 0);
+  const fl = aqSpread(c.total, on, keepRatio && sum > 0 ? cur : null);
+  on.forEach((k, i) => { c.kinds[k].n = fl[i]; });
+}
+function aqStep2() {
+  const c = AQ.cfg, L = TX.d.lessons;
+  const sel = (id, opts, val) => `<select id="${id}" data-aq="${id}">${opts.map(([v, t]) => `<option value="${v}" ${String(val) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  return `<div class="card"><h3>จำนวนข้อสอบทั้งหมด</h3>
+      <div class="row aqquick">${[5, 10, 15, 20, 30].map(n => `<button class="btn ${c.total === n ? '' : 'sec'}" data-act="aqTotal" data-n="${n}">${n} ข้อ</button>`).join('')}
+        <label class="row" style="gap:6px;margin:0">กำหนดเอง <input type="number" min="1" max="${AQ_LIM.maxQ}" id="aqTotalIn" data-aq="total" value="${c.total}" style="width:90px"> ข้อ</label></div>
+      <p class="small muted">สูงสุด ${AQ_LIM.maxQ} ข้อต่อชุด (ตามตัวสร้างโจทย์)</p></div>
+    <div class="card mt"><h3>ประเภทข้อสอบ</h3><p class="small muted">เลือกประเภทเดียวหรือหลายประเภท · ถ้าเลือกหลายประเภท จำนวนรวมต้องเท่ากับจำนวนข้อทั้งหมด</p>
+      ${AQ_KIND_ORDER.map(k => { const kk = c.kinds[k]; return `<div class="aqkind ${kk.on ? 'on' : ''}"><label class="txcheck" style="margin:0"><input type="checkbox" data-aq="kon.${k}" ${kk.on ? 'checked' : ''}> <span aria-hidden="true">${AQ_KIND_ICON[k]}</span> ${AQ_KIND_TH[k]}</label>
+        <span><input type="number" min="0" max="${AQ_LIM.maxQ}" data-aq="kn.${k}" value="${kk.n}" ${kk.on ? '' : 'disabled'} aria-label="จำนวนข้อ ${AQ_KIND_TH[k]}"> ข้อ</span></div>`; }).join('')}
+      <div class="row mt"><button class="btn sm sec" data-act="aqEven">กระจายจำนวนให้เท่า ๆ กัน</button><span id="aqSum" class="chip grey"></span></div>
+      ${c.kinds.listen.on ? '<div class="notice info small mt">🎧 ข้อฟัง: AI เขียนโจทย์และ<b>บทพูดสำหรับอัดเสียง</b>ให้เท่านั้น ไม่สร้างไฟล์เสียงปลอม — ครูอัดเสียงแล้วแนบไฟล์ในขั้นตรวจสอบก่อนเผยแพร่</div>' : ''}</div>
+    <div class="card mt"><div class="field-row">
+      <div><label for="difficulty">ระดับความยาก</label>${sel('difficulty', Object.entries(AQ_DIFF_TH), c.difficulty)}</div>
+      <div><label for="hsk">ระดับ HSK</label>${sel('hsk', [['1', 'HSK 1'], ['2', 'HSK 2'], ['3', 'HSK 3'], ['4', 'HSK 4'], ['custom', 'กำหนดเอง']], c.hsk)}${c.hsk === 'custom' ? `<input data-aq="hskCustom" value="${esc(c.hskCustom)}" maxlength="150" placeholder="เช่น คำศัพท์ HSK 2 ที่ใช้ในบทนี้" class="mt">` : ''}</div>
+      <div><label for="lang">ภาษาของข้อสอบ</label>${sel('lang', Object.entries(AQ_LANG_TH), c.lang)}</div></div></div>
+    <div class="card mt"><h3>การให้คะแนน</h3>
+      <div class="row aqmode">${[['each', 'กำหนดคะแนนต่อข้อ'], ['total', 'กำหนดคะแนนรวมทั้งชุด'], ['kind', 'กำหนดคะแนนแยกตามประเภท']].map(([v, t]) => `<label class="txcheck"><input type="radio" name="aqScore" data-aq="scoreMode" value="${v}" ${c.scoreMode === v ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      ${c.scoreMode === 'each' ? `<label for="aqPtsEach">คะแนนต่อข้อ (ทุกข้อเท่ากัน)</label><input id="aqPtsEach" type="number" min="0.5" max="100" step="0.5" data-aq="ptsEach" value="${c.ptsEach}" style="max-width:140px">`
+      : c.scoreMode === 'total' ? `<label for="aqTotalScore">คะแนนเต็มของทั้งชุด</label><input id="aqTotalScore" type="number" min="1" max="1000" data-aq="totalScore" value="${c.totalScore}" style="max-width:140px"><p class="small muted" id="aqPer"></p>`
+      : `<div class="field-row">${AQ_KIND_ORDER.filter(k => c.kinds[k].on).map(k => `<div><label>${AQ_KIND_ICON[k]} ${aqName(k)} (คะแนน/ข้อ)</label><input type="number" min="0.5" max="100" step="0.5" data-aq="kp.${k}" value="${c.ptsKind[k]}"></div>`).join('')}</div>`}
+      <p class="small muted">แก้คะแนนรายข้อได้อีกในขั้นตรวจสอบ · ใช้ระบบคิดคะแนนเดิมของแบบฝึกหัด</p></div>
+    <div class="card mt"><label for="aqSaveLesson">บันทึกข้อสอบไว้ในบทเรียน</label>
+      <select id="aqSaveLesson">${L.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === c.saveLessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
+      <p class="small muted">ข้อสอบที่ได้เป็น<b>แบบร่าง</b>ในตัวสร้างโจทย์เดิม (ชีต ExerciseSets / ExerciseQuestions ผูก LessonID) นักเรียนจะไม่เห็นจนกว่าครูตรวจและกดเผยแพร่เอง</p></div>
+    <div class="row mt between"><button class="btn sec" data-act="aqBack2">← กลับไปแก้เนื้อหา</button><button class="btn lg" data-act="aqStart" ${AQ.ai === false || AQ.busy ? 'disabled' : ''}>✨ เริ่มให้ AI สร้างข้อสอบ</button></div>
+    ${AQ.ai === false ? '<p class="small muted" style="text-align:right">ปุ่มนี้ใช้ไม่ได้จนกว่าจะตั้งค่า AI (ดูคำอธิบายด้านบน)</p>' : ''}`;
+}
+function aqSumInfo() {
+  const c = AQ.cfg, on = AQ_KIND_ORDER.filter(k => c.kinds[k].on), sum = on.reduce((a, k) => a + (+c.kinds[k].n || 0), 0);
+  return { on, sum, ok: on.length > 0 && sum === c.total && on.every(k => c.kinds[k].n >= 1) };
+}
+function aqDrawSum() {
+  const s = aqSumInfo(), b = $('#aqSum'); if (!b) return;
+  b.className = 'chip ' + (s.ok ? 'ok' : 'bad');
+  b.textContent = !s.on.length ? 'ยังไม่ได้เลือกประเภท' : `รวม ${s.sum} / ${AQ.cfg.total} ข้อ ${s.ok ? '✓' : s.sum > AQ.cfg.total ? '(เกิน ' + (s.sum - AQ.cfg.total) + ')' : '(ขาด ' + (AQ.cfg.total - s.sum) + ')'}`;
+  const per = $('#aqPer'); if (per) per.textContent = `ประมาณข้อละ ${aqEachPts()} คะแนน (ปัดเป็นทีละ 0.5 · คะแนนเต็มของชุดจะถูกปรับเป็น ${AQ.cfg.totalScore})`;
+}
+const aqEachPts = () => Math.max(0.5, Math.round((AQ.cfg.totalScore / Math.max(1, AQ.cfg.total)) * 2) / 2);
+function aqCfgInput(t, commit) {
+  const c = AQ.cfg, k = t.dataset.aq, v = t.type === 'checkbox' ? t.checked : t.value;
+  if (k === 'total') { const n = Math.max(1, Math.min(AQ_LIM.maxQ, Math.floor(+v) || 0)); if (!commit && !(+v >= 1)) return; c.total = n; aqRedistribute(true); if (commit) aqDraw(); else { aqDrawSum(); $$('[data-aq^="kn."]').forEach(i => { i.value = c.kinds[i.dataset.aq.slice(3)].n; }); } return; }
+  if (k.startsWith('kon.')) { c.kinds[k.slice(4)].on = !!v; aqRedistribute(false); aqDraw(); return; }
+  if (k.startsWith('kn.')) { c.kinds[k.slice(3)].n = Math.max(0, Math.min(AQ_LIM.maxQ, Math.floor(+v) || 0)); aqDrawSum(); return; }
+  if (k.startsWith('kp.')) { c.ptsKind[k.slice(3)] = +v || 1; return; }
+  if (k === 'ptsEach') { c.ptsEach = +v || 1; return; }
+  if (k === 'totalScore') { c.totalScore = Math.max(1, +v || 100); aqDrawSum(); return; }
+  if (k === 'hskCustom') { c.hskCustom = v; return; }
+  if (['difficulty', 'hsk', 'lang', 'scoreMode'].includes(k) && commit) { c[k] = v; aqDraw(); }
+}
+ACTIONS.aqTotal = el => { AQ.cfg.total = +el.dataset.n; aqRedistribute(true); aqDraw(); };
+ACTIONS.aqEven = () => { aqRedistribute(false); aqDraw(); };
+ACTIONS.aqBack2 = () => { AQ.step = 1; aqDraw(); window.scrollTo(0, 0); };
+document.addEventListener('change', ev => { if (S.view === 't-ex-ai' && ev.target.id === 'aqSaveLesson') AQ.cfg.saveLessonId = ev.target.value; });
+
+function aqPoints() {
+  const c = AQ.cfg, m = {};
+  AQ_KIND_ORDER.forEach(k => { m[k] = c.scoreMode === 'each' ? c.ptsEach : c.scoreMode === 'total' ? aqEachPts() : c.ptsKind[k]; });
+  return m;
+}
+const aqSource = () => aqClean(AQ.text).slice(0, AQ_LIM.chars);
+function aqChunks(src, size) {
+  if (src.length <= size) return [src];
+  const lines = src.split('\n'), out = []; let cur = '';
+  lines.forEach(l => {
+    while (l.length > size) { if (cur) { out.push(cur); cur = ''; } out.push(l.slice(0, size)); l = l.slice(size); }
+    if ((cur + '\n' + l).length > size && cur) { out.push(cur); cur = l; } else cur = cur ? cur + '\n' + l : l;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+ACTIONS.aqStart = async () => {
+  if (AQ.busy) return;
+  const s = aqSumInfo(), c = AQ.cfg;
+  if (!s.on.length) { toast('กรุณาเลือกประเภทข้อสอบอย่างน้อย 1 ประเภท', 'warn'); return; }
+  if (!s.ok) { toast(`จำนวนข้อของแต่ละประเภทรวมได้ ${s.sum} แต่ต้องเท่ากับ ${c.total} ข้อ และแต่ละประเภทที่เลือกต้องมีอย่างน้อย 1 ข้อ`, 'warn', 6000); return; }
+  if (c.hsk === 'custom' && !c.hskCustom.trim()) { toast('กรุณาระบุระดับที่ต้องการ (HSK กำหนดเอง)', 'warn'); return; }
+  const n = aqChars(), cap = Math.floor(n / 14);
+  if (c.total > cap && !(await confirmBox('เนื้อหาอาจไม่เพียงพอ', `เนื้อหามีประมาณ ${n.toLocaleString()} ตัวอักษร ซึ่งน่าจะสร้างข้อสอบที่มีหลักฐานชัดเจนได้ราว ${Math.max(1, cap)} ข้อ แต่ขอ ${c.total} ข้อ — AI จะไม่แต่งข้อมูลเกินเนื้อหา อาจได้ข้อน้อยกว่าที่ขอ ต้องการสร้างต่อหรือไม่?`, 'สร้างต่อ'))) return;
+  AQ.out = []; AQ.res = null; AQ.err = null;
+  aqRun();
+};
+
+/* ---------- ขั้นที่ 3: AI สร้าง (แบ่งเป็นชุดย่อย ตรวจนับ รวม และเติมข้อที่ขาด) ---------- */
+function aqStep3() {
+  const p = AQ.prog, pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+  if (AQ.busy) return `<div class="card center aqprog"><h3>🤖 AI กำลังวิเคราะห์เนื้อหาและสร้างข้อสอบ</h3>
+      <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <p><b>${esc(p.msg)}</b></p><p class="big">ได้แล้ว <b>${AQ.out.length}</b> / ${AQ.cfg.total} ข้อ</p>
+      <p class="small muted">ระบบให้ AI ตอบเฉพาะจากเนื้อหาของท่าน ตรวจหลักฐานและตรวจคำตอบซ้ำ ข้อที่ไม่ผ่านจะถูกตัดออก — อย่าปิดหน้านี้ (ใช้เวลาราว 10–60 วินาทีต่อชุดย่อย)</p>
+      <button class="btn sec" data-act="aqCancel">ยกเลิก</button></div>`;
+  if (AQ.err && !AQ.out.length) return `<div class="card"><div class="notice err"><b>สร้างข้อสอบไม่สำเร็จ</b><br>${esc(AQ.err.message || 'เกิดข้อผิดพลาด')}${AQ.err.code === 'NO_AI' || AQ.err.code === 'AI_KEY' ? '<br>ตรวจการตั้งค่า Anthropic API key (ดูคำอธิบายด้านบน)' : ''}</div>
+      <div class="row mt"><button class="btn sec" data-act="aqBack3">← กลับไปแก้การตั้งค่า</button><button class="btn lg" data-act="aqStart" ${AQ.ai === false ? 'disabled' : ''}>ลองสร้างใหม่</button></div></div>`;
+  const r = AQ.res || { requested: AQ.cfg.total, got: AQ.out.length }, short = r.requested - r.got;
+  const plan = aqPlan(), have = k => AQ.out.filter(q => q.kind === k).length;
+  return `<div class="card"><h3>${short > 0 || AQ.err ? '⚠️' : '✅'} AI สร้างข้อสอบเสร็จแล้ว: ได้ ${r.got} จาก ${r.requested} ข้อ</h3>
+      <div class="ex-nums">${plan.map(x => `<span>${AQ_KIND_ICON[x.kind]} ${aqName(x.kind)} <b>${have(x.kind)}/${x.count}</b></span>`).join('')}</div>
+      ${short > 0 ? `<div class="notice mt"><b>เนื้อหาไม่เพียงพอสำหรับบางส่วน</b> — ได้น้อยกว่าที่ขอ ${short} ข้อ เพราะ AI ไม่สร้างข้อที่ไม่มีหลักฐานในเนื้อหา หรือข้อที่ไม่ผ่านการตรวจ (ระบบไม่แต่งเพิ่มให้ครบ)<br>ทางเลือก: เพิ่มเนื้อหา · ลดจำนวนข้อ/เปลี่ยนประเภท · กด “สร้างเพิ่มเฉพาะที่ขาด” · หรือเพิ่มข้อเองในขั้นตรวจสอบ</div>` : ''}
+      ${AQ.err ? `<div class="notice err mt">มีบางชุดย่อยที่สร้างไม่สำเร็จ: ${esc(AQ.err.message)}</div>` : ''}
+      ${(r.notes || []).map(n => `<div class="notice info small mt">${esc(n)}</div>`).join('')}
+      <div class="notice info small mt">ทุกข้อมี “หลักฐานจากเนื้อหา” ให้ตรวจในขั้นถัดไป · ข้อปรนัย/ถูกผิด/ฟัง ผ่านการให้ AI ตอบซ้ำโดยไม่เห็นเฉลย${r.verified === false ? ' (<b>รอบนี้ตรวจซ้ำไม่สำเร็จ ตรวจเฉลยเองให้ละเอียด</b>)' : ''} — แต่ AI ยังผิดพลาดได้ ครูต้องตรวจทุกข้อก่อนใช้งาน และระบบจะไม่เผยแพร่ให้เอง</div>
+      <div class="row mt"><button class="btn sec" data-act="aqBack3">← ปรับการตั้งค่า</button>
+        ${short > 0 && AQ.ai !== false ? '<button class="btn sec" data-act="aqStart" data-more="1">สร้างเพิ่มเฉพาะที่ขาด</button>' : ''}
+        <div class="grow"></div><button class="btn lg" data-act="aqReview" ${AQ.out.length ? '' : 'disabled'}>ตรวจสอบและแก้ไขข้อสอบ (ขั้นที่ 4) →</button></div></div>`;
+}
+ACTIONS.aqBack3 = () => { if (AQ.busy) return; AQ.step = 2; aqDraw(); window.scrollTo(0, 0); };
+ACTIONS.aqCancel = () => { AQ.cancel = true; $('[data-act=aqCancel]') && ($('[data-act=aqCancel]').disabled = true); };
+function aqLocalKey(q) { return q.kind + '|' + aqNorm(q.kind === 'order' ? q.sentence : q.kind === 'match' ? (q.options[0] || {}).l + '/' + (q.options[1] || {}).l : q.text); }
+async function aqCall(text, plan, avoid, extra) {
+  const c = AQ.cfg;
+  return callA('aiQuizGenerate', [Object.assign({ text, plan, difficulty: c.difficulty, hsk: c.hsk, hskCustom: c.hskCustom, lang: c.lang, points: aqPoints(), avoid, verify: true }, extra || {})], { silent: true, quiet: true });
+}
+const aqAvoid = qs => qs.map(q => q.kind === 'order' ? q.sentence : q.text).filter(Boolean).slice(-60);
+async function aqRun() {
+  if (AQ.busy) return;
+  AQ.busy = true; AQ.cancel = false; AQ.err = null; AQ.step = 3;
+  AQ.prog = { done: 0, total: 0, msg: 'กำลังเตรียมเนื้อหา...' };
+  const notes = new Set(), drop = {}; let verified = true, sawErr = null;
+  aqDraw();
+  const stillHere = () => S.view === 't-ex-ai' && !AQ.cancel;
+  try {
+    const src = aqSource(), chunks = aqChunks(src, AQ_LIM.chunk), want = {};
+    aqPlan().forEach(x => { want[x.kind] = x.count; });
+    const have = () => { const h = {}; AQ.out.forEach(q => { h[q.kind] = (h[q.kind] || 0) + 1; }); return h; };
+    for (let round = 0; round < 3 && stillHere(); round++) {
+      const h = have(), missing = {}; let nm = 0;
+      Object.keys(want).forEach(k => { const m = Math.max(0, want[k] - (h[k] || 0)); if (m) { missing[k] = m; nm += m; } });
+      if (!nm) break;
+      const per = chunks.map(() => ({})); let j = 0;
+      AQ_KIND_ORDER.forEach(k => { for (let t = 0; t < (missing[k] || 0); t++, j++) { const ci = (j + round) % chunks.length; per[ci][k] = (per[ci][k] || 0) + 1; } });
+      const calls = [];
+      per.forEach((m, ci) => { let cur = {}, n = 0; AQ_KIND_ORDER.forEach(k => { for (let t = 0; t < (m[k] || 0); t++) { cur[k] = (cur[k] || 0) + 1; if (++n === AQ_LIM.perCall) { calls.push({ ci, plan: cur }); cur = {}; n = 0; } } }); if (n) calls.push({ ci, plan: cur }); });
+      AQ.prog.total = AQ.prog.done + calls.length;
+      let gained = 0, failed = 0;
+      for (const cl of calls) {
+        if (!stillHere()) break;
+        AQ.prog.msg = `${round ? `รอบเติมข้อที่ขาด ${round} · ` : ''}กำลังสร้างชุดย่อย ${AQ.prog.done + 1}/${AQ.prog.total}${chunks.length > 1 ? ` (ส่วนเนื้อหา ${cl.ci + 1}/${chunks.length})` : ''}`;
+        aqDraw();
+        let r;
+        try { r = await aqCall(chunks[cl.ci], Object.keys(cl.plan).map(k => ({ kind: k, count: cl.plan[k] })), aqAvoid(AQ.out)); }
+        catch (e) {
+          if (['NO_AI', 'AI_KEY', 'AUTH', 'THROTTLED'].includes(e.code)) { if (e.code === 'AUTH') return; throw e; }
+          sawErr = e; failed++; AQ.prog.done++; continue;
+        }
+        const seen = new Set(AQ.out.map(aqLocalKey));
+        (r.questions || []).forEach(q => {
+          const k = aqLocalKey(q);
+          if ((have()[q.kind] || 0) >= (want[q.kind] || 0) || seen.has(k)) return;
+          seen.add(k); AQ.out.push(q); gained++;
+        });
+        Object.keys(r.dropped || {}).forEach(k => { drop[k] = (drop[k] || 0) + r.dropped[k]; });
+        (r.notes || []).forEach(n => { if (!/^ระบบตัดข้อ/.test(n)) notes.add(n); });
+        if (r.verified === false) verified = false;
+        AQ.prog.done++;
+      }
+      if (!gained || failed === calls.length) break;
+    }
+  } catch (e) { AQ.err = e; sawErr = null; }
+  finally { AQ.busy = false; }
+  if (S.view !== 't-ex-ai') return;
+  if (AQ.cancel) { AQ.cancel = false; AQ.step = AQ.out.length ? 3 : 2; toast(AQ.out.length ? 'ยกเลิกแล้ว เก็บข้อที่สร้างได้ไว้' : 'ยกเลิกแล้ว', 'warn'); }
+  AQ.out.sort((a, b) => AQ_KIND_ORDER.indexOf(a.kind) - AQ_KIND_ORDER.indexOf(b.kind));
+  if (!AQ.err && sawErr && !AQ.out.length) AQ.err = sawErr; else if (sawErr && AQ.out.length < AQ.cfg.total) AQ.err = sawErr;
+  const labels = { evidence: 'ไม่มีหลักฐานตรงตัวในเนื้อหา', invalid: 'โครงสร้างไม่ถูกต้อง', duplicate: 'ซ้ำกัน', ungrounded: 'มีข้อมูลนอกเนื้อหา', verify: 'AI ตรวจซ้ำแล้วคำตอบไม่ตรง/กำกวม' };
+  const dn = Object.keys(drop).map(k => `${labels[k] || k} ${drop[k]} ข้อ`);
+  AQ.res = { requested: AQ.cfg.total, got: AQ.out.length, verified, notes: (dn.length ? [`ระบบตัดข้อที่ไม่ผ่านการตรวจออกระหว่างสร้าง: ${dn.join(', ')}`] : []).concat(Array.from(notes)) };
+  aqDraw(); window.scrollTo(0, 0);
+}
+/* กด "สร้างเพิ่มเฉพาะที่ขาด" ใช้ aqStart เดิมแต่คงข้อที่ได้แล้ว */
+const aqStartOrig = ACTIONS.aqStart;
+ACTIONS.aqStart = async el => {
+  if (el && el.dataset && el.dataset.more) { if (AQ.busy) return; AQ.err = null; aqRun(); return; }
+  return aqStartOrig(el);
+};
+
+/* ---------- ขั้นที่ 4: ส่งเข้าตัวสร้างโจทย์เดิมให้ครูตรวจ แก้ไข บันทึก ---------- */
+ACTIONS.aqReview = () => {
+  if (AQ.busy || !AQ.out.length) return;
+  const c = AQ.cfg, l = TX.d.lessons.find(x => x.lessonId === c.saveLessonId), now = new Date(), hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const qs = JSON.parse(JSON.stringify(AQ.out)), allMcq = qs.every(q => q.kind === 'mcq');
+  TX.sel = 0;
+  TX.e = { setId: '', lessonId: c.saveLessonId, type: qs[0].kind, title: `ข้อสอบ AI – ${l ? (l.titleTh || l.title) : ''} (${hh})`.slice(0, 150), description: '', instructions: '', attemptLimit: 0, hsk: /^[1-4]$/.test(c.hsk) ? c.hsk : '', questionCount: 0,
+    maxScore: c.scoreMode === 'total' ? c.totalScore : 0, timeLimitMin: 0, instant: allMcq, status: 'draft', config: txConfig(), questions: qs, requestId: txNewRequestId(), open: true,
+    ai: { confirmed: false, n: qs.length, at: Date.now() } };
+  go('t-ex-edit', { keep: true });
+};
+
+/* ---------- ในตัวสร้างโจทย์: แถบ AI, สร้างใหม่ทั้งชุด, สร้างเพิ่ม, สร้างข้อที่เลือกใหม่ ---------- */
+function aqBar(e) {
+  if (!e.ai) return '';
+  const hasListen = e.questions.some(q => q.kind === 'listen'), canAi = !!AQ.text && AQ.ai !== false;
+  return `<div class="card mt aqbar"><ol class="aqsteps"><li class="done"><b>✓</b><span>นำเข้า</span></li><li class="done"><b>✓</b><span>ตั้งค่า</span></li><li class="done"><b>✓</b><span>AI สร้าง</span></li><li class="on"><b>4</b><span>ตรวจสอบ แก้ไข บันทึก</span></li></ol>
+    <div class="notice small">🤖 <b>ข้อสอบชุดนี้สร้างด้วย AI${e.setId ? ' (บันทึกเป็นแบบร่างแล้ว)' : ' และยังไม่ได้บันทึก'}</b> — ตรวจทุกข้อ (โจทย์ ตัวเลือก เฉลย คำอธิบาย คะแนน) ให้ตรงเนื้อหา แก้ได้ทุกช่อง ลาก ⠿ เพื่อจัดลำดับ แล้วกด “ทดลองทำแบบนักเรียน” ก่อนเผยแพร่ · ระบบไม่เผยแพร่ให้เอง
+      ${hasListen ? '<br>🎧 ข้อฟัง: ใช้ “บทพูด” ในคำอธิบายเฉลยของข้อนั้นไปอัดเสียง แล้วแนบไฟล์เสียง (AI ไม่ได้สร้างเสียง) — เผยแพร่ไม่ได้จนกว่าจะแนบ' : ''}</div>
+    <div class="row mt"><button class="btn sec" data-act="aqAgain">↻ Generate Again (ตั้งค่าใหม่)</button><button class="btn sec" data-act="aqMore" ${canAi ? '' : 'disabled'} title="${canAi ? '' : 'ต้องมีเนื้อหาต้นฉบับและ AI พร้อมใช้'}">＋ ให้ AI สร้างข้อเพิ่ม</button>
+      <span class="small muted">“Add Question” เพิ่มข้อเองได้จากปุ่มประเภทด้านล่าง · “Save Draft” = บันทึกแบบร่าง</span></div></div>`;
+}
+function aqQNote(q, i) {
+  if (!TX.e.ai) return '';
+  const canAi = !!AQ.text && AQ.ai !== false;
+  return `<div class="aqnote">${q.evidence ? `<div class="small"><b>🔎 หลักฐานจากเนื้อหา:</b> <span class="hanzi">${esc(q.evidence)}</span></div>` : ''}
+    ${q.script ? `<div class="small"><b>🎧 บทพูดสำหรับอัดเสียง:</b> <span class="hanzi">${esc(q.script)}</span></div>` : ''}
+    <div class="row mt"><button type="button" class="btn sm sec" data-act="aqRegen" data-i="${i}" ${canAi ? '' : 'disabled'}>↻ ให้ AI สร้างข้อนี้ใหม่</button><span class="small muted">เฉพาะข้อ ${i + 1} (ข้ออื่นไม่เปลี่ยน)</span></div></div>`;
+}
+ACTIONS.aqAgain = async () => {
+  if (!(await confirmBox('สร้างข้อสอบใหม่ทั้งชุด', 'กลับไปตั้งค่าและให้ AI สร้างใหม่ — ข้อสอบที่แก้ไขในหน้านี้ที่ยังไม่ได้บันทึกจะหายไป (ที่บันทึกไว้แล้วไม่ถูกลบ) ต้องการดำเนินการหรือไม่?', 'สร้างใหม่'))) return;
+  AQ.out = []; AQ.res = null; AQ.err = null; AQ.step = 2; TX.e = null;
+  go('t-ex-ai', { again: true });
+};
+ACTIONS.aqMore = () => {
+  txSync();
+  const room = Math.min(AQ_LIM.perCall, AQ_LIM.maxQ - TX.e.questions.length);
+  if (room < 1) { toast(`หนึ่งชุดมีได้สูงสุด ${AQ_LIM.maxQ} ข้อ`, 'warn'); return; }
+  openModal(`<h3>ให้ AI สร้างข้อเพิ่ม</h3><p class="small muted">สร้างจากเนื้อหาเดิม ไม่ซ้ำกับข้อที่มีอยู่ (เพิ่มต่อท้ายชุด สูงสุด ${room} ข้อต่อครั้ง)</p>
+    <label for="aqMoreKind">ประเภท</label><select id="aqMoreKind">${AQ_KIND_ORDER.map(k => `<option value="${k}">${AQ_KIND_ICON[k]} ${AQ_KIND_TH[k]}</option>`).join('')}</select>
+    <label for="aqMoreN">จำนวนข้อ</label><input id="aqMoreN" type="number" min="1" max="${room}" value="${Math.min(3, room)}">
+    <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="aqMoreNo">ยกเลิก</button><button class="btn" data-act="aqMoreGo">สร้าง</button></div>`, true);
+};
+ACTIONS.aqMoreNo = () => closeModal();
+ACTIONS.aqMoreGo = async () => {
+  if (AQ.busy) return;
+  const kind = $('#aqMoreKind').value, room = Math.min(AQ_LIM.perCall, AQ_LIM.maxQ - TX.e.questions.length), n = Math.max(1, Math.min(room, Math.floor(+$('#aqMoreN').value) || 1));
+  closeModal();
+  AQ.busy = true; loading(true, 'AI กำลังสร้างข้อเพิ่ม...');
+  try {
+    const chunks = aqChunks(aqSource(), AQ_LIM.chunk);
+    const r = await aqCall(chunks[Math.floor(Math.random() * chunks.length)], [{ kind, count: n }], aqAvoid(TX.e.questions));
+    const seen = new Set(TX.e.questions.map(aqLocalKey)), add = (r.questions || []).filter(q => !seen.has(aqLocalKey(q)));
+    if (!add.length) { toast('AI ไม่สามารถสร้างข้อใหม่จากเนื้อหานี้ได้ (เนื้อหาอาจไม่พอ หรือข้อที่ได้ซ้ำ/ไม่ผ่านการตรวจ) ลองประเภทอื่น', 'warn', 7000); return; }
+    add.forEach(q => TX.e.questions.push(q));
+    TX.sel = TX.e.questions.length - add.length;
+    toast(`เพิ่ม ${add.length} ข้อแล้ว${add.length < n ? ` (ขอ ${n} ข้อ — เนื้อหาไม่พอสำหรับที่เหลือ)` : ''} · ตรวจก่อนบันทึก`, add.length < n ? 'warn' : 'ok', 6000);
+  } catch (e) { toast('สร้างข้อเพิ่มไม่สำเร็จ: ' + e.message, 'err', 7000); }
+  finally { AQ.busy = false; loading(false); if (S.view === 't-ex-edit') txDrawEditor(); }
+};
+ACTIONS.aqRegen = async el => {
+  if (AQ.busy) return;
+  txSync();
+  const i = +el.dataset.i, old = TX.e.questions[i]; if (!old) return;
+  if (!(await confirmBox('ให้ AI สร้างข้อนี้ใหม่', `แทนที่ข้อ ${i + 1} ด้วยข้อใหม่ประเภทเดียวกันจากเนื้อหาเดิม (ข้อที่แก้ไว้ในข้อนี้จะถูกแทนที่ ข้ออื่นไม่เปลี่ยน)`, 'สร้างใหม่'))) return;
+  AQ.busy = true; loading(true, 'AI กำลังสร้างข้อนี้ใหม่...');
+  try {
+    const chunks = aqChunks(aqSource(), AQ_LIM.chunk), ev = aqNorm(old.evidence), ci = ev ? chunks.findIndex(c => aqNorm(c).includes(ev)) : -1;
+    const others = TX.e.questions.filter((_, k) => k !== i);
+    let got = null;
+    for (let t = 0; t < 2 && !got; t++) {
+      const r = await aqCall(chunks[ci >= 0 && t === 0 ? ci : Math.floor(Math.random() * chunks.length)], [{ kind: old.kind, count: 1 }], aqAvoid(others.concat(t ? [] : [old])));
+      got = (r.questions || []).find(q => !others.some(o => aqLocalKey(o) === aqLocalKey(q))) || null;
+    }
+    if (!got) { toast('AI สร้างข้อใหม่ที่ผ่านการตรวจไม่ได้ ข้อเดิมยังอยู่ ลองอีกครั้งหรือแก้เอง', 'warn', 7000); return; }
+    got.id = old.id; got.points = old.points;
+    TX.e.questions[i] = got;
+    toast(`สร้างข้อ ${i + 1} ใหม่แล้ว ตรวจก่อนบันทึก`, 'ok');
+  } catch (e) { toast('สร้างข้อนี้ใหม่ไม่สำเร็จ: ' + e.message, 'err', 7000); }
+  finally { AQ.busy = false; loading(false); if (S.view === 't-ex-edit') txDrawEditor(); }
+};
+ACTIONS.aqOpen = el => { go('t-ex-ai', { fresh: true, lesson: (el && el.dataset.lesson) || TX.lesson || '' }); };
 
 /* ---------- ครู: คะแนนและประวัติ ---------- */
 ACTIONS.txResults = el => { TX.rep.f = Object.assign({ type: 'all' }, el.dataset.id ? { setId: el.dataset.id } : (TX.lesson ? { lessonId: TX.lesson } : {})); go('t-ex-results', {}); };
