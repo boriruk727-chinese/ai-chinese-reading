@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#C62828">
 <title>AI Chinese Reading | 汉语朗读练习平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- @44 perf: ฟอนต์โหลดแบบไม่บล็อกการแสดงผลหน้าแรก (ยังใช้ display=swap เหมือนเดิม) -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --g:#D32F2F; --g-dark:#B71C1C; --g-light:#FFECE7; --bg:#FFF7F5; --text:#33211f; --muted:#7a6360;
@@ -546,6 +549,12 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 #loading{position:fixed;inset:0;background:rgba(255,247,245,.78);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700;color:var(--g-dark)}
 .spin{width:46px;height:46px;border:5px solid var(--g-light);border-top-color:var(--g);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* @44 perf */ /* โครงหน้าระหว่างรอข้อมูล (แทนม่านบังทั้งจอ) */
+.skel{display:grid;gap:12px;padding:6px 0}
+.skel i{display:block;border-radius:14px;background:var(--g-light);animation:skp 1.1s ease-in-out infinite}
+.skel i.h{height:34px;width:55%}.skel i.s{height:18px;width:36%}.skel i.b{height:96px}
+@keyframes skp{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.skel i{animation:none}}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
 .toast{padding:12px 16px;border-radius:12px;color:#fff;background:#3b2523;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:up .25s}
 .toast.ok{background:#2E7D32} .toast.err{background:var(--bad)} .toast.warn{background:#a86400}
@@ -830,14 +839,28 @@ async function rawApi(fn, args) {
   err.code = r && r.code;
   throw err;
 }
+/* @44 perf: คำขอที่เหมือนกันทุกประการ (ฟังก์ชัน + พารามิเตอร์ + โทเคน) และยังไม่เสร็จ ใช้คำตอบร่วมกัน → กดซ้ำ/เรียกซ้ำไม่ยิงไปเซิร์ฟเวอร์สองรอบ */
+const INFLIGHT = new Map();
+const READ_FN = /^(get[A-Z]|exTeacherList$|exGetSet$|exReport$|exResult$|exSetInfo$)/;
+const cloneData = r => { try { return typeof structuredClone === 'function' ? structuredClone(r) : r; } catch (e) { return r; } };
 async function call(fn, args = [], o = {}) {
-  if (!o.silent) loading(true, o.text || 'กำลังโหลด...');
-  try { return await rawApi(fn, args); }
-  catch (e) {
-    if (e.code === 'AUTH' && S.token) { doLogout(); toast('หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', 'warn'); }
-    else if (!o.quiet) toast(e.message, 'err', 5500);
-    throw e;
-  } finally { if (!o.silent) loading(false); }
+  let key = null;
+  if (!o.noShare) { try { key = JSON.stringify([fn, args]); if (key.length > 4000) key = null; } catch (e) { key = null; } }
+  if (key && INFLIGHT.has(key)) return cloneData(await INFLIGHT.get(key));
+  const inline = o.silent === undefined && S.rv && S.rv === S.rt && S.inl && READ_FN.test(fn);   // กำลังเปิดหน้าใหม่: โชว์โครงหน้าแทนม่านบังจอ
+  const run = async () => {
+    const quiet = o.silent || inline;
+    if (!quiet) loading(true, o.text || 'กำลังโหลด...');
+    try { return await rawApi(fn, args); }
+    catch (e) {
+      if (e.code === 'AUTH' && S.token) { doLogout(); toast('หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', 'warn'); }
+      else if (!o.quiet) toast(e.message, 'err', 5500);
+      throw e;
+    } finally { if (!quiet) loading(false); }
+  };
+  const pr = run();
+  if (key) { INFLIGHT.set(key, pr); pr.then(() => INFLIGHT.delete(key), () => INFLIGHT.delete(key)); }
+  return pr;
 }
 const callA = (fn, args = [], o) => call(fn, [S.token, ...args], o);
 
@@ -851,11 +874,12 @@ function setSession(d) {
   resetStudentCache();
   S.token = d.token; S.role = d.role; S.profile = d.profile;
   store.set('acr_token', d.token);
+  try { store.set('acr_prof', JSON.stringify({ role: d.role, profile: d.profile })); } catch (e) { /* ไม่เป็นไร */ }
 }
 function doLogout() {
   Rec.abort(); AudioPlay.stop(); TTS.stop(); resetStudentCache();
   S.token = null; S.role = null; S.profile = null; S.stack = [];
-  store.del('acr_token');
+  store.del('acr_token'); store.del('acr_prof');
   S.params = {}; S.view = '';
   go('auth', {}, false);
 }
@@ -906,14 +930,20 @@ async function render() {
   const v = VIEWS[S.view];
   if (!v) { el.innerHTML = ''; return; }
   const rt = ++S.rt;
+  const vkey = S.view + '|' + ((S.params && (S.params.id || S.params.lessonId || S.params.setId || S.params.tab)) || '');
+  const fresh = el.dataset.vk !== vkey && S.view !== 'auth';   // เปลี่ยนหน้า (ไม่ใช่โหลดซ้ำหน้าเดิม) → โชว์โครงหน้าทันที
+  el.dataset.vk = vkey;
+  if (fresh) el.innerHTML = SKEL_HTML;
+  S.inl = fresh; S.rv = rt;
   try { await v(el, S.params, () => rt === S.rt); }
   catch (e) {
     if (rt !== S.rt || e.code === 'AUTH') return;
     console.error(e);
     el.innerHTML = `<div class="card"><div class="notice bad">เกิดข้อผิดพลาด: ${esc(e.message)}</div>
       <div class="row mt"><button class="btn sec" data-act="reload">ลองใหม่</button></div></div>`;
-  }
+  } finally { if (S.rv === rt) S.rv = 0; }   // @44 perf: จบการโหลดหน้า → คำขอหลังจากนี้กลับไปใช้พฤติกรรมเดิม
 }
+const SKEL_HTML = '<div class="skel" role="status" aria-live="polite" aria-busy="true"><i class="h"></i><i class="s"></i><i class="b"></i><i class="b"></i><i class="b"></i><span style="position:absolute;left:-9999px">กำลังโหลดข้อมูล...</span></div>';
 ACTIONS.reload = () => render();
 ACTIONS.nav = el => navTo(el.dataset.v);
 ACTIONS.back = () => goBack();
@@ -2394,6 +2424,7 @@ ACTIONS.tStudent = async el => {
 
 /* ---------- รายงานผล + ดาวน์โหลด ---------- */
 VIEWS['t-report'] = async (el, p, live) => {
+  const rowsP = callA('getStudentScores', [T.rep.f]).catch(() => null);   // @44 perf: ขอข้อมูลรายงานพร้อมรายชื่อบทเรียน (เดิมรอทีละรอบ)
   const ls = await callA('getLessons');
   if (!live()) return;
   T.lessons = ls;
@@ -2409,14 +2440,14 @@ VIEWS['t-report'] = async (el, p, live) => {
       <div><label>ถึงวันที่</label><input name="dateTo" type="date" value="${esc(f.dateTo || '')}"></div>
       <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
     <div id="repBox" class="mt"></div>`;
-  await loadReport();
+  await loadReport(rowsP);
 };
 FORMS.tRepSearch = async f => {
   T.rep.f = { q: f.q.value.trim(), grade: f.grade.value, room: f.room.value.trim(), type: f.type.value, lessonId: f.lessonId.value, dateFrom: f.dateFrom.value, dateTo: f.dateTo.value };
   await loadReport();
 };
-async function loadReport() {
-  const rows = await callA('getStudentScores', [T.rep.f]).catch(() => null);
+async function loadReport(pre) {
+  const rows = await (pre || callA('getStudentScores', [T.rep.f]).catch(() => null));
   if (!rows) return;
   rows.forEach(r => { r.when = (r.date || '') + ' ' + (r.end || ''); r.audioCount = (r.audio || []).length; });
   T.rep.rows = rows;
@@ -3112,6 +3143,7 @@ ACTIONS.qDel = async el => {
 /* ---------- รายงานเปรียบเทียบคะแนนก่อน-หลังเรียน ---------- */
 T.pp = { rows: [], summary: null, groups: null, by: 'lesson', sort: { k: 'lessonLabel', dir: 1 }, f: {} };
 VIEWS['t-prepost'] = async (el, p, live) => {
+  const ppP = callA('getPrePostReport', [T.pp.f]).catch(() => null);   // @44 perf: ขอรายงานพร้อมรายชื่อบทเรียน
   const ls = await callA('getLessons');
   if (!live()) return;
   const f = T.pp.f;
@@ -3123,14 +3155,14 @@ VIEWS['t-prepost'] = async (el, p, live) => {
       <div><label>รหัส / ชื่อ</label><input name="q" value="${esc(f.q || '')}"></div>
       <div style="align-self:end"><button class="btn" type="submit" style="width:100%">${ic('search')} ค้นหา</button></div></div></form>
     <div id="ppBox" class="mt"></div>`;
-  await loadPrePost();
+  await loadPrePost(ppP);
 };
 FORMS.tPpSearch = async f => {
   T.pp.f = { lessonId: f.lessonId.value, grade: f.grade.value, room: f.room.value.trim(), q: f.q.value.trim() };
   await loadPrePost();
 };
-async function loadPrePost() {
-  const r = await callA('getPrePostReport', [T.pp.f]).catch(() => null);
+async function loadPrePost(pre) {
+  const r = await (pre || callA('getPrePostReport', [T.pp.f]).catch(() => null));
   if (!r) return;
   T.pp.rows = r.rows; T.pp.summary = r.summary; T.pp.groups = r.groups;
   drawPrePost();
@@ -6050,7 +6082,7 @@ function homeLessonCard(l) {
   </div>`;
 }
 VIEWS.home = async (el, p, live) => {
-  const d = await loadOverview(true);
+  const d = await loadOverview(false);
   if (!live()) return;
   S.profile = d.profile; renderNav();
   const s = d.summary, nextL = d.lessons.find(l => l.lessonId === d.nextLessonId);
@@ -9033,18 +9065,48 @@ async function boot() {
   $('#brand').addEventListener('click', () => { if (S.token) navTo(S.role === 'teacher' ? 't-dash' : 'home'); else go('auth', {}, false); });
   $('#burger').addEventListener('click', () => $('#nav').classList.toggle('open'));
   TTS.init();
-  S.cfg = await rawApi('getPublicConfig', []).catch(() => null) || { registrationOpen: true };
+  /* @44 perf: เดิมรอ getPublicConfig → checkSession → ข้อมูลหน้าแรก ต่อกันทีละรอบ ตอนนี้ยิงพร้อมกัน และถ้าเคยเข้าใช้แล้ว (มีโปรไฟล์/ค่าตั้งต้นในเครื่อง) เปิดหน้าได้ทันที แล้วตรวจเซสชันเบื้องหลัง */
+  let cachedCfg = null;
+  try { cachedCfg = JSON.parse(store.get('acr_cfg') || 'null'); } catch (e) { cachedCfg = null; }
+  const cfgP = rawApi('getPublicConfig', []).then(c => { S.cfg = Object.assign(S.cfg || {}, c); store.set('acr_cfg', JSON.stringify(c)); return c; }).catch(() => null);
   const saved = store.get('acr_token');
+  let fast = null;
+  if (saved) {
+    const ti = tokInfo(saved);
+    if (ti && ti.exp > Date.now() / 1000 + 30) { try { fast = JSON.parse(store.get('acr_prof') || 'null'); } catch (e) { fast = null; } if (fast && fast.role !== ti.role) fast = null; }
+  }
+  if (saved && fast && fast.profile) {
+    S.cfg = cachedCfg || { registrationOpen: true };
+    S.token = saved; S.role = fast.role; S.profile = fast.profile;
+    go(S.role === 'teacher' ? 't-dash' : 'home', {}, false);
+    rawApi('checkSession', [saved]).then(r => {
+      if (S.token !== saved) return;
+      S.role = r.role; S.profile = r.profile;
+      try { store.set('acr_prof', JSON.stringify({ role: r.role, profile: r.profile })); } catch (e) { /* ไม่เป็นไร */ }
+      renderNav();
+    }).catch(e => { if (e && e.code === 'AUTH' && S.token === saved) { doLogout(); toast('หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', 'warn'); } });
+    return;
+  }
   if (saved) {
     loading(true, 'กำลังตรวจสอบการเข้าสู่ระบบ...');
-    try {
-      const r = await rawApi('checkSession', [saved]);
-      S.token = saved; S.role = r.role; S.profile = r.profile;
-    } catch (e) { store.del('acr_token'); }
+    const [, r] = await Promise.all([cfgP, rawApi('checkSession', [saved]).catch(() => null)]);
+    if (r) { S.token = saved; S.role = r.role; S.profile = r.profile; try { store.set('acr_prof', JSON.stringify({ role: r.role, profile: r.profile })); } catch (e) { /* ไม่เป็นไร */ } }
+    else { store.del('acr_token'); store.del('acr_prof'); }
     loading(false);
+    S.cfg = S.cfg || { registrationOpen: true };
+  } else if (cachedCfg) {
+    S.cfg = cachedCfg;   // ผู้เยี่ยมชมซ้ำ: โชว์หน้าเข้าสู่ระบบทันที แล้วอัปเดตค่าเบื้องหลัง
+    cfgP.then(c => { if (c && S.view === 'auth' && JSON.stringify(c) !== JSON.stringify(cachedCfg) && !document.querySelector('#app input:not([type=hidden]):not(:placeholder-shown)')) render(); });
+  } else {
+    await cfgP;
+    S.cfg = S.cfg || { registrationOpen: true };
   }
   if (S.token) go(S.role === 'teacher' ? 't-dash' : 'home', {}, false);
   else go('auth', {}, false);
+}
+/* อ่านบทบาท/วันหมดอายุจากโทเคน (เพื่อเปิดหน้าไว ๆ เท่านั้น — สิทธิ์จริงตรวจที่เซิร์ฟเวอร์ทุกคำขอ) */
+function tokInfo(tok) {
+  try { const p = JSON.parse(atob(String(tok).split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return p && p.r && p.e ? { role: p.r, exp: Number(p.e) } : null; } catch (e) { return null; }
 }
 window.addEventListener('unhandledrejection', e => { console.error(e.reason); });
 boot();
