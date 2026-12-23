@@ -228,6 +228,12 @@ td.num,th.num{text-align:right}
 .docbody h3{margin:0 0 2px;font-size:1.05rem;overflow-wrap:anywhere}
 .docbody .docfile{overflow-wrap:anywhere}
 .docbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pdfico.t-word{background:#2b579a}.pdfico.t-word::before{background:#1b3a6b}.pdfico.t-ppt{background:#c43e1c}.pdfico.t-ppt::before{background:#8a2a12}
+.doccover .dtype{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;font-weight:700;color:var(--muted,#6b6b6b)}
+.docdesc{margin:4px 0 2px;color:#444;font-size:.92rem;overflow-wrap:anywhere;white-space:pre-line}
+.lcsec{margin-top:26px;scroll-margin-top:calc(var(--lt-top,120px) + 12px)}
+.lcjump{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.lcjump .btn{min-height:40px}
 #pdfv{position:fixed;inset:0;z-index:170;background:#f3e6e3;display:flex;flex-direction:column}
 .pdfbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--g-dark);color:#fff;flex-wrap:wrap}
 .pdfbar .ttl{flex:1;min-width:120px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1741,7 +1747,7 @@ const LESSON_TABS = [
   } },
   { id: 'more', icon: 'globe', th: 'แหล่งเรียนรู้เพิ่มเติม', sub: 'Resources', status: d => {
     if (d.locked) return { k: 'locked' };
-    const other = (d.links || []).length + (d.files || []).length;
+    const other = (d.links || []).length;
     return other ? { k: 'info', label: other + ' รายการ' } : { k: 'none' };
   } }
 ];
@@ -1778,7 +1784,7 @@ function refreshLessonTabs() {
 }
 function ltStick() {
   const bar = $('#ltabs'), h = $('.topbar');
-  if (bar && h) bar.style.top = h.offsetHeight + 'px';
+  if (bar && h) { bar.style.top = h.offsetHeight + 'px'; document.documentElement.style.setProperty('--lt-top', (h.offsetHeight + bar.offsetHeight) + 'px'); }
 }
 window.addEventListener('resize', ltStick);
 function ltShow(id, user) {
@@ -1795,7 +1801,7 @@ function ltShow(id, user) {
   const lb = $('#learnbar');
   if (lb) lb.classList.toggle('hidden', (id !== 'lesson' || (LSUB[d.lesson.lessonId] || 'content') !== 'content') && id !== 'vocab');
   const panel = $('#lp-' + id);
-  if (id === 'more' && panel && !panel.dataset.covers) { panel.dataset.covers = '1'; loadDocCovers(panel); }   // ปก PDF โหลดเมื่อเปิดแท็บนี้เท่านั้น
+  if (id === 'lesson') lsubCovers();   // ปก PDF โหลดเมื่อเปิดแท็บบทเรียน (ส่วนเอกสารอยู่ในหน้าเนื้อหา)
   if (user) {   // ถ้าเลื่อนลงมาแล้ว ให้หัวเนื้อหาของแท็บใหม่อยู่ใต้แถบเมนูพอดี (แถบไม่บังเนื้อหา)
     const top = $('#ltbody').getBoundingClientRect().top, lim = bar.getBoundingClientRect().bottom;
     if (top < lim) window.scrollTo(0, window.scrollY + top - lim - 8);
@@ -1870,23 +1876,28 @@ VIEWS.lesson = async (el, p, live) => {
       ${st.pre.canStart ? `<div class="mt"><button class="btn ${st.pre.done ? 'sec' : ''}" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic(st.pre.done ? 'repeat' : 'clip')} ${st.pre.done ? 'ทำ Pre-test อีกครั้ง' : 'เริ่มทำ Pre-test'}</button></div>` : ''}</div>`;
     const lvids = lessonVideoList(d);
     const blocks = d.contentBlocks || [], auds = d.lessonAudio || [];
-    const content = (L.description || d.sentences.length || blocks.length) ? `
+    const contentMain = (L.description || d.sentences.length || blocks.length) ? `
       <div class="section-title"><h2>${ic('book')} เนื้อหาบทเรียน</h2></div>
       ${L.description ? `<div class="card"><h3 style="margin-top:0">คำอธิบายบทเรียน</h3><p class="lt-desc">${esc(L.description)}</p></div>` : ''}
       ${blocks.map(lcBlockHtml).join('')}
       ${d.sentences.length ? `<div class="section-title"><h2>${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div>` : ''}`
-      : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้');
+      : (auds.length || lvids.length || (d.files || []).length ? '' : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้'));
     const lks = d.links || [], fls = d.files || [], seen = LSEEN[lid] || {};
+    /* หน้าเนื้อหาบทเรียนหน้าเดียว: 1 เนื้อหา 2 เสียง 3 วิดีโอ 4 เอกสาร (เสียง/วิดีโอซ่อนเมื่อไม่มี; เอกสารแสดงข้อความเมื่อไม่มี) */
+    const jump = [auds.length ? ['lc-audio', 'sound', 'เสียงประกอบ'] : null, lvids.length ? ['lc-video', 'play', 'วิดีโอประกอบ'] : null, ['lc-docs', 'file', 'เอกสารประกอบการเรียน']].filter(Boolean);
+    const content = `<div class="lcsec0">${contentMain}</div>
+      ${jump.length > 1 ? `<nav class="lcjump" aria-label="ไปยังส่วนอื่นในหน้านี้">${jump.map(j => `<button type="button" class="btn sm sec" data-act="lcJump" data-to="${j[0]}">${ic(j[1])} ${j[2]}</button>`).join('')}</nav>` : ''}
+      ${auds.length ? `<section class="lcsec" id="lc-audio" aria-labelledby="lc-audio-h"><div class="section-title"><h2 id="lc-audio-h">${ic('sound')} เสียงประกอบบทเรียน <span class="muted small">(${auds.length})</span></h2></div><div class="aplist">${auds.map(laCardHtml).join('')}</div></section>` : ''}
+      ${lvids.length ? `<section class="lcsec" id="lc-video" aria-labelledby="lc-video-h"><div class="section-title"><h2 id="lc-video-h">${ic('play')} วิดีโอประกอบบทเรียน <span class="muted small">(${lvids.length})</span></h2></div><div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div></section>` : ''}
+      <section class="lcsec lcdocs" id="lc-docs" aria-labelledby="lc-docs-h"><div class="section-title"><h2 id="lc-docs-h">${ic('file')} เอกสารประกอบการเรียน <span class="muted small">(${fls.length})</span></h2></div>
+        ${fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบการเรียน')}</section>`;
     const subs = [
       { id: 'content', th: 'เนื้อหาบทเรียน', en: 'Lesson Content', html: content },
-      { id: 'audio', th: `เสียงประกอบบทเรียน (${auds.length})`, en: 'Lesson Audio', html: `<div class="section-title"><h2>${ic('sound')} เสียงประกอบบทเรียน</h2></div>${auds.length ? `<div class="aplist">${auds.map(laCardHtml).join('')}</div>` : empty('sound', 'ยังไม่มีไฟล์เสียงประกอบบทเรียน')}` },
-      { id: 'lv', th: `วิดีโอประกอบบทเรียน (${lvids.length})`, en: 'Lesson Videos', html: `<div class="section-title"><h2>${ic('play')} วิดีโอประกอบบทเรียน</h2></div>${lvids.length ? `<div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div>` : empty('play', 'ยังไม่มีวิดีโอประกอบบทเรียน')}` },
       { id: 'links', th: `ลิงก์เนื้อหาบทเรียน (${lks.length})`, en: 'Lesson Links', html: lks.length ? `<div class="linkgrid">${lks.map(x => linkCard(x, false)).join('')}</div>` : empty('link', 'ยังไม่มีลิงก์เนื้อหาบทเรียน') },
-      { id: 'docs', th: `เอกสารประกอบบทเรียน (${fls.length})`, en: 'Lesson Documents', html: fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบบทเรียน') },
       { id: 'iv', th: `วิดีโอปฏิสัมพันธ์ (${vids.length})`, en: 'Interactive Videos', html: vids.length ? `${vGate.locked ? '<div class="notice warn small mb">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัด</div>' : ''}<div class="grid g2">${vids.map(videoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอปฏิสัมพันธ์') }
     ];
     if (!subs.some(x => x.id === LSUB[lid])) LSUB[lid] = 'content';
-    panels.lesson = `<div class="vsub" role="tablist" aria-label="หมวดในบทเรียน">${subs.map(x => `<button type="button" role="tab" data-act="lsub" data-t="${x.id}" class="${LSUB[lid] === x.id ? 'on' : ''}${seen[x.id === 'lv' ? 'video' : x.id] ? ' seen' : ''}" aria-selected="${LSUB[lid] === x.id}"><span>${x.th}</span><small>${x.en}</small></button>`).join('')}</div>
+    panels.lesson = `<div class="vsub" role="tablist" aria-label="หมวดในบทเรียน">${subs.map(x => `<button type="button" role="tab" data-act="lsub" data-t="${x.id}" class="${LSUB[lid] === x.id ? 'on' : ''}${seen[x.id] ? ' seen' : ''}" aria-selected="${LSUB[lid] === x.id}"><span>${x.th}</span><small>${x.en}</small></button>`).join('')}</div>
       ${subs.map(x => `<div class="lsubp ${LSUB[lid] === x.id ? '' : 'hidden'}" data-sub="${x.id}">${x.html}</div>`).join('')}`;
     panels.vocab = d.vocabulary.length ? `<div class="section-title"><h2>${ic('sound')} เรียนคำศัพท์และฟังเสียง</h2><div class="grow"></div>${speedButtons()}</div>
       <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
@@ -1894,10 +1905,9 @@ VIEWS.lesson = async (el, p, live) => {
     panels.exercises = xsExercisesPanel(d);
     panels.post = !st.post.required ? empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน') : `<div class="section-title"><h2>${ic('award')} แบบทดสอบหลังเรียน (Post-test)</h2></div>
     <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
-    const links = d.links || [], files = d.files || [];
-    panels.more = (links.length || files.length) ? `
-      ${links.length ? `<div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้</h2></div><div class="linkgrid">${links.map(x => linkCard(x, false)).join('')}</div>` : ''}
-      ${files.length ? `<div class="section-title"><h2>${ic('file')} เอกสารประกอบบทเรียน</h2></div><div class="docgrid">${files.map(f => docCard(f, false)).join('')}</div>` : ''}`
+    const links = d.links || [];
+    panels.more = links.length ? `
+      <div class="section-title"><h2>${ic('link')} ลิงก์แหล่งเรียนรู้</h2></div><div class="linkgrid">${links.map(x => linkCard(x, false)).join('')}</div>`
       : empty('globe', 'บทนี้ยังไม่มีแหล่งเรียนรู้เพิ่มเติม');
     const pct = st.learn.total ? Math.round(st.learn.learned / st.learn.total * 100) : 100;
     learnBar = st.post.required || st.learn.total ? `<div class="card flat ltlearn hidden" id="learnbar"><div class="row between"><b>ความคืบหน้าการเรียน</b><span class="chip ${st.learn.done ? '' : 'warn'}" id="learnchip">${st.learn.done ? '✓ เรียนครบแล้ว' : `${st.learn.learned} / ${st.learn.total} ข้อ`}</span></div>
@@ -1914,7 +1924,6 @@ VIEWS.lesson = async (el, p, live) => {
     <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
   ltStick();
   ltShow(cur, false);
-  if (LSUB[lid] === 'docs') lsubCovers();
   loadMediaImages(el);
 };
 /* ----- หมวดวิดีโอในแท็บบทเรียน ----- */
@@ -1923,15 +1932,16 @@ function lsubShow(id) {
   if (S.lessonData) LSUB[S.lessonData.lesson.lessonId] = id;
   $$('.vsub button').forEach(b => { const on = b.dataset.t === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $$('.lsubp').forEach(x => x.classList.toggle('hidden', x.dataset.sub !== id));
-  if (id === 'docs') lsubCovers();
+  if (id === 'content') lsubCovers();
   lcOnSub(id);
   const lb = $('#learnbar');
   if (lb && LT[S.lessonData.lesson.lessonId] === 'lesson') lb.classList.toggle('hidden', id !== 'content');
 }
-function lsubCovers() {   // ปก PDF โหลดเมื่อเปิดหมวดเอกสารเท่านั้น
-  const p = $('.lsubp[data-sub="docs"]');
-  if (p && !p.dataset.covers) { p.dataset.covers = '1'; loadDocCovers(p); }
+function lsubCovers() {   // ปก PDF โหลดเมื่อหน้าเนื้อหาแสดงอยู่เท่านั้น
+  const p = $('.lsubp[data-sub="content"] .lcdocs');
+  if (p && !p.dataset.covers && !p.closest('.hidden')) { p.dataset.covers = '1'; loadDocCovers(p); }
 }
+ACTIONS.lcJump = el => { const s = document.getElementById(el.dataset.to); if (s) { s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } };
 ACTIONS.lsub = el => { TTS.stop(); AudioPlay.stop(); lsubShow(el.dataset.t); };
 ACTIONS.goVideos = () => { ltShow('lesson', true); lsubShow('iv'); };
 /** วิดีโอประกอบบทเรียนของบทนี้ + ลิงก์ YouTube ช่องเดิมของบทเรียน (ไม่แสดงซ้ำถ้าเป็นวิดีโอเดียวกัน) */
@@ -3252,17 +3262,18 @@ const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(
 const docDate = d => String(d || '').slice(0, 10) || '–';
 
 /* ---------- การ์ดเอกสาร (ใช้ทั้งฝั่งครูและนักเรียน) ---------- */
+const DOC_KIND = { pdf: ['PDF', 'PDF', ''], doc: ['DOC', 'Word', 't-word'], docx: ['DOCX', 'Word', 't-word'], ppt: ['PPT', 'PowerPoint', 't-ppt'], pptx: ['PPTX', 'PowerPoint', 't-ppt'] };
 function docCard(f, teacher) {
   DOCS.files[f.fileId] = f;
-  const t = docType(f), off = teacher && f.status === 'inactive';
-  const meta = `<div class="pill-row"><span class="chip">${t.toUpperCase()}</span>${t === 'pdf' && f.pages ? `<span class="chip grey">${f.pages} หน้า</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}<span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span>${teacher ? `<span class="chip ${off ? 'grey' : 'ok'}">${off ? 'ปิดการเผยแพร่ (นักเรียนไม่เห็น)' : 'เผยแพร่'}</span>` : ''}</div>`;
+  const t = docType(f), off = teacher && f.status === 'inactive', kind = DOC_KIND[t] || DOC_KIND.pdf;
+  const meta = `<div class="pill-row"><span class="chip">${kind[1] === t.toUpperCase() ? kind[1] : kind[1] + ' · ' + t.toUpperCase()}</span>${t === 'pdf' && f.pages ? `<span class="chip grey">${f.pages} หน้า</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}<span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span>${teacher ? `<span class="chip ${off ? 'grey' : 'ok'}">${off ? 'ปิดการเผยแพร่ (นักเรียนไม่เห็น)' : 'เผยแพร่'}</span>` : ''}</div>`;
   const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} เปิดเอกสาร</button>
     <button class="btn sm sec" data-act="docDl" data-id="${esc(f.fileId)}">${ic('download')} ดาวน์โหลด</button>`
     + (teacher ? `<button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="-1" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">${ic('up')}</button><button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="1" aria-label="เลื่อนลง" title="เลื่อนลง">${ic('down')}</button><button class="btn sm sec" data-act="docToggle" data-id="${esc(f.fileId)}">${off ? ic('eye') + ' เปิดการเผยแพร่' : ic('x') + ' ปิดการเผยแพร่'}</button>` : '')
     + (teacher ? `<button class="btn sm sec" data-act="docEdit" data-id="${esc(f.fileId)}">${ic('edit')} แก้ไข / เปลี่ยนไฟล์</button><button class="btn sm danger" data-act="docDel" data-id="${esc(f.fileId)}">${ic('trash')} ลบ</button>` : '');
   return `<div class="card doccard" data-fid="${esc(f.fileId)}">
-    <div class="doccover" data-cover="${f.hasCover ? esc(f.fileId) : ''}"><span class="pdfico" aria-hidden="true">${t.toUpperCase()}</span></div>
-    <div class="docbody"><h3>${esc(f.title)}</h3><div class="muted small docfile">${esc(f.fileName)}</div>${meta}<div class="docbtns">${btns}</div></div></div>`;
+    <div class="doccover" data-cover="${f.hasCover ? esc(f.fileId) : ''}"><span class="dtype"><span class="pdfico ${kind[2]}" aria-hidden="true">${kind[0].slice(0, 3)}</span><span>${kind[1]}</span></span></div>
+    <div class="docbody"><h3>${esc(f.title)}</h3>${f.description ? `<p class="docdesc">${esc(f.description)}</p>` : ''}<div class="muted small docfile">${esc(f.fileName)}</div>${meta}<div class="docbtns">${btns}</div></div></div>`;
 }
 async function loadDocCovers(root) {
   for (const box of $$('.doccover[data-cover]', root)) {
@@ -3486,6 +3497,7 @@ VIEWS['t-files'] = async (el, p, live) => {
     <div class="card mt"><h3>${ic('plus')} เพิ่มเอกสาร</h3>
       <div class="field-row mt"><div><label for="fTitle">ชื่อเอกสาร (ถ้าเว้นว่างจะใช้ชื่อไฟล์)</label><input id="fTitle" type="text" maxlength="120" placeholder="เช่น ใบความรู้ บทที่ 1"></div>
         <div><label for="fFile">ไฟล์ PDF, DOC, DOCX, PPT, PPTX (ไม่เกิน 8 MB)</label><input id="fFile" type="file" accept="${DOC_ACCEPT}"></div></div>
+      <label for="fDesc" class="mt">คำอธิบายเอกสาร (ไม่บังคับ)</label><textarea id="fDesc" maxlength="300" rows="2" placeholder="เช่น ใบความรู้สรุปคำศัพท์และประโยคของบทนี้"></textarea>
       <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="docAdd" data-id="${esc(L.lessonId)}">${ic('plus')} อัปโหลดเอกสาร</button></div>
       <p class="muted small">บทเรียนหนึ่งบทแนบได้สูงสุด 20 ไฟล์ · ไฟล์เก็บใน Google Drive แบบส่วนตัว นักเรียนเปิด/ดาวน์โหลดได้เมื่อบทเรียนเผยแพร่แล้ว (และทำ Pre-test แล้ว หากบทนั้นมี Pre-test)</p></div>
     <div class="section-title"><h2>เอกสารของบทนี้ (${d.files.length})</h2></div>
@@ -3502,7 +3514,7 @@ ACTIONS.docAdd = async el => {
     loading(true, 'กำลังเตรียมไฟล์...');
     let meta, b64;
     try { meta = /\.(docx?|pptx?)$/i.test(file.name) ? {} : await pdfMeta(file); b64 = await blobB64(file); } finally { loading(false); }
-    const r = await callA('addLessonFile', [{ lessonId: el.dataset.id, title: $('#fTitle').value, name: file.name, b64, pages: meta.pages, cover: meta.cover }], { text: 'กำลังอัปโหลดเอกสาร...' }).catch(() => null);
+    const r = await callA('addLessonFile', [{ lessonId: el.dataset.id, title: $('#fTitle').value, description: $('#fDesc').value, name: file.name, b64, pages: meta.pages, cover: meta.cover }], { text: 'กำลังอัปโหลดเอกสาร...' }).catch(() => null);
     if (r) { toast('เพิ่มเอกสารแล้ว', 'ok'); render(); }
   } finally { el.disabled = false; }
 };
@@ -3510,6 +3522,7 @@ ACTIONS.docEdit = el => {
   const f = DOCS.files[el.dataset.id]; if (!f) return;
   openModal(`<h3>แก้ไขเอกสาร</h3>
     <label for="eTitle">ชื่อเอกสาร</label><input id="eTitle" type="text" maxlength="120" value="${esc(f.title)}">
+    <label for="eDesc" class="mt">คำอธิบายเอกสาร (ไม่บังคับ)</label><textarea id="eDesc" maxlength="300" rows="2">${esc(f.description || '')}</textarea>
     <label for="eFile" class="mt">เปลี่ยนไฟล์ (ไม่บังคับ — เว้นว่างไว้ถ้าไม่เปลี่ยน)</label><input id="eFile" type="file" accept="${DOC_ACCEPT}">
     <p class="muted small">ไฟล์ปัจจุบัน: ${esc(f.fileName)} (${esc(fmtSize(f.sizeBytes))}) — ไฟล์เดิมจะถูกย้ายไปถังขยะของ Drive เมื่อเปลี่ยนไฟล์</p>
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="closeModal">ยกเลิก</button><button class="btn" data-act="docEditSave" data-id="${esc(f.fileId)}">${ic('check')} บันทึก</button></div>`, true);
@@ -3517,7 +3530,7 @@ ACTIONS.docEdit = el => {
 ACTIONS.docEditSave = async el => {
   const file = $('#eFile').files[0], title = $('#eTitle').value.trim();
   if (!title) { toast('กรุณากรอกชื่อเอกสาร', 'warn'); return; }
-  const args = { fileId: el.dataset.id, title };
+  const args = { fileId: el.dataset.id, title, description: $('#eDesc').value };
   if (file) {
     if (!checkDocFile(file)) return;
     loading(true, 'กำลังเตรียมไฟล์...');
@@ -5593,7 +5606,7 @@ ACTIONS.lcListen = async el => { const b = (S.lessonData.contentBlocks || [])[+e
 
 /* ----- บันทึกว่านักเรียนเปิดดูส่วนใด (ใช้ติดตามการเรียนเท่านั้น ไม่กระทบเงื่อนไขปลดล็อก Pre-test / Post-test / แบบฝึกหัด) ----- */
 const LSEEN = {};   // lessonId -> { content, audio, video } ที่เปิดดูแล้วในเซสชันนี้
-const LSEEN_SUB = { content: 'content', audio: 'audio', video: 'lv' };
+const LSEEN_SUB = { content: 'content', audio: 'content', video: 'content' };   // @45 เสียง/วิดีโออยู่ในหน้าเนื้อหาเดียวกัน
 function lcTrack(kind, item) {
   const d = S.lessonData; if (!d || d.locked || S.role !== 'student') return;
   const lid = d.lesson.lessonId, seen = LSEEN[lid] = LSEEN[lid] || {};
