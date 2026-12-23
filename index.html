@@ -566,8 +566,8 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
   .bar-h{grid-template-columns:80px 1fr 52px}
 }
 @media print{.topbar,#toasts{display:none}}
-.vsub{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
-@media (max-width:900px){.vsub{grid-template-columns:repeat(6,minmax(0,1fr))}.vsub button{grid-column:span 2}.vsub button:nth-child(n+4){grid-column:span 3}}
+.vsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 14px}
+@media (max-width:640px){.vsub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vsub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 6px;border-radius:14px;border:1.5px solid var(--line,#f1d3d3);background:#fff;color:inherit;font:inherit;font-weight:600;line-height:1.3;text-align:center;cursor:pointer}
 .vsub button small{font-weight:400;opacity:.75;font-size:.75rem}
 .vsub button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -580,6 +580,56 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .vcard2 .vdesc{margin:0 0 6px;white-space:pre-line;overflow-wrap:anywhere}
 .lvstage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff}
 .lvstage iframe,.lvstage video{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* เนื้อหา / เสียง / วิดีโอประกอบบทเรียน (ส่วนที่ 12) */
+.vsub button.seen span::after{content:' ✓';color:var(--ok,#2e7d32)}
+.vsub button.on.seen span::after{color:#fff}
+.lcblk{margin:0 0 12px}
+.lcblk h3{margin:0 0 8px;overflow-wrap:anywhere}
+.lcrich{line-height:1.75;overflow-wrap:anywhere;font-size:1.02rem}
+.lcrich p{margin:0 0 .7em;white-space:pre-wrap}.lcrich p:last-child{margin-bottom:0}
+.lcrich h4,.lcrich h5{margin:.7em 0 .3em;line-height:1.35}
+.lcrich ul{margin:.3em 0 .8em 1.25em;padding:0}
+.lcrich .c-red,.lcswc-red{color:#c62828}.lcrich .c-blue{color:#1565c0}.lcrich .c-green{color:#2e7d32}.lcrich .c-orange{color:#e65100}.lcrich .c-purple{color:#6a1b9a}.lcrich .c-gray{color:#607d8b}
+.lcimg{display:block;max-width:100%;max-height:420px;margin:12px auto 0;border-radius:12px;object-fit:contain}
+.lczh{margin:0 0 6px}.lczh .hz{font-size:1.9rem;line-height:1.3;overflow-wrap:anywhere}.lczh .py{font-size:1.05rem}.lcth{color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.lcvocab{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lcvocab .grow{min-width:160px}
+.lcthumb{width:96px;height:96px;flex:0 0 auto;border-radius:12px;overflow:hidden;background:var(--g-light)}
+.lcthumb .lcimg{margin:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+.lck-grammar{border-left:5px solid var(--g)}
+.lck-dialogue .lcrich p{margin:.3em 0}
+.lcsp{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}.lcsp:last-child{border-bottom:0}
+.lcwho{flex:0 0 auto;min-width:2.2em;padding:2px 8px;border-radius:999px;background:var(--g-light);color:var(--g-dark);text-align:center;font-size:.9rem}
+.lcsay{overflow-wrap:anywhere;white-space:pre-wrap}
+.lckind{vertical-align:middle;margin-left:4px}
+.aplist{display:grid;gap:12px}
+.aplayer{padding:14px}
+.aplayer.playing{border-color:var(--g);box-shadow:0 0 0 2px var(--g-light)}
+.aphead{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.aphead h3{margin:0;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.apno{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:26px;height:26px;border-radius:999px;background:var(--g);color:#fff;font-size:.85rem}
+.apdesc{margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.apctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.apctl .btn{min-height:42px}
+.aploop.on{background:var(--g);color:#fff;border-color:var(--g)}
+.aprow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.aprow input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--g);height:28px;margin:0}
+.apvolrow input[type=range]{max-width:240px}
+.aptime{flex:0 0 auto;min-width:3.2em;font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);text-align:center}
+.apvi .ic{width:18px;height:18px;vertical-align:middle}
+.lvslot .lvstage{margin:0}
+.lvstage video{background:#000}
+.lvopen{text-align:center;padding:18px;color:#fff;position:relative;z-index:1}.lvopen p{margin:0 0 10px}
+.lctrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.lctrow.off{opacity:.7;border-style:dashed}
+.lctnum{flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:var(--g-light);color:var(--g-dark);display:flex;align-items:center;justify-content:center;font-weight:700}
+.lcfmt{gap:6px;margin:4px 0 6px;flex-wrap:wrap}
+.lcsw{min-width:34px;font-weight:700}
+.lcsw.c-red{color:#c62828}.lcsw.c-blue{color:#1565c0}.lcsw.c-green{color:#2e7d32}.lcsw.c-orange{color:#e65100}.lcsw.c-purple{color:#6a1b9a}.lcsw.c-gray{color:#607d8b}
+.lcprev{padding:10px;border:1px dashed var(--line);border-radius:12px;margin-top:6px}
+.lcprev .c-red{color:#c62828}.lcprev .c-blue{color:#1565c0}.lcprev .c-green{color:#2e7d32}.lcprev .c-orange{color:#e65100}.lcprev .c-purple{color:#6a1b9a}.lcprev .c-gray{color:#607d8b}
+.lcttabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:520px){.lcvocab{gap:10px}.lcthumb{width:72px;height:72px}.lczh .hz{font-size:1.6rem}.apctl .btn{flex:1 1 30%;padding:8px 6px}.aphead{flex-direction:column}.lctrow{align-items:flex-start}}
 .vcoverprev{width:180px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 @media (max-width:480px){.vsub{gap:6px}.vsub button{font-size:.82rem;padding:8px 3px}.vsub button small{display:none}}
 .lsubp .linkbtns .btn,.lsubp .docbtns .btn{min-height:44px}
@@ -1141,7 +1191,7 @@ const AudioPlay = {
     }
     return this.pend[audioId];
   },
-  stop() { if (this.el) { try { this.el.pause(); } catch (e) { /* ignore */ } this.el = null; } },
+  stop() { if (this.el) { try { this.el.pause(); } catch (e) { /* ignore */ } this.el = null; } if (this.onStop) this.onStop(); },
   play(url, rate) {
     this.stop();
     const a = new Audio(url);
@@ -1711,6 +1761,7 @@ function ltShow(id, user) {
     if (on) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: user ? 'smooth' : 'auto' });
   });
   $$('.lpanel').forEach(p => p.classList.toggle('hidden', p.id !== 'lp-' + id));
+  if (id === 'lesson') lcOnSub(LSUB[d.lesson.lessonId] || 'content');
   const lb = $('#learnbar');
   if (lb) lb.classList.toggle('hidden', (id !== 'lesson' || (LSUB[d.lesson.lessonId] || 'content') !== 'content') && id !== 'vocab');
   const panel = $('#lp-' + id);
@@ -1742,6 +1793,7 @@ VIEWS.lesson = async (el, p, live) => {
   if (!live()) return;
   S.lessonData = d;
   d.activity = Object.assign({ passPercent: 60, learned: [], exercises: {}, sets: [] }, d.activity || {});
+  LA.reset(); LVI.urls.forEach(u => URL.revokeObjectURL(u)); LVI.urls = [];   // เสียง/วิดีโอประกอบบทเรียนของบทก่อนหน้า
   const L = d.lesson, lid = L.lessonId;
   const st = d.status || { pre: {}, post: {}, learn: { learned: 0, total: 0 } };
   const empty = (icon, text) => `<div class="card center muted ltempty">${ic(icon)}<p>${text}</p></div>`;
@@ -1787,20 +1839,24 @@ VIEWS.lesson = async (el, p, live) => {
       ${st.pre.first ? `<div class="mt">✅ ทำแล้ว · ครั้งแรก ${scoreChip(st.pre.first.percent)} %</div>${attemptTxt(st.pre.last, st.pre.attempts, st.pre.max)}` : '<div class="mt muted">ยังไม่ได้ทำ</div>'}
       ${st.pre.canStart ? `<div class="mt"><button class="btn ${st.pre.done ? 'sec' : ''}" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic(st.pre.done ? 'repeat' : 'clip')} ${st.pre.done ? 'ทำ Pre-test อีกครั้ง' : 'เริ่มทำ Pre-test'}</button></div>` : ''}</div>`;
     const lvids = lessonVideoList(d);
-    const content = (L.description || d.sentences.length) ? `
+    const blocks = d.contentBlocks || [], auds = d.lessonAudio || [];
+    const content = (L.description || d.sentences.length || blocks.length) ? `
+      <div class="section-title"><h2>${ic('book')} เนื้อหาบทเรียน</h2></div>
       ${L.description ? `<div class="card"><h3 style="margin-top:0">คำอธิบายบทเรียน</h3><p class="lt-desc">${esc(L.description)}</p></div>` : ''}
+      ${blocks.map(lcBlockHtml).join('')}
       ${d.sentences.length ? `<div class="section-title"><h2>${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div>` : ''}`
       : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้');
-    const lks = d.links || [], fls = d.files || [];
+    const lks = d.links || [], fls = d.files || [], seen = LSEEN[lid] || {};
     const subs = [
       { id: 'content', th: 'เนื้อหาบทเรียน', en: 'Lesson Content', html: content },
+      { id: 'audio', th: `เสียงประกอบบทเรียน (${auds.length})`, en: 'Lesson Audio', html: `<div class="section-title"><h2>${ic('sound')} เสียงประกอบบทเรียน</h2></div>${auds.length ? `<div class="aplist">${auds.map(laCardHtml).join('')}</div>` : empty('sound', 'ยังไม่มีไฟล์เสียงประกอบบทเรียน')}` },
+      { id: 'lv', th: `วิดีโอประกอบบทเรียน (${lvids.length})`, en: 'Lesson Videos', html: `<div class="section-title"><h2>${ic('play')} วิดีโอประกอบบทเรียน</h2></div>${lvids.length ? `<div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div>` : empty('play', 'ยังไม่มีวิดีโอประกอบบทเรียน')}` },
       { id: 'links', th: `ลิงก์เนื้อหาบทเรียน (${lks.length})`, en: 'Lesson Links', html: lks.length ? `<div class="linkgrid">${lks.map(x => linkCard(x, false)).join('')}</div>` : empty('link', 'ยังไม่มีลิงก์เนื้อหาบทเรียน') },
       { id: 'docs', th: `เอกสารประกอบบทเรียน (${fls.length})`, en: 'Lesson Documents', html: fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบบทเรียน') },
-      { id: 'lv', th: `วิดีโอประกอบบทเรียน (${lvids.length})`, en: 'Lesson Videos', html: lvids.length ? `<div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอประกอบบทเรียน') },
       { id: 'iv', th: `วิดีโอปฏิสัมพันธ์ (${vids.length})`, en: 'Interactive Videos', html: vids.length ? `${vGate.locked ? '<div class="notice warn small mb">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัด</div>' : ''}<div class="grid g2">${vids.map(videoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอปฏิสัมพันธ์') }
     ];
     if (!subs.some(x => x.id === LSUB[lid])) LSUB[lid] = 'content';
-    panels.lesson = `<div class="vsub" role="tablist" aria-label="หมวดในบทเรียน">${subs.map(x => `<button type="button" role="tab" data-act="lsub" data-t="${x.id}" class="${LSUB[lid] === x.id ? 'on' : ''}" aria-selected="${LSUB[lid] === x.id}"><span>${x.th}</span><small>${x.en}</small></button>`).join('')}</div>
+    panels.lesson = `<div class="vsub" role="tablist" aria-label="หมวดในบทเรียน">${subs.map(x => `<button type="button" role="tab" data-act="lsub" data-t="${x.id}" class="${LSUB[lid] === x.id ? 'on' : ''}${seen[x.id === 'lv' ? 'video' : x.id] ? ' seen' : ''}" aria-selected="${LSUB[lid] === x.id}"><span>${x.th}</span><small>${x.en}</small></button>`).join('')}</div>
       ${subs.map(x => `<div class="lsubp ${LSUB[lid] === x.id ? '' : 'hidden'}" data-sub="${x.id}">${x.html}</div>`).join('')}`;
     panels.vocab = d.vocabulary.length ? `<div class="section-title"><h2>${ic('sound')} เรียนคำศัพท์และฟังเสียง</h2><div class="grow"></div>${speedButtons()}</div>
       <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
@@ -1838,6 +1894,7 @@ function lsubShow(id) {
   $$('.vsub button').forEach(b => { const on = b.dataset.t === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $$('.lsubp').forEach(x => x.classList.toggle('hidden', x.dataset.sub !== id));
   if (id === 'docs') lsubCovers();
+  lcOnSub(id);
   const lb = $('#learnbar');
   if (lb && LT[S.lessonData.lesson.lessonId] === 'lesson') lb.classList.toggle('hidden', id !== 'content');
 }
@@ -1861,11 +1918,10 @@ function videoCover(v, act) {
   return `<button type="button" class="vcover" data-act="${act}" data-id="${esc(v.videoId)}" aria-label="เล่นวิดีโอ ${esc(v.title)}">${img}<span class="pl">${ic('play')}</span>${v.duration ? `<span class="du">${mmss(v.duration)}</span>` : ''}</button>`;
 }
 function lessonVideoCard(v) {
-  return `<div class="card vcard2">${videoCover(v, 'lvWatch')}<h3>${esc(v.title)}</h3>${v.description ? `<p class="vdesc muted small">${esc(v.description)}</p>` : ''}
+  return `<div class="card vcard2"><div class="lvslot">${videoCover(v, 'lvWatch')}</div><h3>${esc(v.title)}</h3>${v.description ? `<p class="vdesc muted small">${esc(v.description)}</p>` : ''}
     ${v.duration ? `<div class="muted small">⏱ ${mmss(v.duration)}</div>` : ''}
-    <button class="btn mt" data-act="lvWatch" data-id="${esc(v.videoId)}">${ic('play')} เล่นวิดีโอ</button></div>`;
+    <button class="btn mt lvbtn" data-act="lvWatch" data-id="${esc(v.videoId)}">${ic('play')} เล่นวิดีโอ</button></div>`;
 }
-ACTIONS.lvWatch = el => go('lvideo', { id: el.dataset.id, lessonId: S.lessonData.lesson.lessonId });
 let LVURL = null;
 VIEWS.lvideo = async (el, p, live) => {
   if (LVURL) { URL.revokeObjectURL(LVURL); LVURL = null; }
@@ -1877,23 +1933,7 @@ VIEWS.lvideo = async (el, p, live) => {
     <div class="section-title"><h2>${ic('play')} ${esc(v.title)}</h2></div>
     <div class="lvstage" id="lvStage"></div>
     ${v.description ? `<div class="card mt"><p class="lt-desc" style="margin:0">${esc(v.description)}</p></div>` : ''}</div>`;
-  const stage = $('#lvStage');
-  if (v.sourceType === 'youtube') {
-    if (/^[A-Za-z0-9_-]{11}$/.test(v.youtubeId)) stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.youtubeId}?rel=0&playsinline=1" title="${esc(v.title)}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    return;
-  }
-  const msg = t => { stage.innerHTML = `<div class="center small" style="padding:12px">${esc(t)}</div>`; };
-  msg('กำลังโหลดวิดีโอ...');
-  try {
-    const blob = await fetchVideoBlob(v.videoId, v.mime, f => msg(`กำลังโหลดวิดีโอ ${Math.round(f * 100)}%`));
-    if (!live() || !stage.isConnected) return;
-    LVURL = URL.createObjectURL(blob);
-    stage.innerHTML = '';
-    const tag = document.createElement('video');
-    tag.controls = true; tag.setAttribute('playsinline', ''); tag.src = LVURL;
-    tag.onerror = () => msg('เล่นไฟล์วิดีโอไม่ได้ (รูปแบบไฟล์อาจไม่รองรับบนเบราว์เซอร์นี้)');
-    stage.appendChild(tag);
-  } catch (e) { if (stage.isConnected) msg(e.message); }
+  await lvMount($('#lvStage'), v, () => live() && !!$('#lvStage'));
 };
 function videoCard(v) {
   const g = v.progress || { status: 'new', answered: 0, total: v.questionCount, wrong: 0 }, done = g.status === 'completed';
@@ -2439,7 +2479,7 @@ VIEWS['t-lessons'] = async (el, p, live) => {
     ${ls.length ? `<div class="table-wrap"><table><thead><tr><th class="num">ลำดับ</th><th>ชื่อบทเรียน</th><th>สถานะ</th><th class="num">คำศัพท์</th><th class="num">ประโยค</th><th class="num">คะแนนเต็ม</th><th class="num">ข้อสอบ</th><th></th></tr></thead><tbody>
       ${ls.map(l => `<tr><td class="num">${l.order}</td><td class="wrap-cell"><b class="hanzi">${esc(l.title)}</b><br><span class="muted small">${esc(l.titleTh)}</span></td>
         <td>${l.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip grey">ฉบับร่าง</span>'}</td><td class="num">${l.vocabCount}</td><td class="num">${l.sentenceCount}</td><td class="num">${l.maxScore}</td><td class="num">${l.questionCount || 0}</td>
-        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="links" data-id="${esc(l.lessonId)}">${ic('link')} ลิงก์${l.linkCount ? ` (${l.linkCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
+        <td><div class="row"><button class="btn sm" data-act="vgen" data-id="${esc(l.lessonId)}">${ic('edit')} AI คำศัพท์</button><button class="btn sm" data-act="lcon" data-id="${esc(l.lessonId)}">${ic('book')} เนื้อหา${l.contentCount ? ` (${l.contentCount})` : ''}</button><button class="btn sm" data-act="laud" data-id="${esc(l.lessonId)}">${ic('sound')} เสียง${l.audioCount ? ` (${l.audioCount})` : ''}</button><button class="btn sm" data-act="files" data-id="${esc(l.lessonId)}">${ic('file')} เอกสาร${l.fileCount ? ` (${l.fileCount})` : ''}</button><button class="btn sm" data-act="vids" data-id="${esc(l.lessonId)}">${ic('play')} วิดีโอ${l.videoCount ? ` (${l.videoCount})` : ''}</button><button class="btn sm" data-act="links" data-id="${esc(l.lessonId)}">${ic('link')} ลิงก์${l.linkCount ? ` (${l.linkCount})` : ''}</button><button class="btn sm" data-act="questions" data-id="${esc(l.lessonId)}">${ic('clip')} ข้อสอบ</button><button class="btn sm sec" data-act="lessonEdit" data-id="${esc(l.lessonId)}">${ic('edit')} แก้ไข</button><button class="btn sm danger" data-act="lessonDel" data-id="${esc(l.lessonId)}" data-t="${esc(l.title)}">${ic('trash')} ลบ</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="card center muted">ยังไม่มีบทเรียน กด "เพิ่มบทเรียนใหม่"</div>'}`;
 };
 ACTIONS.lessonNew = () => go('t-lesson-edit', { id: null });
@@ -4568,7 +4608,7 @@ function vTeacherRow(v, i, n, L) {
   const iv = v.videoType !== 'lesson_video', m = String(v.coverImage || '');
   return `<div class="card vitem"><div class="vthumb">${m.startsWith('media:') ? `<img alt="" data-media="${esc(m.slice(6))}">` : v.youtubeId ? `<img alt="" loading="lazy" src="${ytThumb(v.youtubeId)}">` : ic('play')}</div>
       <div class="grow" style="min-width:200px"><h3 style="margin:0">${esc(v.title)}</h3>${v.description ? `<div class="muted small">${esc(v.description)}</div>` : ''}
-        <div class="pill-row"><span class="chip grey">${v.sourceType === 'youtube' ? 'YouTube' : 'ไฟล์อัปโหลด'}</span><span class="chip grey">${v.duration ? mmss(v.duration) : 'ยังไม่ระบุความยาว'}</span>
+        <div class="pill-row"><span class="chip grey">${esc(VSRC_LABEL[v.sourceType] || 'ไฟล์อัปโหลด')}</span><span class="chip grey">${v.duration ? mmss(v.duration) : 'ยังไม่ระบุความยาว'}</span>
           ${iv ? `<span class="chip ${v.questionCount ? 'grey' : 'warn'}">${v.questionCount} คำถาม</span><span class="chip grey">${v.required ? 'บังคับดู' : 'ไม่บังคับ'}</span>` : ''}
           ${v.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip warn">ฉบับร่าง</span>'}${iv && v.aiMode ? `<span class="chip grey">สร้างโดย ${v.aiMode === 'claude' ? 'AI Claude' : 'โหมดฟรี'}</span>` : ''}</div></div>
       <div class="row"><span class="txord"><button class="btn sm sec" data-act="vMove" data-id="${esc(v.videoId)}" data-d="-1" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="vMove" data-id="${esc(v.videoId)}" data-d="1" ${i < n - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">▼</button></span>
@@ -4631,10 +4671,11 @@ VIEWS['t-video-edit'] = async (el, p, live) => {
   vePrevDestroy();
   const [info, ed, ls] = await Promise.all([callA('getVideos', [p.lessonId]), p.id ? callA('getVideoForEdit', [p.id]) : Promise.resolve(null), callA('getLessons')]);
   if (!live()) return;
+  VE.origSrc = ed ? ed.video.sourceType : '';
   Object.assign(VE, { lessons: ls, type: ed ? ed.video.videoType : (p.type === 'lesson_video' ? 'lesson_video' : 'interactive_video'), lessonId: p.lessonId, id: p.id || null, mode: info.mode, maxBytes: info.maxBytes, lessonTitle: info.lesson.title, file: null, seed: 0, notes: [] });
   if (ed) {
     const v = ed.video;
-    VE.v = { description: v.description || '', coverImage: v.coverImage || '', title: v.title, sourceType: v.sourceType, url: v.youtubeId ? 'https://youtu.be/' + v.youtubeId : '', duration: v.duration, transcript: v.transcript, difficulty: v.difficulty, qTarget: v.qTarget || 5, required: v.required, status: v.status, sizeBytes: v.sizeBytes, mime: v.mime, aiMode: v.aiMode };
+    VE.v = { description: v.description || '', coverImage: v.coverImage || '', title: v.title, sourceType: v.sourceType, url: v.youtubeId ? 'https://youtu.be/' + v.youtubeId : (v.url || ''), duration: v.duration, transcript: v.transcript, difficulty: v.difficulty, qTarget: v.qTarget || 5, required: v.required, status: v.status, sizeBytes: v.sizeBytes, mime: v.mime, aiMode: v.aiMode };
     VE.qs = ed.questions.map(q => Object.assign({}, q));
   } else {
     VE.v = { description: '', coverImage: '', title: '', sourceType: 'youtube', url: '', duration: 0, transcript: '', difficulty: 'medium', qTarget: 5, required: true, status: 'draft', sizeBytes: 0, mime: '', aiMode: '' };
@@ -4650,10 +4691,10 @@ function veDraw() {
     <div class="section-title"><h2>${ic('play')} ${VE.id ? 'แก้ไข' : 'เพิ่ม'}${iv ? 'วิดีโอปฏิสัมพันธ์' : 'วิดีโอประกอบบทเรียน'} <span class="muted small hanzi">· ${esc(VE.lessonTitle)}</span></h2></div>
     <div class="card"><h3>1. ข้อมูลวิดีโอ</h3>
       <div class="field-row"><div><label>ชื่อวิดีโอ</label><input id="veTitle" maxlength="120" value="${esc(v.title)}" placeholder="เช่น บทสนทนาแนะนำตัว"></div>
-        <div><label>แหล่งวิดีโอ</label><select id="veSrc" data-change="veSrc"><option value="youtube" ${!isUp ? 'selected' : ''}>ลิงก์ YouTube</option><option value="upload" ${isUp ? 'selected' : ''}>อัปโหลดไฟล์วิดีโอ</option></select></div>
+        <div><label>แหล่งวิดีโอ</label><select id="veSrc" data-change="veSrc"><option value="youtube" ${v.sourceType === 'youtube' ? 'selected' : ''}>ลิงก์ YouTube</option><option value="upload" ${isUp ? 'selected' : ''}>อัปโหลดไฟล์วิดีโอ</option>${iv ? '' : `<option value="drive" ${v.sourceType === 'drive' ? 'selected' : ''}>ไฟล์ใน Google Drive (ลิงก์)</option><option value="link" ${v.sourceType === 'link' ? 'selected' : ''}>ลิงก์วิดีโออื่น (Vimeo / ไฟล์ .mp4 ฯลฯ)</option>`}</select></div>
         <div><label>ความยาววิดีโอ (นาที:วินาที)</label><div class="row" style="flex-wrap:nowrap"><input id="veDur" value="${v.duration ? mmss(v.duration) : ''}" placeholder="เช่น 3:25" style="min-width:90px"><button class="btn sm sec" data-act="veGetDur" title="อ่านความยาวจากตัวอย่างวิดีโอ">อ่านจากตัวอย่าง</button></div></div>
         <div class="${ivCls}"><label>การบังคับดู</label><select id="veReq"><option value="1" ${v.required ? 'selected' : ''}>บังคับ: ต้องดูจบก่อนทำแบบฝึกหัด</option><option value="0" ${!v.required ? 'selected' : ''}>ไม่บังคับ</option></select></div></div>
-      <div id="veYtBox" class="${isUp ? 'hidden' : ''}"><label>ลิงก์ YouTube</label><input id="veUrl" data-input="veUrlIn" value="${esc(v.url)}" placeholder="https://www.youtube.com/watch?v=... หรือ https://youtu.be/..."></div>
+      <div id="veYtBox" class="${isUp ? 'hidden' : ''}"><label id="veUrlLbl">${VE_URL_LBL[v.sourceType] || VE_URL_LBL.youtube}</label><input id="veUrl" data-input="veUrlIn" value="${esc(v.url)}" placeholder="${esc(VE_URL_PH[v.sourceType] || VE_URL_PH.youtube)}"></div>
       <div id="veUpBox" class="${isUp ? '' : 'hidden'}"><label>ไฟล์วิดีโอ (MP4 / WebM / Ogg ไม่เกิน ${Math.round(VE.maxBytes / 1048576)} MB)</label><input id="veFile" type="file" accept="video/mp4,video/webm,video/ogg" data-change="veFileIn">
         ${VE.id && v.sizeBytes ? `<div class="small muted mt" id="veFileNote">ไฟล์ที่อัปโหลดไว้แล้ว ${(v.sizeBytes / 1048576).toFixed(1)} MB (เลือกไฟล์ใหม่เพื่อแทนที่) · วิดีโอยาวให้ใช้ลิงก์ YouTube แบบไม่แสดงในรายการ (Unlisted)</div>` : '<div class="small muted mt">วิดีโอยาวหรือไฟล์ใหญ่ ให้อัปโหลดขึ้น YouTube แบบ "ไม่แสดงในรายการ" แล้ววางลิงก์แทน</div>'}</div>
       <label>บทเรียนที่เชื่อมโยง</label><select id="veLesson">${VE.lessons.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === VE.lessonId ? 'selected' : ''}>บทที่ ${esc(l.order)}: ${esc(l.title)}${l.titleTh ? ' · ' + esc(l.titleTh) : ''}</option>`).join('')}</select>
@@ -4711,7 +4752,7 @@ function veNotes() {
   b.innerHTML = VE.notes.length ? `<div class="mt">${VE.notes.map(n => `<div class="notice small mb">${esc(n)}</div>`).join('')}</div>` : '';
 }
 ACTIONS.veBack = () => { vePrevDestroy(); goBack(); };
-ACTIONS.veSrc = () => { veSyncMeta(); $('#veYtBox').classList.toggle('hidden', VE.v.sourceType === 'upload'); $('#veUpBox').classList.toggle('hidden', VE.v.sourceType !== 'upload'); vePreview(); };
+ACTIONS.veSrc = () => { veSyncMeta(); const ul = $('#veUrlLbl'); if (ul) { ul.textContent = VE_URL_LBL[VE.v.sourceType] || VE_URL_LBL.youtube; $('#veUrl').placeholder = VE_URL_PH[VE.v.sourceType] || VE_URL_PH.youtube; } $('#veYtBox').classList.toggle('hidden', VE.v.sourceType === 'upload'); $('#veUpBox').classList.toggle('hidden', VE.v.sourceType !== 'upload'); vePreview(); };
 let veUrlT = null;
 ACTIONS.veUrlIn = () => { clearTimeout(veUrlT); veUrlT = setTimeout(() => { veSyncMeta(); vePreview(); }, 700); };
 ACTIONS.veFileIn = el => {
@@ -4743,6 +4784,7 @@ async function vePreview() {
   veSyncMeta();
   const v = VE.v;
   let src = null;
+  if (v.sourceType === 'drive' || v.sourceType === 'link') { box.innerHTML = v.url ? lvPreviewHtml(v) : '<p class="muted small">วางลิงก์ด้านบนเพื่อดูตัวอย่าง</p>'; return; }
   if (v.sourceType === 'youtube') {
     const id = ytIdOf(v.url);
     if (!id) { box.innerHTML = '<p class="muted small">วางลิงก์ YouTube ด้านบนเพื่อดูตัวอย่าง</p>'; return; }
@@ -4949,6 +4991,9 @@ ACTIONS.veSave = async el => {
   const payload = { videoId: VE.id, videoType: VE.type, lessonId: $('#veLesson').value || VE.lessonId, description: v.description, coverImage: v.coverImage || '', title: v.title, sourceType: v.sourceType, duration: v.duration, transcript: v.transcript, difficulty: v.difficulty, qTarget: v.qTarget, required: v.required, status, aiMode: v.aiMode };
   if (v.sourceType === 'youtube') {
     if (!ytIdOf(v.url)) { toast('ลิงก์ YouTube ไม่ถูกต้อง', 'warn'); return; }
+    payload.url = v.url;
+  } else if (v.sourceType === 'drive' || v.sourceType === 'link') {
+    if (!v.url && !(VE.id && v.sourceType === VE.origSrc)) { toast(v.sourceType === 'drive' ? 'กรุณาวางลิงก์ไฟล์ใน Google Drive' : 'กรุณาวางลิงก์วิดีโอ', 'warn'); return; }
     payload.url = v.url;
   } else if (VE.file) {
     if (VE.file.size > VE.maxBytes) { toast('ไฟล์วิดีโอใหญ่เกินกำหนด', 'err'); return; }
@@ -5461,6 +5506,474 @@ async function linkMove(el, dir) {
 }
 ACTIONS.linkUp = el => linkMove(el, -1);
 ACTIONS.linkDown = el => linkMove(el, 1);
+const VE_URL_LBL = { youtube: 'ลิงก์ YouTube', drive: 'ลิงก์ไฟล์วิดีโอใน Google Drive', link: 'ลิงก์วิดีโอ' };
+const VE_URL_PH = { youtube: 'https://www.youtube.com/watch?v=... หรือ https://youtu.be/...', drive: 'https://drive.google.com/file/d/…/view (ตั้งการแชร์เป็น "ทุกคนที่มีลิงก์")', link: 'https://vimeo.com/123456789 หรือ https://…/video.mp4' };
+/* =====================================================================
+   เนื้อหา เสียง และวิดีโอประกอบบทเรียน (ส่วนที่ 12)
+   นักเรียน: เมนูบทเรียน > เนื้อหาบทเรียน / เสียงประกอบบทเรียน / วิดีโอประกอบบทเรียน (หน้าเดียวกัน ไม่เพิ่มเมนูหลัก)
+   ครู: จัดการจากหน้า "จัดการบทเรียน" > ปุ่ม เนื้อหา / เสียง (วิดีโอใช้หน้าจัดการวิดีโอเดิม)
+   ===================================================================== */
+const LC_COLORS = { red: 'c-red', blue: 'c-blue', green: 'c-green', orange: 'c-orange', purple: 'c-purple', gray: 'c-gray' };
+const VSRC_LABEL = { youtube: 'YouTube', upload: 'ไฟล์อัปโหลด', drive: 'Google Drive', link: 'ลิงก์วิดีโอ' };
+
+/** ข้อความที่ครูจัดรูปแบบ: ใช้ esc ก่อนเสมอ แล้วจึงแปลง **ตัวหนา** __ขีดเส้นใต้__ [red]สี[/red] # หัวข้อ - รายการ (ไม่เปลี่ยนเนื้อหา) */
+function lcInline(s) {
+  return s.replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/__([^_\n]+?)__/g, '<u>$1</u>')
+    .replace(/\[(red|blue|green|orange|purple|gray)\]([\s\S]*?)\[\/\1\]/g, (m, c, t) => `<span class="${LC_COLORS[c]}">${t}</span>`);
+}
+function lcRich(text) {
+  const src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  if (!src.trim()) return '';
+  const out = []; let para = [], list = [];
+  const flushP = () => { if (para.length) { out.push(`<p>${para.join('<br>')}</p>`); para = []; } };
+  const flushL = () => { if (list.length) { out.push(`<ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`); list = []; } };
+  src.split('\n').forEach(raw => {
+    let m;
+    if (!raw.trim()) { flushP(); flushL(); }
+    else if ((m = raw.match(/^(#{1,2})\s+(.+)$/))) { flushP(); flushL(); const n = m[1].length + 3; out.push(`<h${n}>${lcInline(esc(m[2]))}</h${n}>`); }
+    else if ((m = raw.match(/^[-•]\s+(.+)$/))) { flushP(); list.push(lcInline(esc(m[1]))); }
+    else { flushL(); para.push(lcInline(esc(raw))); }
+  });
+  flushP(); flushL();
+  return out.join('');
+}
+/** บทสนทนา: บรรทัดที่ขึ้นต้นด้วย "ชื่อผู้พูด: ข้อความ" แสดงเป็นแถวผู้พูด บรรทัดอื่นแสดงตามปกติ */
+function lcDialogue(text) {
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  return lines.filter(l => l.trim()).map(raw => {
+    const m = raw.match(/^([^\s:：]{1,14})\s*[:：]\s*(.*)$/);
+    return m ? `<div class="lcsp"><b class="lcwho">${esc(m[1])}</b><span class="lcsay">${lcInline(esc(m[2]))}</span></div>` : `<p>${lcInline(esc(raw))}</p>`;
+  }).join('');
+}
+function lcBlockHtml(b, i) {
+  const img = b.imageRef ? `<img class="lcimg" alt="${esc(b.title || 'รูปประกอบบทเรียน')}" data-media="${esc(b.imageRef.slice(6))}" decoding="async">` : '';
+  const wordy = b.kind === 'vocab' || b.kind === 'sentence';
+  const chip = b.kind !== 'text' ? `<span class="chip grey lckind">${esc(b.kindLabel || '')}</span>` : '';
+  const zh = (b.hanzi || b.pinyin || b.thai) ? `<div class="lczh">${b.hanzi ? `<div class="hz hanzi">${esc(b.hanzi)}</div>` : ''}${b.pinyin ? `<div class="py">${pyHtml(b.pinyin)}</div>` : ''}${b.thai ? `<div class="lcth">${esc(b.thai)}</div>` : ''}</div>` : '';
+  const listen = wordy && b.hanzi ? `<button class="btn sm" data-act="lcListen" data-i="${i}">${ic('sound')} ฟังเสียง</button>` : '';
+  const body = b.body ? `<div class="lcrich">${b.kind === 'dialogue' ? lcDialogue(b.body) : lcRich(b.body)}</div>` : '';
+  return `<div class="card lcblk lck-${esc(b.kind)}" data-ci="${i}">
+    ${b.title || chip ? `<h3>${esc(b.title)} ${chip}</h3>` : ''}
+    ${wordy ? `<div class="lcvocab">${img ? `<div class="lcthumb">${img}</div>` : ''}<div class="grow">${zh}</div>${listen}</div>${body}` : `${zh}${body}${img}`}
+  </div>`;
+}
+ACTIONS.lcListen = async el => { const b = (S.lessonData.contentBlocks || [])[+el.dataset.i]; if (b && b.hanzi) { TTS.stop(); await TTS.speak(b.hanzi); } };
+
+/* ----- บันทึกว่านักเรียนเปิดดูส่วนใด (ใช้ติดตามการเรียนเท่านั้น ไม่กระทบเงื่อนไขปลดล็อก Pre-test / Post-test / แบบฝึกหัด) ----- */
+const LSEEN = {};   // lessonId -> { content, audio, video } ที่เปิดดูแล้วในเซสชันนี้
+const LSEEN_SUB = { content: 'content', audio: 'audio', video: 'lv' };
+function lcTrack(kind, item) {
+  const d = S.lessonData; if (!d || d.locked || S.role !== 'student') return;
+  const lid = d.lesson.lessonId, seen = LSEEN[lid] = LSEEN[lid] || {};
+  if (!seen[kind]) { seen[kind] = true; const b = $(`.vsub button[data-t="${LSEEN_SUB[kind]}"]`); if (b) b.classList.add('seen'); }
+  const key = kind + '|' + (item || ''); seen[key] = seen[key] || 0;
+  if (seen[key]) return; seen[key] = 1;
+  callA('trackLessonView', [{ lessonId: lid, kind, item: item || '' }], { silent: true, quiet: true }).catch(() => null);
+}
+function lcOnSub(sub) { const d = S.lessonData; if (d && !d.locked && sub === 'content' && (d.contentBlocks || []).length) lcTrack('content'); }
+
+/* ----- เสียงประกอบบทเรียน: เครื่องเล่น เล่น/หยุดชั่วคราว/แถบความคืบหน้า/ความยาว/ระดับเสียง/เล่นซ้ำ ----- */
+const LA = { els: {}, urls: [], vol: 1, loop: {}, busy: {} };
+LA.reset = () => { Object.values(LA.els).forEach(a => { try { a.pause(); a.removeAttribute('src'); } catch (e) { /* ข้าม */ } }); LA.urls.forEach(u => URL.revokeObjectURL(u)); LA.els = {}; LA.urls = []; LA.busy = {}; };
+LA.stopAll = except => { Object.entries(LA.els).forEach(([id, a]) => { if (id !== except && !a.paused) { try { a.pause(); } catch (e) { /* ข้าม */ } } }); };
+AudioPlay.onStop = () => { LA.stopAll(); lvResetAll(); };
+function laData(aid) { return ((S.lessonData && S.lessonData.lessonAudio) || []).find(x => x.audioId === aid); }
+function laCardHtml(a, i) {
+  const id = esc(a.audioId);
+  return `<div class="card aplayer" data-aid="${id}" data-dur="${+a.duration || 0}">
+    <div class="aphead"><div class="apinfo"><h3><span class="apno">${i + 1}</span>${esc(a.title)}</h3>${a.description ? `<p class="muted small apdesc">${esc(a.description)}</p>` : ''}</div><span class="chip grey apstate" aria-live="polite">พร้อมเล่น</span></div>
+    <div class="apctl"><button class="btn sm" data-act="apPlay" data-aid="${id}" aria-label="เล่นเสียง ${esc(a.title)}">${ic('play')} เล่น</button>
+      <button class="btn sm sec" data-act="apPause" data-aid="${id}" disabled aria-label="หยุดชั่วคราว">${ic('pause')} หยุดชั่วคราว</button>
+      <button class="btn sm sec aploop" data-act="apLoop" data-aid="${id}" aria-pressed="false" aria-label="เล่นซ้ำ">${ic('repeat')} เล่นซ้ำ</button></div>
+    <div class="aprow"><span class="aptime apcur">0:00</span><input type="range" class="apseek" min="0" max="1000" value="0" step="1" data-input="apSeek" data-aid="${id}" aria-label="ตำแหน่งการเล่น"><span class="aptime aptot">${mmss(a.duration || 0)}</span></div>
+    <div class="aprow apvolrow"><span class="apvi">${ic('sound')}</span><input type="range" class="apvol" min="0" max="100" value="${Math.round(LA.vol * 100)}" step="1" data-input="apVol" aria-label="ระดับเสียง"><span class="aptime apvp">${Math.round(LA.vol * 100)}%</span></div>
+  </div>`;
+}
+function laUi(aid, state) {
+  const card = $(`.aplayer[data-aid="${aid}"]`); if (!card) return;
+  const el = LA.els[aid];
+  const dur = el && isFinite(el.duration) && el.duration > 0 ? el.duration : (+card.dataset.dur || 0);
+  const cur = el ? el.currentTime : 0;
+  const seek = $('.apseek', card);
+  if (!card.classList.contains('dragging')) seek.value = dur ? Math.min(1000, Math.round(cur / dur * 1000)) : 0;
+  $('.apcur', card).textContent = mmss(cur); $('.aptot', card).textContent = mmss(dur);
+  const playing = !!el && !el.paused && !el.ended;
+  card.classList.toggle('playing', playing);
+  $('[data-act=apPlay]', card).disabled = playing || !!LA.busy[aid];
+  $('[data-act=apPause]', card).disabled = !playing;
+  const loop = !!LA.loop[aid], lb = $('.aploop', card);
+  lb.setAttribute('aria-pressed', loop); lb.classList.toggle('on', loop);
+  const st = state || (LA.busy[aid] ? 'กำลังโหลดไฟล์เสียง...' : playing ? 'กำลังเล่น' : el && el.ended ? 'เล่นจบแล้ว' : el && el.currentTime > 0 ? 'หยุดชั่วคราว' : 'พร้อมเล่น');
+  const chip = $('.apstate', card); chip.textContent = st; chip.className = 'chip apstate ' + (playing ? '' : /ไม่ได้|ผิดพลาด/.test(st) ? 'bad' : 'grey');
+}
+async function laGet(aid) {
+  if (LA.els[aid]) return LA.els[aid];
+  const a = laData(aid); if (!a) throw new Error('ไม่พบไฟล์เสียงนี้');
+  let src = a.url;
+  if (a.type !== 'url') {
+    LA.busy[aid] = true; laUi(aid);
+    try {
+      const parts = []; let total = 1, mime = a.mime || 'audio/mpeg';
+      for (let i = 0; i < total; i++) {
+        const r = await callA('getLessonAudioData', [{ audioId: aid, part: i }], { silent: true, quiet: true });
+        total = r.parts; mime = r.mime || mime; parts.push(b64Blob(r.b64, r.mime));
+        laUi(aid, total > 1 ? `กำลังโหลดไฟล์เสียง ${Math.round((i + 1) / total * 100)}%` : undefined);
+      }
+      src = URL.createObjectURL(new Blob(parts, { type: mime })); LA.urls.push(src);
+    } finally { LA.busy[aid] = false; }
+  }
+  if (LA.els[aid]) return LA.els[aid];
+  const el = new Audio();
+  el.preload = 'metadata'; el.volume = LA.vol; el.loop = !!LA.loop[aid];
+  const upd = () => laUi(aid);
+  ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended', 'playing'].forEach(ev => el.addEventListener(ev, upd));
+  el.addEventListener('error', () => { delete LA.els[aid]; laUi(aid, 'เล่นไฟล์เสียงนี้ไม่ได้'); toast('เล่นไฟล์เสียงนี้ไม่ได้ (รูปแบบไฟล์ไม่รองรับหรือลิงก์ใช้ไม่ได้) กรุณาแจ้งครู', 'err', 6000); });
+  el.src = src;
+  LA.els[aid] = el;
+  return el;
+}
+ACTIONS.apPlay = async el => {
+  const aid = el.dataset.aid;
+  TTS.stop();   // หยุดเสียง/วิดีโออื่นก่อน (เล่นทีละรายการ)
+  let a;
+  try { a = await laGet(aid); } catch (e) { laUi(aid, 'โหลดไม่ได้'); toast(e.message || 'โหลดไฟล์เสียงไม่สำเร็จ', 'err', 6000); return; }
+  LA.stopAll(aid);
+  try { await a.play(); lcTrack('audio', (laData(aid) || {}).title); }
+  catch (e) {
+    if (e && e.name === 'NotAllowedError') laUi(aid, 'โหลดเสร็จแล้ว กดเล่นอีกครั้ง');
+    else if (e && e.name !== 'AbortError') { laUi(aid, 'เล่นไม่ได้'); toast('เล่นไฟล์เสียงนี้ไม่ได้ กรุณาลองใหม่หรือแจ้งครู', 'err', 5000); }
+  }
+};
+ACTIONS.apPause = el => { const a = LA.els[el.dataset.aid]; if (a) a.pause(); };
+ACTIONS.apLoop = el => {
+  const aid = el.dataset.aid; LA.loop[aid] = !LA.loop[aid];
+  if (LA.els[aid]) LA.els[aid].loop = LA.loop[aid];
+  laUi(aid);
+};
+ACTIONS.apSeek = async el => {
+  const aid = el.dataset.aid, card = el.closest('.aplayer');
+  card.classList.add('dragging'); clearTimeout(card._dt); card._dt = setTimeout(() => card.classList.remove('dragging'), 600);
+  let a = LA.els[aid];
+  if (!a) { try { a = await laGet(aid); } catch (e) { return; } }
+  const apply = () => { if (isFinite(a.duration) && a.duration > 0) { a.currentTime = el.value / 1000 * a.duration; laUi(aid); } };
+  if (a.readyState >= 1) apply(); else a.addEventListener('loadedmetadata', apply, { once: true });
+};
+ACTIONS.apVol = el => {
+  LA.vol = Math.max(0, Math.min(1, el.value / 100));
+  Object.values(LA.els).forEach(a => { a.volume = LA.vol; });
+  $$('.apvol').forEach(r => { r.value = Math.round(LA.vol * 100); });
+  $$('.apvp').forEach(s => { s.textContent = Math.round(LA.vol * 100) + '%'; });
+};
+
+/* ----- วิดีโอประกอบบทเรียน: เล่นในหน้าเดียวกัน (YouTube / ไฟล์อัปโหลด / Google Drive / ลิงก์วิดีโอ) ----- */
+function lvLinkKind(url) {
+  const u = String(url || '');
+  const m = u.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d{5,12})(?:[?#\/]|$)/i) || u.match(/^https?:\/\/player\.vimeo\.com\/video\/(\d{5,12})(?:[?#\/]|$)/i);
+  if (m) return { k: 'vimeo', id: m[1] };
+  if (/^https?:\/\/[^?#\s]+\.(mp4|webm|ogv|ogg|m4v|mov)(\?[^#\s]*)?(#\S*)?$/i.test(u)) return { k: 'file' };
+  return { k: 'page' };
+}
+function lvEmbedHtml(v) {
+  const title = esc(v.title || 'วิดีโอประกอบบทเรียน');
+  const frame = src => `<iframe src="${esc(src)}" title="${title}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  if (v.sourceType === 'youtube') return /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId || '') ? frame(`https://www.youtube.com/embed/${v.youtubeId}?rel=0&playsinline=1`) : '';
+  if (v.sourceType === 'drive') return /^[A-Za-z0-9_-]{15,}$/.test(v.driveId || '') ? frame(`https://drive.google.com/file/d/${v.driveId}/preview`) : '';
+  if (v.sourceType === 'link') {
+    const url = lkSafeUrl(v.url); if (!url) return '';
+    const k = lvLinkKind(url);
+    if (k.k === 'vimeo') return frame(`https://player.vimeo.com/video/${k.id}`);
+    if (k.k === 'file') return `<video controls playsinline preload="metadata" src="${esc(url)}"></video>`;
+    return `<div class="lvopen"><p>วิดีโอนี้ต้องเปิดดูที่เว็บไซต์ต้นทาง</p><a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('ext')} เปิดวิดีโอในแท็บใหม่</a></div>`;
+  }
+  return '';
+}
+const LVI = { urls: [] };
+async function lvMount(stage, v, alive) {
+  const msg = t => { stage.innerHTML = `<div class="center small" style="padding:12px">${esc(t)}</div>`; };
+  if (v.sourceType === 'upload') {
+    msg('กำลังโหลดวิดีโอ...');
+    try {
+      const blob = await fetchVideoBlob(v.videoId, v.mime, f => { if (alive()) msg(`กำลังโหลดวิดีโอ ${Math.round(f * 100)}%`); });
+      if (!alive()) return;
+      const url = URL.createObjectURL(blob); LVI.urls.push(url);
+      stage.innerHTML = '';
+      const tag = document.createElement('video');
+      tag.controls = true; tag.setAttribute('playsinline', ''); tag.src = url;
+      tag.onerror = () => msg('เล่นไฟล์วิดีโอไม่ได้ (รูปแบบไฟล์อาจไม่รองรับบนเบราว์เซอร์นี้)');
+      stage.appendChild(tag);
+      tag.play().catch(() => null);
+    } catch (e) { if (alive()) msg(e.message || 'โหลดวิดีโอไม่สำเร็จ'); return; }
+  } else {
+    const h = lvEmbedHtml(v);
+    if (!h) { msg('เปิดวิดีโอนี้ไม่ได้ ลิงก์อาจไม่ถูกต้อง กรุณาแจ้งครู'); return; }
+    stage.innerHTML = h;
+    const t = stage.querySelector('video');
+    if (t) { t.onerror = () => msg('เล่นวิดีโอนี้ไม่ได้ (ลิงก์ใช้ไม่ได้หรือรูปแบบไฟล์ไม่รองรับ)'); t.play().catch(() => null); }
+  }
+  lcTrack('video', v.title);
+}
+function lvReset(slot) { if (slot.dataset.cover !== undefined) { slot.innerHTML = slot.dataset.cover; delete slot.dataset.cover; slot.classList.remove('on'); loadMediaImages(slot); const b = slot.closest('.vcard2'); if (b) { const pb = $('.lvbtn', b); if (pb) pb.innerHTML = `${ic('play')} เล่นวิดีโอ`; } } }
+function lvResetAll() { $$('.lvslot.on').forEach(lvReset); }
+ACTIONS.lvWatch = async el => {
+  const d = S.lessonData, card = el.closest('.vcard2');
+  const v = d && lessonVideoList(d).find(x => x.videoId === el.dataset.id);
+  if (!v || !card) return;
+  const slot = $('.lvslot', card);
+  if (slot.classList.contains('on')) { lvReset(slot); return; }   // กดปุ่มซ้ำ = ปิดวิดีโอ
+  TTS.stop();   // หยุดเสียงและวิดีโออื่นก่อน (ดูทีละรายการ)
+  slot.dataset.cover = slot.innerHTML; slot.classList.add('on');
+  slot.innerHTML = '<div class="lvstage"></div>';
+  const pb = $('.lvbtn', card); if (pb) pb.innerHTML = `${ic('x')} ปิดวิดีโอ`;
+  await lvMount($('.lvstage', slot), v, () => slot.isConnected && slot.classList.contains('on'));
+};
+function lvPreviewHtml(v) {
+  const h = lvEmbedHtml(Object.assign({ videoId: '', youtubeId: '', driveId: '' }, v, v.sourceType === 'drive' ? { driveId: (String(v.url || '').match(/\/file\/d\/([A-Za-z0-9_-]{15,})|[?&]id=([A-Za-z0-9_-]{15,})/) || []).slice(1).find(Boolean) || '' } : {}));
+  return h ? `<div class="lvstage">${h}</div>` : '<p class="muted small">ใส่ลิงก์ที่ถูกต้องเพื่อดูตัวอย่าง</p>';
+}
+
+/* ----- ครู: จัดการเนื้อหา / เสียงประกอบบทเรียน ----- */
+NAV_GROUP['t-lcontent'] = 't-lessons';
+const LCT = { data: null, audio: null, lessonId: '', tab: 'content', byId: {}, aById: {} };
+const LC_KIND_ICON = { text: 'book', vocab: 'vocab', sentence: 'sound', dialogue: 'users', grammar: 'edit' };
+ACTIONS.lcon = el => go('t-lcontent', { id: el.dataset.id, tab: 'content' });
+ACTIONS.laud = el => go('t-lcontent', { id: el.dataset.id, tab: 'audio' });
+ACTIONS.lcLesson = el => go('t-lcontent', { id: el.value, tab: LCT.tab }, false);
+ACTIONS.lcTab = el => go('t-lcontent', { id: LCT.lessonId, tab: el.dataset.t }, false);
+
+VIEWS['t-lcontent'] = async (el, p, live) => {
+  const ls = await callA('getLessons');
+  if (!live()) return;
+  if (!ls.length) { el.innerHTML = '<div class="card center muted">ยังไม่มีบทเรียน กรุณาเพิ่มบทเรียนก่อน</div>'; return; }
+  const lessonId = p.id && ls.some(l => l.lessonId === p.id) ? p.id : ls[0].lessonId, tab = p.tab === 'audio' ? 'audio' : 'content';
+  const [c, a] = await Promise.all([callA('getLessonContent', [{ lessonId }]), callA('getLessonAudio', [{ lessonId }])]);
+  if (!live()) return;
+  Object.assign(LCT, { data: c, audio: a, lessonId, tab, byId: {}, aById: {} });
+  c.blocks.forEach(b => { LCT.byId[b.contentId] = b; });
+  a.audio.forEach(x => { LCT.aById[x.audioId] = x; });
+  const L = ls.find(l => l.lessonId === lessonId);
+  const cnt = c.blocks.length, acnt = a.audio.length;
+  const blocks = c.blocks.length ? c.blocks.map((b, i) => lcTeacherRow(b, i, c.blocks.length)).join('') : '<div class="card center muted">ยังไม่มีเนื้อหาในบทเรียนนี้ กด "+ เพิ่มเนื้อหา"</div>';
+  const audios = a.audio.length ? a.audio.map((x, i) => laTeacherRow(x, i, a.audio.length)).join('') : '<div class="card center muted">ยังไม่มีไฟล์เสียงประกอบบทเรียนนี้ กด "+ เพิ่มไฟล์เสียง"</div>';
+  el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
+    <div class="section-title"><h2>${ic('book')} เนื้อหา เสียง และวิดีโอประกอบบทเรียน</h2></div>
+    <div class="card"><label for="lcSel">บทเรียน</label>
+      <select id="lcSel" data-change="lcLesson">${ls.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === lessonId ? 'selected' : ''}>บทที่ ${esc(l.order)}: ${esc(l.title)}${l.titleTh ? ' · ' + esc(l.titleTh) : ''}${l.status === 'published' ? '' : ' (ฉบับร่าง)'}</option>`).join('')}</select>
+      <p class="muted small">นักเรียนเห็นเฉพาะรายการที่ <b>เผยแพร่/เปิดใช้งาน</b> ในบทเรียนที่เผยแพร่แล้ว เรียงตามลำดับที่ครูกำหนด ที่เมนูบทเรียน > เนื้อหาบทเรียน / เสียงประกอบบทเรียน / วิดีโอประกอบบทเรียน</p></div>
+    <div class="vsub lcttabs mt" role="tablist"><button type="button" role="tab" class="${tab === 'content' ? 'on' : ''}" data-act="lcTab" data-t="content"><span>เนื้อหาบทเรียน (${cnt})</span><small>Lesson Content</small></button>
+      <button type="button" role="tab" class="${tab === 'audio' ? 'on' : ''}" data-act="lcTab" data-t="audio"><span>เสียงประกอบบทเรียน (${acnt})</span><small>Lesson Audio</small></button>
+      <button type="button" role="tab" data-act="vids" data-id="${esc(lessonId)}"><span>วิดีโอประกอบบทเรียน${L && L.videoCount ? ` (${L.videoCount})` : ''}</span><small>ไปหน้าจัดการวิดีโอ</small></button></div>
+    ${tab === 'content' ? `<div class="section-title"><h3>${ic('book')} เนื้อหาบทเรียน</h3><div class="grow"></div><button class="btn" data-act="lcNew">${ic('plus')} + เพิ่มเนื้อหา</button></div>
+        <p class="muted small">เพิ่มได้สูงสุด ${c.max} รายการต่อบทเรียน · จัดลำดับด้วยปุ่ม ▲▼ · ฉบับร่างนักเรียนไม่เห็น</p>${blocks}`
+      : `<div class="section-title"><h3>${ic('sound')} เสียงประกอบบทเรียน</h3><div class="grow"></div><button class="btn" data-act="laNew">${ic('plus')} + เพิ่มไฟล์เสียง</button></div>
+        <p class="muted small">รองรับ MP3 / WAV / M4A / AAC / OGG (อัปโหลดไม่เกิน ${Math.round(a.maxBytes / 1048576)} MB) หรือใส่ลิงก์ไฟล์เสียง / ลิงก์ Google Drive · เพิ่มได้สูงสุด ${a.max} ไฟล์ต่อบทเรียน</p>${audios}`}`;
+  loadMediaImages(el);
+};
+function lcTeacherRow(b, i, n) {
+  const snip = String(b.title || b.hanzi || b.body || '(ไม่มีหัวข้อ)').replace(/\s+/g, ' ').slice(0, 90);
+  return `<div class="card lctrow ${b.status === 'published' ? '' : 'off'}"><div class="lctnum">${i + 1}</div>
+    <div class="grow" style="min-width:180px"><div class="pill-row"><span class="chip grey">${ic(LC_KIND_ICON[b.kind] || 'book')} ${esc(b.kindLabel)}</span>${b.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip warn">ฉบับร่าง (นักเรียนไม่เห็น)</span>'}${b.imageRef ? '<span class="chip grey">มีรูปภาพ</span>' : ''}</div>
+      <b class="hanzi">${esc(snip)}</b>${b.thai || b.pinyin ? `<div class="muted small">${esc([b.pinyin, b.thai].filter(Boolean).join(' · '))}</div>` : ''}</div>
+    <div class="row"><span class="txord"><button class="btn sm sec" data-act="lcMove" data-id="${esc(b.contentId)}" data-d="-1" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="lcMove" data-id="${esc(b.contentId)}" data-d="1" ${i < n - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">▼</button></span>
+      <button class="btn sm sec" data-act="lcPub" data-id="${esc(b.contentId)}">${b.status === 'published' ? ic('x') + ' ซ่อน (ฉบับร่าง)' : ic('eye') + ' เผยแพร่'}</button>
+      <button class="btn sm" data-act="lcEdit" data-id="${esc(b.contentId)}">${ic('edit')} แก้ไข</button>
+      <button class="btn sm danger" data-act="lcDel" data-id="${esc(b.contentId)}">${ic('trash')} ลบ</button></div></div>`;
+}
+const LA_TYPE_LABEL = { upload: 'ไฟล์ที่อัปโหลด', drive: 'Google Drive', url: 'ลิงก์ไฟล์เสียง' };
+function laTeacherRow(x, i, n) {
+  return `<div class="card lctrow ${x.active ? '' : 'off'}"><div class="lctnum">${i + 1}</div>
+    <div class="grow" style="min-width:180px"><div class="pill-row"><span class="chip grey">${esc(LA_TYPE_LABEL[x.type] || x.type)}</span>${x.active ? '<span class="chip">เปิดใช้งาน</span>' : '<span class="chip warn">ปิดใช้งาน (นักเรียนไม่เห็น)</span>'}${x.duration ? `<span class="chip grey">${mmss(x.duration)}</span>` : ''}${x.size ? `<span class="chip grey">${x.size < 1048576 ? Math.max(1, Math.round(x.size / 1024)) + ' KB' : (x.size / 1048576).toFixed(1) + ' MB'}</span>` : ''}</div>
+      <b>${esc(x.title)}</b>${x.description ? `<div class="muted small">${esc(x.description)}</div>` : ''}</div>
+    <div class="row"><span class="txord"><button class="btn sm sec" data-act="laMove" data-id="${esc(x.audioId)}" data-d="-1" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="laMove" data-id="${esc(x.audioId)}" data-d="1" ${i < n - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">▼</button></span>
+      <button class="btn sm sec" data-act="laPrev" data-id="${esc(x.audioId)}">${ic('play')} ฟังตัวอย่าง</button>
+      <button class="btn sm sec" data-act="laToggle" data-id="${esc(x.audioId)}">${x.active ? ic('x') + ' ปิดใช้งาน' : ic('eye') + ' เปิดใช้งาน'}</button>
+      <button class="btn sm" data-act="laEdit" data-id="${esc(x.audioId)}">${ic('edit')} แก้ไข / เปลี่ยนไฟล์</button>
+      <button class="btn sm danger" data-act="laDel" data-id="${esc(x.audioId)}">${ic('trash')} ลบ</button></div></div>`;
+}
+
+/* --- เนื้อหา: ฟอร์ม --- */
+ACTIONS.lcNew = () => lcForm(null);
+ACTIONS.lcEdit = el => { const b = LCT.byId[el.dataset.id]; if (b) lcForm(b); };
+function lcForm(b) {
+  const d = LCT.data;
+  openModal(`<h3>${b ? 'แก้ไขเนื้อหาบทเรียน' : '+ เพิ่มเนื้อหาบทเรียน'}</h3>
+    <form data-submit="lcSave" autocomplete="off" novalidate>
+      <input type="hidden" name="contentId" value="${esc(b ? b.contentId : '')}"><input type="hidden" name="lessonId" value="${esc(LCT.lessonId)}"><input type="hidden" name="imageRef" id="lcImgRef" value="${esc(b ? b.imageRef : '')}">
+      <div class="field-row"><div><label for="lcKind">ประเภทเนื้อหา</label><select id="lcKind" name="kind">${d.kinds.map(k => `<option value="${k.key}" ${b && b.kind === k.key ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>
+        <div><label for="lcStatus">สถานะ</label><select id="lcStatus" name="status"><option value="draft" ${!b || b.status !== 'published' ? 'selected' : ''}>ฉบับร่าง (นักเรียนไม่เห็น)</option><option value="published" ${b && b.status === 'published' ? 'selected' : ''}>เผยแพร่</option></select></div>
+        <div><label for="lcOrder">ลำดับ</label><input id="lcOrder" name="order" type="number" min="1" max="9999" step="1" value="${b ? esc(b.order) : ''}" placeholder="ต่อท้ายอัตโนมัติ"></div></div>
+      <label for="lcTitle" class="mt">หัวข้อ</label><input id="lcTitle" name="title" maxlength="150" value="${esc(b ? b.title : '')}" placeholder="เช่น บทสนทนาที่ 1 / คำศัพท์เรื่องสภาพอากาศ">
+      <div class="field-row mt"><div><label for="lcHanzi">ภาษาจีน (汉字)</label><input id="lcHanzi" name="hanzi" class="hanzi" maxlength="200" value="${esc(b ? b.hanzi : '')}" placeholder="今天天气很好。"></div>
+        <div><label for="lcPinyin">พินอิน (Pinyin)</label><input id="lcPinyin" name="pinyin" maxlength="300" value="${esc(b ? b.pinyin : '')}" placeholder="jīntiān tiānqì hěn hǎo."></div>
+        <div><label for="lcThai">ความหมายภาษาไทย</label><input id="lcThai" name="thai" maxlength="300" value="${esc(b ? b.thai : '')}" placeholder="วันนี้อากาศดีมาก"></div></div>
+      <label for="lcBody" class="mt">เนื้อหา / คำอธิบาย <span class="muted small">(พิมพ์ได้ทั้งจีน ไทย อังกฤษ · ขึ้นบรรทัดใหม่และย่อหน้าตามที่พิมพ์)</span></label>
+      <div class="row lcfmt" role="toolbar" aria-label="จัดรูปแบบข้อความ"><button type="button" class="btn sm sec" data-act="lcFmt" data-f="b" title="ตัวหนา"><b>B</b></button><button type="button" class="btn sm sec" data-act="lcFmt" data-f="u" title="ขีดเส้นใต้"><u>U</u></button>
+        <button type="button" class="btn sm sec" data-act="lcFmt" data-f="h" title="หัวข้อ"># หัวข้อ</button><button type="button" class="btn sm sec" data-act="lcFmt" data-f="li" title="รายการ">• รายการ</button>
+        ${Object.keys(LC_COLORS).map(c => `<button type="button" class="btn sm sec lcsw ${LC_COLORS[c]}" data-act="lcFmt" data-f="${c}" title="สี ${c}" aria-label="สี ${c}">A</button>`).join('')}</div>
+      <textarea id="lcBody" name="body" rows="9" maxlength="${d.maxBody}" class="hanzi" placeholder="ตัวอย่าง:&#10;# หัวข้อ&#10;**ตัวหนา** และ [red]ตัวอักษรสีแดง[/red]&#10;- รายการที่ 1&#10;- รายการที่ 2&#10;&#10;บทสนทนา (ประเภทบทสนทนา):&#10;A: 你好！&#10;B: 你好，我叫小明。">${esc(b ? b.body : '')}</textarea>
+      <div class="small muted"><span id="lcCnt">0</span> / ${d.maxBody.toLocaleString()} ตัวอักษร</div>
+      <div class="mt"><b>รูปภาพประกอบ</b> <span class="muted small">(ไม่บังคับ)</span><div id="lcImgBox" class="mt"></div></div>
+      <details class="mt" open><summary><b>ตัวอย่างที่นักเรียนจะเห็น</b></summary><div id="lcPrev" class="lcrich lcprev"></div></details>
+      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn">${ic('check')} บันทึก</button></div>
+    </form>`, false);
+  const body = $('#lcBody'), upd = () => {
+    $('#lcCnt').textContent = body.value.length.toLocaleString();
+    const k = $('#lcKind').value;
+    $('#lcPrev').innerHTML = (k === 'dialogue' ? lcDialogue(body.value) : lcRich(body.value)) || '<span class="muted small">(ยังไม่มีเนื้อหา)</span>';
+  };
+  body.addEventListener('input', upd); $('#lcKind').addEventListener('change', upd); upd();
+  lcImgDraw();
+}
+function lcImgDraw() {
+  const ref = $('#lcImgRef').value, box = $('#lcImgBox'); if (!box) return;
+  box.innerHTML = `${ref ? `<img class="lcimg" style="max-height:160px;margin:0 0 8px" alt="รูปประกอบ" data-media="${esc(ref.slice(6))}">` : ''}<div class="row"><button type="button" class="btn sm sec" data-act="lcImgPick">${ic('plus')} ${ref ? 'เปลี่ยนรูป' : 'เพิ่มรูปภาพ'}</button>${ref ? '<button type="button" class="btn sm sec" data-act="lcImgClr">นำรูปออก</button>' : ''}</div>`;
+  loadMediaImages(box);
+}
+ACTIONS.lcImgClr = () => { $('#lcImgRef').value = ''; lcImgDraw(); };
+ACTIONS.lcImgPick = () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/gif,image/webp';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    loading(true, 'กำลังอัปโหลดรูปภาพ...');
+    try {
+      let blob = f, mime = f.type;
+      if (f.size > 250 * 1024 && mime !== 'image/gif') { blob = await shrinkImage(f); mime = 'image/jpeg'; }
+      const r = await callA('uploadMedia', [{ kind: 'image', name: f.name.replace(/\.[^.]+$/, ''), mime, b64: await blobB64(blob) }], { silent: true });
+      $('#lcImgRef').value = r.ref; lcImgDraw(); toast('อัปโหลดรูปแล้ว อย่าลืมกดบันทึก', 'ok');
+    } catch (e) { if (e.code !== 'AUTH') toast('อัปโหลดไม่สำเร็จ: ' + e.message, 'err'); }
+    finally { loading(false); }
+  };
+  inp.click();
+};
+ACTIONS.lcFmt = el => {
+  const t = $('#lcBody'); if (!t) return;
+  const f = el.dataset.f, s = t.selectionStart, e = t.selectionEnd, sel = t.value.slice(s, e);
+  const wrap = (a, b) => { t.setRangeText(a + (sel || 'ข้อความ') + b, s, e, 'end'); };
+  if (f === 'b') wrap('**', '**'); else if (f === 'u') wrap('__', '__');
+  else if (f === 'h') { const ls = t.value.lastIndexOf('\n', s - 1) + 1; t.setRangeText('# ', ls, ls, 'preserve'); t.selectionStart = s + 2; t.selectionEnd = e + 2; }
+  else if (f === 'li') { const ls = t.value.lastIndexOf('\n', s - 1) + 1; t.setRangeText('- ', ls, ls, 'preserve'); t.selectionStart = s + 2; t.selectionEnd = e + 2; }
+  else if (LC_COLORS[f]) wrap(`[${f}]`, `[/${f}]`);
+  t.focus(); t.dispatchEvent(new Event('input'));
+};
+FORMS.lcSave = async f => {
+  const v = Object.fromEntries(new FormData(f).entries());
+  if (!String(v.title).trim() && !String(v.body).trim() && !String(v.hanzi).trim() && !v.imageRef) { toast('กรุณากรอกหัวข้อหรือเนื้อหาอย่างน้อย 1 อย่าง', 'warn'); return; }
+  if ((v.kind === 'vocab' || v.kind === 'sentence') && !/[㐀-鿿]/.test(v.hanzi)) { toast('กรุณากรอกภาษาจีน (汉字) สำหรับคำศัพท์/ตัวอย่างประโยค', 'warn'); $('#lcHanzi').focus(); return; }
+  const args = { lessonId: v.lessonId, kind: v.kind, title: v.title, body: v.body, hanzi: v.hanzi, pinyin: v.pinyin, thai: v.thai, imageRef: v.imageRef, status: v.status };
+  if (String(v.order).trim() !== '') args.order = Number(v.order);
+  if (v.contentId) args.contentId = v.contentId;
+  const r = await callA('saveLessonContent', [args], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { closeModal(); toast(v.status === 'published' ? 'บันทึกและเผยแพร่แล้ว' : 'บันทึกเป็นฉบับร่างแล้ว (นักเรียนยังไม่เห็น)', 'ok'); render(); }
+};
+ACTIONS.lcPub = async el => {
+  const b = LCT.byId[el.dataset.id]; if (!b) return;
+  const r = await callA('setLessonContentStatus', [{ contentId: b.contentId, status: b.status === 'published' ? 'draft' : 'published' }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { toast(r.status === 'published' ? 'เผยแพร่แล้ว' : 'ซ่อนเป็นฉบับร่างแล้ว', 'ok'); render(); }
+};
+ACTIONS.lcDel = async el => {
+  const b = LCT.byId[el.dataset.id]; if (!b) return;
+  if (!(await confirmBox('ลบเนื้อหา', `ลบ "${b.title || b.hanzi || 'เนื้อหานี้'}" ออกจากบทเรียน? (ลบแล้วกู้คืนไม่ได้ · ถ้าไม่ต้องการให้นักเรียนเห็นชั่วคราว ให้ใช้ "ซ่อน (ฉบับร่าง)")`, 'ลบ'))) return;
+  const r = await callA('deleteLessonContent', [b.contentId], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบเนื้อหาแล้ว', 'ok'); render(); }
+};
+async function lcMoveRows(id, dir, list, idKey, fn) {
+  const ids = list.map(x => x[idKey]), i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const r = await callA(fn, [{ lessonId: LCT.lessonId, ids }], { text: 'กำลังจัดลำดับ...' }).catch(() => null);
+  if (r) render();
+}
+ACTIONS.lcMove = el => lcMoveRows(el.dataset.id, +el.dataset.d, LCT.data.blocks, 'contentId', 'reorderLessonContent');
+ACTIONS.laMove = el => lcMoveRows(el.dataset.id, +el.dataset.d, LCT.audio.audio, 'audioId', 'reorderLessonAudio');
+
+/* --- เสียง: ฟอร์ม --- */
+ACTIONS.laNew = () => laForm(null);
+ACTIONS.laEdit = el => { const x = LCT.aById[el.dataset.id]; if (x) laForm(x); };
+function laForm(x) {
+  const hasFile = x && (x.type === 'upload' || x.type === 'drive');
+  openModal(`<h3>${x ? 'แก้ไขไฟล์เสียง / เปลี่ยนไฟล์' : '+ เพิ่มไฟล์เสียงประกอบบทเรียน'}</h3>
+    <form data-submit="laSave" autocomplete="off" novalidate>
+      <input type="hidden" name="audioId" value="${esc(x ? x.audioId : '')}"><input type="hidden" name="lessonId" value="${esc(LCT.lessonId)}">
+      <label for="laTitle">ชื่อไฟล์เสียง / หัวข้อ <span class="req">*</span></label><input id="laTitle" name="title" maxlength="150" required value="${esc(x ? x.title : '')}" placeholder="เช่น บทสนทนาที่ 1 (ช้า)">
+      <label for="laDesc" class="mt">คำอธิบาย (ไม่บังคับ)</label><textarea id="laDesc" name="description" rows="2" maxlength="500" placeholder="อธิบายสั้น ๆ ว่าเสียงนี้ใช้ฟังอะไร">${esc(x ? x.description : '')}</textarea>
+      <div class="notice info small mt">${x ? `ไฟล์ปัจจุบัน: <b>${esc(LA_TYPE_LABEL[x.type] || x.type)}</b>${x.size ? ` · ${(x.size / 1048576).toFixed(1)} MB` : ''} — ถ้าไม่เลือกไฟล์ใหม่หรือใส่ลิงก์ใหม่ ระบบจะใช้ไฟล์เดิม` : 'เลือก <b>ไฟล์เสียง</b> หรือใส่ <b>ลิงก์</b> อย่างใดอย่างหนึ่ง'}</div>
+      <label for="laFile" class="mt">${hasFile || x ? 'เปลี่ยนเป็นไฟล์ใหม่' : 'อัปโหลดไฟล์เสียง'} (MP3 / WAV / M4A / AAC / OGG ไม่เกิน ${Math.round(LCT.audio.maxBytes / 1048576)} MB)</label>
+      <input id="laFile" name="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus">
+      <label for="laUrl" class="mt">หรือ ลิงก์ไฟล์เสียง / ลิงก์ Google Drive</label>
+      <input id="laUrl" name="url" type="url" inputmode="url" maxlength="2000" value="" placeholder="https://.../audio.mp3 หรือ https://drive.google.com/file/d/…/view">
+      <div class="small muted">ลิงก์ Google Drive: ต้องแชร์ให้เจ้าของระบบเข้าถึงได้ (เช่น "ทุกคนที่มีลิงก์") และไฟล์ไม่เกิน ${Math.round(LCT.audio.maxBytes / 1048576)} MB · ลิงก์ตรงต้องเป็นไฟล์เสียงที่เบราว์เซอร์เปิดได้</div>
+      <div class="field-row mt"><div><label for="laOrder">ลำดับการแสดงผล</label><input id="laOrder" name="order" type="number" min="1" max="9999" step="1" value="${x ? esc(x.order) : ''}" placeholder="ต่อท้ายอัตโนมัติ"></div>
+        <div><label for="laActive">สถานะ</label><select id="laActive" name="active"><option value="1" ${!x || x.active ? 'selected' : ''}>เปิดใช้งาน (นักเรียนเห็น)</option><option value="0" ${x && !x.active ? 'selected' : ''}>ปิดใช้งาน</option></select></div></div>
+      <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn">${ic('check')} บันทึก</button></div>
+    </form>`, false);
+}
+function laProbe(file) {
+  return new Promise(res => {
+    const u = URL.createObjectURL(file), a = new Audio();
+    let done = false;
+    const fin = d => { if (done) return; done = true; URL.revokeObjectURL(u); res(d); };
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => fin(isFinite(a.duration) ? a.duration : 0);
+    a.onerror = () => fin(-1);
+    setTimeout(() => fin(0), 5000);
+    a.src = u;
+  });
+}
+FORMS.laSave = async f => {
+  const fd = new FormData(f), v = Object.fromEntries(fd.entries()), file = f.querySelector('#laFile').files[0];
+  if (!String(v.title).trim()) { toast('กรุณากำหนดชื่อไฟล์เสียงหรือหัวข้อเสียง', 'warn'); $('#laTitle').focus(); return; }
+  const args = { lessonId: v.lessonId, title: v.title, description: v.description, active: v.active === '1' };
+  if (String(v.order).trim() !== '') args.order = Number(v.order);
+  if (v.audioId) args.audioId = v.audioId;
+  if (file) {
+    if (!/\.(mp3|wav|m4a|aac|ogg|oga|opus)$/i.test(file.name) && !/^audio\//.test(file.type)) { toast('ไฟล์นี้ไม่ใช่ไฟล์เสียงที่รองรับ (MP3, WAV, M4A, AAC, OGG)', 'err'); return; }
+    if (file.size > LCT.audio.maxBytes) { toast(`ไฟล์ใหญ่เกิน ${Math.round(LCT.audio.maxBytes / 1048576)} MB (ไฟล์นี้ ${(file.size / 1048576).toFixed(1)} MB) ใช้ลิงก์แทนหรือลดขนาดไฟล์`, 'err', 6500); return; }
+  } else if (String(v.url).trim()) args.url = String(v.url).trim();
+  else if (!v.audioId) { toast('กรุณาเลือกไฟล์เสียงหรือใส่ลิงก์ไฟล์เสียง', 'warn'); return; }
+  loading(true, file ? 'กำลังอัปโหลดไฟล์เสียงและบันทึก...' : 'กำลังบันทึก...');
+  let r = null;
+  try {
+    if (file) {
+      const dur = await laProbe(file);
+      if (dur < 0) toast('เบราว์เซอร์นี้เปิดไฟล์เสียงนี้ไม่ได้ ไฟล์อาจเล่นไม่ได้บนบางเครื่อง แนะนำ MP3 หรือ M4A', 'warn', 6500);
+      if (dur > 0) args.duration = dur;
+      args.upload = { name: file.name, b64: await blobB64Full(file) };
+    }
+    r = await callA('saveLessonAudio', [args], { silent: true });
+  } catch (e) { if (e.code !== 'AUTH') toast(e.message || 'บันทึกไม่สำเร็จ', 'err', 7000); }
+  finally { loading(false); }
+  if (r) { closeModal(); toast('บันทึกไฟล์เสียงแล้ว', 'ok'); render(); }
+};
+ACTIONS.laToggle = async el => {
+  const x = LCT.aById[el.dataset.id]; if (!x) return;
+  const r = await callA('setLessonAudioActive', [{ audioId: x.audioId, active: !x.active }], { text: 'กำลังบันทึก...' }).catch(() => null);
+  if (r) { toast(r.active ? 'เปิดใช้งานแล้ว นักเรียนเห็นไฟล์เสียงนี้' : 'ปิดใช้งานแล้ว นักเรียนจะไม่เห็น', 'ok'); render(); }
+};
+ACTIONS.laDel = async el => {
+  const x = LCT.aById[el.dataset.id]; if (!x) return;
+  if (!(await confirmBox('ลบไฟล์เสียง', `ลบ "${x.title}" ออกจากบทเรียน? นักเรียนจะไม่เห็นอีก (ไฟล์ต้นฉบับใน Google Drive ไม่ถูกลบ)`, 'ลบ'))) return;
+  const r = await callA('deleteLessonAudio', [x.audioId], { text: 'กำลังลบ...' }).catch(() => null);
+  if (r) { toast('ลบรายการเสียงแล้ว', 'ok'); render(); }
+};
+let LA_PREV = null;
+ACTIONS.laPrev = async el => {
+  const x = LCT.aById[el.dataset.id]; if (!x) return;
+  TTS.stop();
+  try {
+    let url = x.url;
+    if (x.type !== 'url') {
+      loading(true, 'กำลังโหลดไฟล์เสียง...');
+      try {
+        const parts = []; let total = 1, mime = x.mime || 'audio/mpeg';
+        for (let i = 0; i < total; i++) { const r = await callA('getLessonAudioData', [{ audioId: x.audioId, part: i }], { silent: true }); total = r.parts; mime = r.mime || mime; parts.push(b64Blob(r.b64, r.mime)); }
+        if (LA_PREV) URL.revokeObjectURL(LA_PREV);
+        url = LA_PREV = URL.createObjectURL(new Blob(parts, { type: mime }));
+      } finally { loading(false); }
+    }
+    await AudioPlay.play(url, 1);
+  } catch (e) { toast(e.message || 'เล่นตัวอย่างไม่ได้', 'err', 5000); }
+};
+
 
 /* =====================================================================
    Student Dashboard: 3 หมวด  บทเรียน (Lessons) / คำศัพท์ (Vocabulary) / แบบฝึกหัด (Exercises) + ความก้าวหน้า
