@@ -1120,6 +1120,15 @@ function blobB64(blob) {
   });
 }
 
+/** แปลงเป็น Base64 แล้วตรวจว่าครบถ้วน: ขนาดหลังถอดรหัสต้องเท่ากับไฟล์เดิม ถ้าไม่ตรงจะไม่ส่ง */
+async function blobB64Full(blob) {
+  const b64 = await blobB64(blob);
+  const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0, n = Math.floor(b64.length * 3 / 4) - pad;
+  console.info('[Rec] base64', { blobBytes: blob.size, b64chars: b64.length, decodedBytes: n });
+  if (!b64 || !blob.size || n !== blob.size) throw new Error('แปลงไฟล์เสียงเพื่ออัปโหลดไม่สมบูรณ์ กรุณาลองอีกครั้ง');
+  return b64;
+}
+
 /* ---------- เล่นไฟล์เสียงจากเซิร์ฟเวอร์ (เสียงครู / เสียงนักเรียน) ---------- */
 const AudioPlay = {
   el: null, urls: {}, pend: {},
@@ -1189,30 +1198,80 @@ function speedButtons() {
 ACTIONS.rate = el => { TTS.rate = parseFloat(el.dataset.r); $$('[data-act=rate]').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.r) === TTS.rate)); };
 
 /* ---------- บันทึกเสียง + Speech Recognition ---------- */
+/**
+ * ขั้นตอน: start() ขอไมค์ -> สร้าง MediaRecorder -> รอ event start -> (เปิดรู้จำเสียง) -> เก็บ chunk ทุก 0.5 วินาที
+ *          stop() requestData + stop -> รอ onstop (มีเวลาจำกัด) -> state ต้องเป็น inactive -> รวม chunk เป็น Blob
+ *          verify() ตรวจไฟล์ (ขนาด/เวลา/เล่นได้/มีเสียงพูด) ก่อนส่งทุกครั้ง  ห้ามส่งไฟล์ที่ไม่ผ่าน
+ * ข้อมูลของการบันทึกแต่ละครั้งอยู่ในออบเจ็กต์ sess ของครั้งนั้นเอง (chunk ไม่ปนกันข้ามครั้ง แม้ยกเลิกแล้วเริ่มใหม่ทันที)
+ */
 const Rec = {
-  stream: null, mr: null, chunks: [], sr: null, finals: [], srErr: '', srDone: null, timer: null, t0: 0, mime: '', active: false, useSR: true,
+  stream: null, mr: null, sess: null, sr: null, finals: [], srErr: '', srDone: null, timer: null, tick: null, t0: 0, mime: '', active: false, starting: false, useSR: true,
+  srOff: false,   // ตรวจพบว่าอุปกรณ์นี้บันทึกเสียงพร้อมรู้จำเสียงไม่ได้ -> บันทึกเสียงอย่างเดียว (ยังไม่มีคะแนนอัตโนมัติ)
   supported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
   srSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
-  async start(maxSec, onAuto, opts = {}) {
-    if (this.active) return;
-    if (!this.supported()) throw new Error('เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง กรุณาใช้ Google Chrome');
-    TTS.stop();
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-    } catch (e) {
-      throw new Error(e && e.name === 'NotAllowedError' ? 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณากดอนุญาตที่เบราว์เซอร์ (ไอคอนกุญแจ/ไมค์ที่แถบที่อยู่) แล้วลองใหม่'
-        : e && e.name === 'NotFoundError' ? 'ไม่พบไมโครโฟนในอุปกรณ์นี้' : 'เปิดไมโครโฟนไม่สำเร็จ: ' + (e && e.message || e));
+  /** เลือกชนิดไฟล์ตามที่อุปกรณ์รองรับจริง (ไม่กำหนดตายตัว) */
+  pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/aac'];
+    return list.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+  },
+  micError(e) {
+    console.error('[Rec] microphone error', e && e.name, e && e.message);
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return new Error('ไม่สามารถเข้าถึงไมโครโฟนได้: ยังไม่ได้รับอนุญาต กรุณากดอนุญาตที่เบราว์เซอร์ (ไอคอนกุญแจ/ไมค์ที่แถบที่อยู่ หรือ Settings ของเบราว์เซอร์) แล้วลองใหม่');
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return new Error('ไม่พบไมโครโฟนในอุปกรณ์นี้ กรุณาเสียบหรือเปิดใช้ไมโครโฟนแล้วลองใหม่');
+    if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError') return new Error('ไม่สามารถเข้าถึงไมโครโฟนได้: ไมค์กำลังถูกใช้โดยแอปอื่นหรือเปิดไม่ได้ ปิดแอปอื่นที่ใช้ไมค์แล้วลองใหม่');
+    return new Error('ไม่สามารถเข้าถึงไมโครโฟนได้' + (e && e.message ? ': ' + e.message : ''));
+  },
+  /** ขออนุญาต + ตรวจว่ามีไมค์ + เปิด MediaStream (ถ้าอุปกรณ์ไม่รับเงื่อนไขเสียงที่ขอ ลองใหม่แบบพื้นฐาน) */
+  async getMic() {
+    const md = navigator.mediaDevices;
+    // ไม่ตรวจรายการอุปกรณ์ล่วงหน้า (Safari/iOS มักคืนรายการว่างก่อนได้รับอนุญาต) ให้ getUserMedia แจ้ง NotFoundError เองถ้าไม่มีไมค์
+    try { return await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
+    catch (e) {
+      if (e && (e.name === 'OverconstrainedError' || e.name === 'ConstraintNotSatisfiedError' || e.name === 'TypeError')) {
+        console.warn('[Rec] constraints rejected, retry basic', e.name);
+        try { return await md.getUserMedia({ audio: true }); } catch (e2) { throw this.micError(e2); }
+      }
+      throw this.micError(e);
     }
-    const mimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-    this.mime = mimes.find(m => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-    this.mr = new MediaRecorder(this.stream, this.mime ? { mimeType: this.mime } : undefined);
-    this.chunks = [];
-    this.mr.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
-    this.useSR = opts.sr !== false;
-    this.startSR();
-    this.mr.start();
-    this.t0 = Date.now(); this.active = true;
-    this.timer = setTimeout(() => { if (onAuto) onAuto(); }, maxSec * 1000);
+  },
+  async start(maxSec, onAuto, opts = {}) {
+    if (this.active || this.starting) return;   // ป้องกันเริ่มบันทึกซ้อนกัน (กดซ้ำระหว่างรออนุญาตไมค์)
+    if (!this.supported()) throw new Error(window.isSecureContext === false ? 'ต้องเปิดเว็บผ่าน https จึงจะบันทึกเสียงได้' : 'เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง กรุณาใช้ Google Chrome (Android/คอมพิวเตอร์) หรือ Safari รุ่นล่าสุด (iPhone/iPad)');
+    this.starting = true;
+    let stream = null;
+    try {
+      TTS.stop();
+      stream = await this.getMic();
+      const track = stream.getAudioTracks()[0];
+      if (!track || track.readyState !== 'live') throw new Error('ไมโครโฟนไม่พร้อมใช้งาน กรุณาลองใหม่');
+      const mime = this.pickMime();
+      let mr;
+      try { mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+      catch (e) { console.warn('[Rec] mimeType rejected, use device default', mime, e); mr = new MediaRecorder(stream); }
+      const s = { mr, stream, track, chunks: [], bytes: 0, t0: 0, fault: '', mutedMs: 0, muteAt: 0, muteCount: 0, hiddenAt: 0, hiddenMs: 0, stopping: false, mime: mr.mimeType || mime || '', maxSec };
+      mr.ondataavailable = e => { if (e.data && e.data.size > 0) { s.chunks.push(e.data); s.bytes += e.data.size; } };
+      mr.onerror = e => { s.fault = (e && e.error && e.error.name) || 'recorder-error'; console.error('[Rec] MediaRecorder error', s.fault, e); };
+      track.onmute = () => { s.muteAt = Date.now(); s.muteCount++; console.warn('[Rec] microphone track muted'); };
+      track.onunmute = () => { if (s.muteAt) { s.mutedMs += Date.now() - s.muteAt; s.muteAt = 0; } };
+      track.onended = () => { if (!s.stopping) { s.fault = s.fault || 'track-ended'; console.warn('[Rec] microphone track ended'); } };
+      // เริ่มเก็บข้อมูลเป็นช่วง ๆ (0.5 วินาที) แล้วรอ event start จริงก่อนถือว่า "กำลังบันทึก"
+      await new Promise((res, rej) => {
+        const t = setTimeout(() => rej(new Error('เริ่มบันทึกเสียงไม่สำเร็จ กรุณาลองใหม่')), 3000);
+        mr.onstart = () => { clearTimeout(t); res(); };
+        try { mr.start(500); } catch (e) { clearTimeout(t); rej(e); }
+      });
+      s.t0 = Date.now();
+      this.sess = s; this.stream = stream; this.mr = mr; this.t0 = s.t0; this.mime = s.mime; this.active = true;
+      this.useSR = opts.sr !== false && !this.srOff;
+      this.startSR();   // เปิดรู้จำเสียงหลังเริ่มบันทึกแล้ว ไม่แย่งไมค์ตอนเริ่ม
+      this.timer = setTimeout(() => { s.auto = true; if (onAuto) onAuto(); }, maxSec * 1000);
+      if (opts.onTick) this.tick = setInterval(() => { try { opts.onTick(Math.min(maxSec, (Date.now() - s.t0) / 1000), maxSec); } catch (e) { /* ไม่เป็นไร */ } }, 200);
+    } catch (e) {
+      if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e2) { /* ignore */ } });
+      throw e;
+    } finally { this.starting = false; }
   },
   startSR() {
     this.finals = []; this.srErr = ''; this.sr = null; this.srDone = Promise.resolve();
@@ -1236,17 +1295,32 @@ const Rec = {
       this.sr = r;
     } catch (e) { this.srErr = 'error'; }
   },
-  /** หยุดบันทึก คืน {blob, mime, alts, srStatus, durationSec} */
+  /** หยุดบันทึก คืน {blob, mime, alts, srStatus, durationSec, chunks, bytes, ...ข้อมูลตรวจสอบ} (เรียกซ้ำจะได้ null) */
   async stop() {
-    if (!this.active) return null;
-    this.active = false;
-    clearTimeout(this.timer);
-    const done = new Promise(res => { this.mr.onstop = res; });
-    try { this.mr.stop(); } catch (e) { /* ignore */ }
-    await done;
-    this.stream.getTracks().forEach(t => t.stop());
-    if (this.sr) { try { this.sr.stop(); } catch (e) { /* ignore */ } await Promise.race([this.srDone, sleep(2500)]); }
-    const blob = new Blob(this.chunks, { type: this.mime || (this.chunks[0] && this.chunks[0].type) || 'audio/webm' });
+    const s = this.sess;
+    if (!this.active || !s || s.stopping) return null;   // ป้องกันเรียกหยุดซ้ำ
+    s.stopping = true; this.active = false;
+    clearTimeout(this.timer); clearInterval(this.tick);
+    const wallSec = (Date.now() - s.t0) / 1000;
+    if (s.muteAt) { s.mutedMs += Date.now() - s.muteAt; s.muteAt = 0; }
+    if (s.hiddenAt) { s.hiddenMs += Date.now() - s.hiddenAt; s.hiddenAt = 0; }
+    const mr = s.mr, wasRecording = mr.state !== 'inactive';
+    let stopTimeout = false;
+    if (wasRecording) {
+      const stopped = new Promise(res => { mr.onstop = res; });
+      try { mr.requestData(); } catch (e) { /* ไม่เป็นไร */ }
+      try { mr.stop(); } catch (e) { s.fault = s.fault || 'stop-failed'; console.error('[Rec] MediaRecorder.stop failed', e); }
+      if (this.sr) { try { this.sr.stop(); } catch (e) { /* ignore */ } }
+      stopTimeout = await Promise.race([stopped.then(() => false), sleep(4000).then(() => true)]);   // รอ onstop (ข้อมูลชุดสุดท้ายมาก่อน onstop)
+      if (stopTimeout) console.error('[Rec] onstop did not fire within 4s');
+    } else {
+      console.warn('[Rec] recorder was already inactive at stop (stream lost?)');
+      if (this.sr) { try { this.sr.stop(); } catch (e) { /* ignore */ } }
+    }
+    s.stream.getTracks().forEach(t => { t.onmute = t.onunmute = t.onended = null; try { t.stop(); } catch (e) { /* ignore */ } });
+    if (this.sr) await Promise.race([this.srDone, sleep(2500)]);
+    const chunks = s.chunks.slice();
+    const blob = new Blob(chunks, { type: s.mime || (chunks[0] && chunks[0].type) || 'audio/webm' });
     // รวมผลรู้จำเสียงเป็นข้อความทางเลือก (alternative k ของทุกท่อนต่อกัน)
     const alts = [];
     for (let k = 0; k < 3; k++) {
@@ -1258,16 +1332,121 @@ const Rec = {
     let srStatus = 'unsupported';
     if (this.sr) srStatus = alts.length ? 'ok' : (this.srErr ? 'error' : 'empty');
     else if (this.useSR && !this.srSupported()) srStatus = 'unsupported';
-    return { blob, mime: (blob.type || this.mime || 'audio/webm').split(';')[0], alts, srStatus, durationSec: (Date.now() - this.t0) / 1000 };
+    else if (!this.useSR && this.srOff) srStatus = 'empty';   // โหมดบันทึกอย่างเดียว: ไม่มีข้อความให้ตัดสิน
+    const cap = {
+      blob, mime: (blob.type || s.mime || 'audio/webm').split(';')[0], alts, srStatus, durationSec: wallSec,
+      chunks: chunks.length, bytes: blob.size, hiddenSec: Math.round(s.hiddenMs) / 1000, mutedSec: Math.round(s.mutedMs) / 1000, muteCount: s.muteCount, fault: s.fault, stopTimeout,
+      state: mr.state, srUsed: !!this.sr, auto: !!s.auto, maxSec: s.maxSec
+    };
+    mr.ondataavailable = null; mr.onstop = null; mr.onerror = null;
+    this.sess = null; this.sr = null;
+    console.info('[Rec] stopped', { wallSec: Math.round(wallSec * 100) / 100, chunks: cap.chunks, bytes: cap.bytes, mime: cap.mime, muted: cap.mutedSec, fault: cap.fault, state: cap.state });
+    return cap;
   },
+  /** ยกเลิกการบันทึก (ออกจากหน้า) ปล่อยไมค์ และตัด handler เพื่อไม่ให้ข้อมูลของครั้งนี้ไหลไปปนกับการบันทึกครั้งใหม่ */
   abort() {
-    if (!this.active) return;
-    this.active = false; clearTimeout(this.timer);
-    try { this.mr.onstop = null; this.mr.stop(); } catch (e) { /* ignore */ }
+    const s = this.sess;
+    clearTimeout(this.timer); clearInterval(this.tick);
+    if (!this.active || !s) return;
+    this.active = false; s.stopping = true;
+    const mr = s.mr; mr.ondataavailable = null; mr.onstop = null; mr.onerror = null;
+    try { if (mr.state !== 'inactive') mr.stop(); } catch (e) { /* ignore */ }
     try { this.sr && this.sr.abort(); } catch (e) { /* ignore */ }
-    try { this.stream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ }
+    s.stream.getTracks().forEach(t => { t.onmute = t.onunmute = t.onended = null; try { t.stop(); } catch (e) { /* ignore */ } });
+    this.sess = null; this.sr = null;
+  },
+  /** เล่นได้จริงหรือไม่ (ไม่ตอบใน 3 วินาทีถือว่าไม่ผิด) */
+  probe(url) {
+    return new Promise(res => {
+      const a = new Audio();
+      let done = false;
+      const t = setTimeout(() => fin(true), 3000);
+      const fin = ok => { if (done) return; done = true; clearTimeout(t); try { a.removeAttribute('src'); a.load(); } catch (e) { /* ignore */ } res(ok); };
+      a.preload = 'metadata'; a.onloadedmetadata = () => fin(true); a.onerror = () => fin(false); a.src = url;
+    });
+  },
+  /**
+   * ตรวจไฟล์ที่บันทึกได้ก่อนนำไปฟัง/ส่งประเมิน  o = {wav, chars}  chars = จำนวนตัวอักษรจีนที่ต้องอ่าน (ไว้เทียบความยาวเสียง ไม่ใช้เป็นขั้นต่ำตายตัว)
+   * คืน {ok:true, an, info, warn} หรือ {ok:false, code, msg, info, conflict}
+   *   conflict = สงสัยว่าการรู้จำเสียงแย่งไมค์ (เสียงขาด/ถูกระงับ/เงียบ ทั้งที่รู้จำเสียงได้ยิน)
+   */
+  async verify(cap, o = {}) {
+    const info = cap ? { bytes: cap.bytes, chunks: cap.chunks, mime: cap.mime, wallSec: Math.round(cap.durationSec * 100) / 100, mutedSec: cap.mutedSec, fault: cap.fault, srUsed: cap.srUsed } : {};
+    const bad = (code, msg, extra) => {
+      console.warn('[Rec] audio rejected:', code, Object.assign({}, info, extra || {}));
+      return { ok: false, code, msg, info, conflict: !!(extra && extra.conflict) };
+    };
+    if (!cap || !cap.blob || !cap.bytes || !cap.chunks) return bad('empty', 'ไม่พบข้อมูลเสียง กรุณาบันทึกใหม่');
+    if (cap.stopTimeout || cap.fault || (cap.state && cap.state !== 'inactive')) return bad('incomplete', 'ไฟล์เสียงไม่สมบูรณ์ กรุณาลองอีกครั้ง', { conflict: cap.srUsed });
+    if (cap.bytes < 400) return bad('tiny', 'ไม่พบข้อมูลเสียงที่ใช้ได้ (ไฟล์เล็กผิดปกติ) กรุณาบันทึกใหม่');
+    let buf;
+    try { buf = await Analyzer.decode(cap.blob); }
+    catch (e) { return bad('decode', 'ไฟล์เสียงไม่สมบูรณ์หรือเล่นไม่ได้ กรุณาลองอีกครั้ง', { err: String((e && e.message) || e) }); }
+    info.duration = Math.round(buf.duration * 100) / 100; info.sampleRate = buf.sampleRate; info.channels = buf.numberOfChannels;
+    if (buf.duration < 0.15) return bad('short', cap.durationSec < 0.7 ? 'กดหยุดเร็วเกินไป ยังไม่ได้พูด กรุณากดบันทึกแล้วพูดให้ครบก่อนกดหยุด' : 'ไฟล์เสียงสั้นผิดปกติ กรุณาบันทึกใหม่', { conflict: cap.srUsed && cap.durationSec >= 0.7 });
+    const lost = cap.durationSec - buf.duration;
+    if (cap.durationSec >= 1.5 && lost > Math.max(0.8, cap.durationSec * 0.3)) {
+      return bad('truncated', `ไฟล์เสียงสั้นกว่าที่พูดจริง (กดบันทึก ${info.wallSec} วินาที แต่ได้เสียงเพียง ${info.duration} วินาที) กรุณาบันทึกใหม่`, { conflict: cap.srUsed, lost });
+    }
+    if (cap.mutedSec > Math.max(0.6, cap.durationSec * 0.25)) {
+      return bad('muted', 'ไมโครโฟนถูกระงับระหว่างบันทึก (อาจมีแอปอื่นหรือระบบรู้จำเสียงใช้ไมค์อยู่) กรุณาบันทึกใหม่', { conflict: cap.srUsed });
+    }
+    const an = await Analyzer.analyze(cap.blob, !!o.wav, buf);
+    if (an.features.peak < 0.012) {   // เงียบสนิท (ตรงกับเกณฑ์ของ Analyzer ที่ถือว่าไม่มีเสียงพูด)
+      const heard = !!(cap.alts && cap.alts.length);
+      return bad('silent', 'ไม่พบเสียงพูดในไฟล์ที่บันทึก กรุณาตรวจสอบว่าไมโครโฟนไม่ได้ปิดเสียง พูดใกล้ไมค์ขึ้น แล้วบันทึกใหม่', { conflict: cap.srUsed && heard });
+    }
+    const warns = [];
+    if (an.features.speechSec <= 0) warns.push('ระบบตรวจไม่พบช่วงเสียงพูดที่ชัดเจน ฟังเสียงที่บันทึกก่อนส่ง ถ้าไม่ได้ยินเสียงตัวเองให้บันทึกใหม่');
+    if (cap.hiddenSec > 0.8) warns.push('หน้าเว็บถูกสลับไปใช้แอปอื่นระหว่างบันทึก ฟังเสียงที่บันทึกก่อนส่ง ถ้าขาดช่วงให้บันทึกใหม่');
+    if (cap.auto) warns.push(`ครบเวลาบันทึกสูงสุด ${cap.maxSec} วินาที ระบบหยุดให้อัตโนมัติ`);
+    if (o.chars && an.features.speechSec < o.chars * 0.15 * 0.4) warns.push(`เสียงพูดที่ตรวจพบสั้นกว่าปกติสำหรับข้อความนี้ (${an.features.speechSec} วินาที) ฟังเสียงที่บันทึกก่อนส่ง ถ้าขาดช่วงให้บันทึกใหม่`);
+    let url = null, playable = true;
+    try { url = URL.createObjectURL(cap.blob); playable = await this.probe(url); } finally { if (url) URL.revokeObjectURL(url); }
+    if (!playable) warns.push('อุปกรณ์นี้เล่นไฟล์ที่บันทึกย้อนฟังไม่ได้ (แต่ส่งตรวจได้)');
+    console.info('[Rec] audio ok', info);
+    return { ok: true, an, info, warn: warns.join(' · ') };
   }
 };
+document.addEventListener('visibilitychange', () => {
+  const s = Rec.sess;
+  if (!Rec.active || !s) return;
+  if (document.hidden) s.hiddenAt = Date.now();
+  else if (s.hiddenAt) { s.hiddenMs += Date.now() - s.hiddenAt; s.hiddenAt = 0; console.warn('[Rec] page was hidden during recording', s.hiddenMs); }
+});
+/** เวลาบันทึกสูงสุดตามความยาวข้อความ (วินาที; เซิร์ฟเวอร์รับเสียงยาวไม่เกิน 40 วินาที) */
+const recMax = (text, isWord) => isWord ? 10 : Math.min(40, Math.max(20, Math.round([...String(text || '').replace(/[^㐀-䶿一-鿿]/g, '')].length * 1.5 + 8)));
+/** แสดงข้อความเมื่อไฟล์เสียงไม่ผ่านการตรวจ  ถ้าสงสัยว่ารู้จำเสียงแย่งไมค์ สลับเป็นโหมดบันทึกอย่างเดียวในครั้งถัดไป */
+function recFail(v) {
+  let msg = (v && v.msg) || 'ไม่พบข้อมูลเสียง กรุณาบันทึกใหม่';
+  if (v && v.conflict && !Rec.srOff) {
+    Rec.srOff = true;
+    msg += ' · ครั้งถัดไประบบจะบันทึกเสียงอย่างเดียว (ไม่เปิดการรู้จำเสียง) เพื่อให้ได้ไฟล์เสียงครบ แต่จะยังไม่มีคะแนนอัตโนมัติ ครูฟังเสียงได้';
+  }
+  toast(msg, 'warn', 10000);
+  return msg;
+}
+const cjkLen = t => [...String(t || '')].filter(c => /[㐀-鿿]/.test(c)).length;
+const recClock = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+/** หยุดบันทึก + ตรวจไฟล์ (ใช้ร่วมกันทุกหน้า) คืน cap ที่มี cap.an / cap.info / cap.warn  หรือ null ถ้าไม่ผ่าน (แจ้งเตือนแล้ว ข้อความอยู่ที่ recFinish.last) */
+async function recFinish(o) {
+  recFinish.last = '';
+  let cap = null;
+  try {
+    cap = await Rec.stop();
+    if (!cap) { recFinish.last = 'ไม่พบข้อมูลเสียง กรุณาบันทึกใหม่'; return null; }
+    const v = await Rec.verify(cap, o || {});
+    if (!v.ok) { recFinish.last = recFail(v); return null; }
+    cap.an = v.an; cap.info = v.info; cap.warn = v.warn;
+    return cap;
+  } catch (e) {
+    console.error('[Rec] finish failed', e);
+    recFinish.last = 'ไฟล์เสียงไม่สมบูรณ์ กรุณาลองอีกครั้ง';
+    toast(recFinish.last, 'err', 8000);
+    return null;
+  }
+}
+ACTIONS.recSrOn = () => { Rec.srOff = false; toast('เปิดการรู้จำเสียงอีกครั้งแล้ว ลองบันทึกใหม่', 'ok'); if (S.view === 'exset' && typeof rdDraw === 'function' && RD.d) rdDraw(); };
 
 /* ---------- วิเคราะห์สัญญาณเสียง ---------- */
 const Analyzer = {
@@ -1294,8 +1473,8 @@ const Analyzer = {
     return out;
   },
   /** คืน {features, wav(base64|null)} */
-  async analyze(blob, wantWav) {
-    const buf = await this.decode(blob);
+  async analyze(blob, wantWav, pre) {
+    const buf = pre || await this.decode(blob);   // pre = เสียงที่ถอดรหัสแล้ว (ไม่ต้องถอดซ้ำ)
     const x16 = this.resample(this.mono(buf), buf.sampleRate, 16000);
     const HOP = 320, nF = Math.floor(x16.length / HOP);
     let peak = 0;
@@ -1782,10 +1961,12 @@ ACTIONS.qrec = async el => {
   const key = el.dataset.k + el.dataset.i;
   if (Rec.active) {
     if (QR.key !== key) { toast('กำลังบันทึกคำอื่นอยู่ กรุณากดหยุดก่อน', 'warn'); return; }
-    const cap = await Rec.stop();
+    loading(true, 'กำลังประมวลผลไฟล์เสียง...');
+    let cap = null;
+    try { cap = await recFinish({}); } finally { loading(false); }
     QR.key = null;
     $$('[data-act=qrec]').forEach(b => { b.classList.remove('live'); b.innerHTML = ic('mic') + ' บันทึกเสียง'; });
-    if (cap && cap.blob.size > 0) {
+    if (cap) {
       QR.urls[key] = URL.createObjectURL(cap.blob);
       const card = $(`[data-key="${key}"]`);
       if (card) $('.qplay', card).classList.remove('hidden');
@@ -1903,20 +2084,19 @@ ACTIONS.pWord = async el => {
     if (P.word !== i) { toast('กำลังบันทึกคำอื่นอยู่ กรุณากดหยุดก่อน', 'warn'); return; }
     return finishWord();
   }
-  try { await Rec.start(6, () => finishWord()); } catch (e) { toast(e.message, 'err', 8000); return; }
+  if (Rec.starting) return;
+  try { await Rec.start(recMax('', true), () => finishWord()); } catch (e) { toast(e.message, 'err', 8000); return; }
   P.word = i; drawPractice();
 };
 async function finishWord() {
   if (P.busy || !Rec.active || P.word === null) return;
   P.busy = true;
-  loading(true, 'กำลังตรวจคำนี้...');
+  loading(true, 'กำลังประมวลผลไฟล์เสียง...');
   const key = P.items[P.idx].key, idx = P.word;
   try {
-    const cap = await Rec.stop();
-    if (!cap || cap.durationSec < 0.2 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); return; }
-    let an;
-    try { an = await Analyzer.analyze(cap.blob, false); }
-    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ ลองบันทึกใหม่', 'err', 6000); return; }
+    const cap = await recFinish({ wav: false, chars: 1 });
+    if (!cap) return;
+    const an = cap.an;
     const r = await callA('checkWord', [{ attemptId: P.att.attemptId, key, idx, alts: cap.alts, srStatus: cap.srStatus, features: an.features }], { silent: true });
     const l = P.last[key];
     if (l) { l.fix = l.fix || {}; l.fix[idx] = r; }
@@ -1939,8 +2119,11 @@ ACTIONS.pRec = async () => {
   if (Rec.active) { if (P.word !== null) { toast('กำลังบันทึกคำที่ฝึกซ้ำอยู่ กรุณากดหยุดก่อน', 'warn'); return; } return finishRecording(); }
   if (!isTest && !P.heard[it.key]) { toast('กรุณากดฟังเสียงตัวอย่างก่อน แล้วจึงบันทึกเสียงอ่าน', 'warn'); return; }
   if (isTest && P.results[it.key]) { toast('ข้อนี้ส่งคำตอบแล้ว', 'warn'); return; }
-  try { await Rec.start(it.kind === 'vocab' ? 8 : 16, () => finishRecording()); }
-  catch (e) { toast(e.message, 'err', 8000); return; }
+  if (Rec.starting) return;
+  const h0 = $('#recHint'); if (h0) h0.textContent = 'กำลังขออนุญาตใช้ไมโครโฟน...';
+  try {
+    await Rec.start(recMax(it.hanzi, it.kind === 'vocab'), () => finishRecording(), { onTick: t => { const hh = $('#recHint'); if (hh && Rec.active && P.word === null) hh.textContent = 'กำลังบันทึกเสียง ' + recClock(t) + ' · อ่านออกเสียงแล้วกด "หยุดบันทึก"'; } });
+  } catch (e) { toast(e.message, 'err', 8000); const hx = $('#recHint'); if (hx) hx.textContent = recHint(); return; }
   const b = $('#recBtn');
   if (b) { b.classList.add('live'); b.innerHTML = ic('stop') + ' หยุดบันทึก'; }
   const h = $('#recHint'); if (h) h.textContent = recHint();
@@ -1948,14 +2131,12 @@ ACTIONS.pRec = async () => {
 async function finishRecording() {
   if (P.busy || !Rec.active) return;
   P.busy = true;
-  loading(true, 'กำลังวิเคราะห์เสียง...');
+  loading(true, 'กำลังประมวลผลไฟล์เสียง...');
   const it = P.items[P.idx], key = it.key, attId = P.att.attemptId;
   try {
-    const cap = await Rec.stop();
-    if (!cap || cap.durationSec < 0.3 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); return; }
-    let an;
-    try { an = await Analyzer.analyze(cap.blob, P.att.azure); }
-    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ (' + (e.message || e) + ') ลองบันทึกใหม่', 'err', 6000); return; }
+    const cap = await recFinish({ wav: P.att.azure, chars: cjkLen(it.hanzi) });
+    if (!cap) { const hr = $('#recHint'); if (hr) hr.textContent = recFinish.last; return; }   // ไม่ส่งเสียงที่ไม่สมบูรณ์ไปตรวจ และไม่เสียสิทธิ์การทำ
+    const an = cap.an;
     const r = await callA('submitPractice', [{ attemptId: attId, key, alts: cap.alts, srStatus: cap.srStatus, features: an.features, wav: an.wav || undefined }], { silent: true });
     P.results[key] = true;
     P.last[key] = Object.assign({}, r.result, { f0: an.features.f0, tries: r.tries, best: r.best, url: URL.createObjectURL(cap.blob) });
@@ -1966,10 +2147,10 @@ async function finishRecording() {
 }
 function uploadAudio(attId, key, cap) {
   const job = (async () => {
-    const b64 = await blobB64(cap.blob);
-    for (let i = 0; i < 2; i++) {
-      try { await callA('saveAudio', [{ attemptId: attId, key, mime: cap.mime, b64 }], { silent: true, quiet: true }); return; }
-      catch (e) { await sleep(1500); }
+    const b64 = await blobB64Full(cap.blob);
+    for (let i = 0; i < 3; i++) {
+      try { await callA('saveAudio', [{ attemptId: attId, key, mime: cap.mime, b64, bytes: cap.blob.size, sec: cap.an ? cap.an.features.totalSec : 0 }], { silent: true, quiet: true }); return; }
+      catch (e) { console.warn('[Rec] upload failed', e && e.message); await sleep(1500); }
     }
     P.uploadFail++;
   })().catch(() => { P.uploadFail++; });
@@ -4981,7 +5162,7 @@ ACTIONS.rcListen = async () => {
   await TTS.speak(sel ? sel.c : s.text, null);
 };
 ACTIONS.rcRec = async () => {
-  if (RC.busy || RC.readonly) return;
+  if (RC.busy || RC.readonly || Rec.starting) return;
   if (Rec.active) return ACTIONS.rcStop();
   RC.cap = null;
   const n = RC.s.chars.length;
@@ -4991,8 +5172,10 @@ ACTIONS.rcRec = async () => {
 };
 ACTIONS.rcStop = async () => {
   if (!Rec.active) return;
-  const cap = await Rec.stop();
-  if (!cap || cap.durationSec < 0.3 || cap.blob.size < 200) { toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn'); RC.phase = 'idle'; drawRC(); return; }
+  loading(true, 'กำลังประมวลผลไฟล์เสียง...');
+  let cap = null;
+  try { cap = await recFinish({ wav: RC.s.azure, chars: RC.sel === null ? RC.s.chars.length : 1 }); } finally { loading(false); }
+  if (!cap) { RC.phase = 'idle'; drawRC(); return; }
   cap.reqId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   // รหัสคำขอ: ส่งซ้ำด้วยรหัสเดิมจะไม่นับคะแนนซ้ำ
   cap.url = URL.createObjectURL(cap.blob);
   RC.cap = cap; RC.phase = 'recorded';
@@ -5006,9 +5189,7 @@ ACTIONS.rcCheck = async () => {
   RC.busy = true; loading(true, 'กำลังวิเคราะห์เสียงและตรวจสอบผลการอ่าน...');
   const cap = RC.cap, sel = RC.sel;
   try {
-    let an;
-    try { an = await Analyzer.analyze(cap.blob, RC.s.azure); }
-    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ (' + (e.message || e) + ') ลองบันทึกใหม่', 'err', 7000); return; }
+    const an = cap.an;   // ผลวิเคราะห์ของไฟล์เดียวกับที่ตรวจและให้ฟังแล้ว
     const payload = { sessionId: RC.s.sessionId, reqId: cap.reqId, scope: sel === null ? 'all' : 'char', alts: cap.alts, srStatus: cap.srStatus, features: an.features, wav: an.wav || undefined };
     if (sel !== null) payload.idx = sel;
     const r = await callA('rcSubmit', [payload], { silent: true });
@@ -5026,9 +5207,9 @@ ACTIONS.rcCheck = async () => {
 };
 function rcUpload(attId, cap) {
   const job = (async () => {
-    const b64 = await blobB64(cap.blob);
+    const b64 = await blobB64Full(cap.blob);
     for (let i = 0; i < 2; i++) {
-      try { await callA('rcSaveAudio', [{ attemptId: attId, mime: cap.mime, b64 }], { silent: true, quiet: true }); return; }
+      try { await callA('rcSaveAudio', [{ attemptId: attId, mime: cap.mime, b64, bytes: cap.blob.size, sec: cap.an ? cap.an.features.totalSec : 0 }], { silent: true, quiet: true }); return; }
       catch (e) { if (e && e.code === 'SAVED') return; await sleep(1500); }
     }
     RC.upFail++;
@@ -7206,6 +7387,7 @@ function rdDraw() {
     ${d.preview ? xsPvBanner() : ''}
     <div class="row between"><button class="btn sec sm" data-act="rdExit">${ic('left')} ออก</button><span class="chip">${esc(xsName(d.title) || 'ฝึกอ่านออกเสียง')}${d.hsk ? ' · HSK ' + esc(d.hsk) : ''}</span>${speedButtons()}</div>
     ${d.instructions ? `<details class="card mt" ${done ? '' : 'open'}><summary><b>📋 คำชี้แจง</b></summary><div class="xs-text mt">${esc(d.instructions)}</div></details>` : ''}
+    ${Rec.srOff ? '<div class="notice warn small mt" role="alert">ระบบตรวจพบว่าอุปกรณ์นี้บันทึกเสียงพร้อมรู้จำเสียงไม่ได้ จึงบันทึกเสียงอย่างเดียว (ยังไม่มีคะแนนอัตโนมัติ ครูฟังเสียงได้) <button class="btn sm sec" data-act="recSrOn">ลองเปิดการรู้จำเสียงอีกครั้ง</button></div>' : ''}
     ${!Rec.supported() || !Rec.srSupported() ? '<div class="notice warn small mt" role="alert">เบราว์เซอร์นี้ไม่รองรับการบันทึกหรือการรู้จำเสียง ระบบจะตัดสินผลและให้คะแนนไม่ได้ กรุณาเปิดด้วย Google Chrome</div>' : ''}
     <div class="row between small mt"><span>ข้อที่ <b>${RD.i + 1}</b> / ${n}${words && n - words ? ` (คำ ${words} · ประโยค ${n - words})` : ''}</span><span>ตรวจแล้ว ${done} / ${n} · ผ่าน ${passed} · คะแนน <b>${round1(earned)} / ${round1(max)}</b></span></div>
     <div class="progress"><i style="width:${done / n * 100}%"></i></div>
@@ -7220,7 +7402,8 @@ function rdDraw() {
         <button class="btn sec" data-act="rdPlayMine" ${haveAudio && !recording ? '' : 'disabled'}>${ic('play')} ฟังเสียงที่บันทึก</button>
         <button class="btn" data-act="rdSend" ${RD.caps[q.id] && !recording && canRead ? '' : 'disabled'}>${ic('check')} ส่งเพื่อตรวจ</button>
       </div>
-      <p class="muted small" role="status">${recording ? 'กำลังบันทึก... อ่านออกเสียงแล้วกด “หยุดบันทึกเสียง”' : RD.caps[q.id] ? 'ฟังเสียงของตนเองได้ พอใจแล้วกด “ส่งเพื่อตรวจ”' : canRead ? 'กดเริ่มบันทึกเสียง อ่านให้ชัดเจน แล้วกดหยุด' : 'อ่านข้อนี้ครบจำนวนครั้งที่ครูกำหนดแล้ว'}
+      <p class="muted small" role="status">${recording ? '🔴 กำลังบันทึกเสียง <b id="rdTimer">0:00</b> · อ่านให้จบแล้วกด “หยุดบันทึกเสียง”' : RD.caps[q.id] ? 'ฟังเสียงของตนเองได้ พอใจแล้วกด “ส่งเพื่อตรวจ”' : canRead ? 'กดเริ่มบันทึกเสียง อ่านให้ชัดเจน แล้วกดหยุด' : 'อ่านข้อนี้ครบจำนวนครั้งที่ครูกำหนดแล้ว'}
+        <br><b id="rdMsg" style="${RD.msgBad ? 'color:#c0392b' : ''}">${RD.msg ? esc(RD.msg) : ''}</b>
         <br>${left < 0 ? 'อ่านใหม่ได้ไม่จำกัด' : !st || !st.used ? `อ่านได้ ${left} ครั้ง` : `อ่านใหม่ได้อีก ${left} ครั้ง`}</p>
     </div>
     ${rdResultHtml(q)}
@@ -7233,11 +7416,13 @@ function rdDraw() {
     <details class="mt small"><summary>วิธีประเมินและข้อจำกัด</summary><p>ระบบแยกผลเป็น 2 ส่วน: (1) <b>การรู้จำคำพูด</b> แปลงเสียงเป็นตัวอักษรแล้วเทียบกับต้นฉบับ (2) <b>คุณภาพการออกเสียง</b> พยัญชนะและสระอนุมานจากคำที่ระบบได้ยิน ความต่อเนื่องวัดจากสัญญาณเสียง ส่วนวรรณยุกต์ยังตรวจได้ไม่แม่นยำ การได้ยินเป็นคำที่ถูกต้องจึง<b>ไม่ได้ยืนยันว่าวรรณยุกต์ถูก</b> ถ้าระบบฟังไม่ออกจะไม่ให้คะแนนและไม่นับครั้งอ่านซ้ำ เสียงที่ส่งตรวจถูกเก็บให้ครูฟังได้</p></details></div>`;
 }
 const rdItem = () => RD.d.questions[RD.i];
+/** ข้อความสถานะการบันทึก/ส่งเสียงของข้อที่เปิดอยู่ */
+function rdSay(msg, bad) { RD.msg = msg || ''; RD.msgBad = !!bad; const e = $('#rdMsg'); if (e) { e.textContent = RD.msg; e.style.color = bad ? '#c0392b' : ''; } }
 function rdMove(i) {
   if (RD.busy) return;
   if (Rec.active) { toast('กรุณากดหยุดบันทึกก่อน', 'warn'); return; }
   if (i < 0 || i >= RD.d.questions.length) return;
-  RD.i = i; TTS.stop(); AudioPlay.stop(); rdDraw(); window.scrollTo(0, 0);
+  RD.i = i; RD.msg = ''; TTS.stop(); AudioPlay.stop(); rdDraw(); window.scrollTo(0, 0);
 }
 ACTIONS.rdGo = el => rdMove(+el.dataset.i);
 ACTIONS.rdBad = () => {
@@ -7247,27 +7432,32 @@ ACTIONS.rdBad = () => {
 ACTIONS.rdListen = async () => { if (!Rec.active) { const q = rdItem(); await TTS.speak(q.text, q.audioId || null); } };
 ACTIONS.rdChar = async el => { if (!Rec.active) await TTS.speak(el.dataset.c, null); };
 ACTIONS.rdRec = async () => {
-  if (RD.busy) return;
+  if (RD.busy || Rec.starting) return;
   if (Rec.active) return rdStop();
   const q = rdItem();
   if (!rdCanRead(q)) return;
-  try { await Rec.start(q.rk === 'word' ? 8 : 20, () => rdStop()); }
-  catch (e) { toast(e.message, 'err', 8000); return; }
-  RD.recId = q.id; delete RD.caps[q.id]; rdDraw();
+  rdSay('กำลังขออนุญาตใช้ไมโครโฟน...');
+  try { await Rec.start(recMax(q.text, q.rk === 'word'), () => rdStop(), { onTick: (t, m) => { const e = $('#rdTimer'); if (e) e.textContent = recClock(t) + ' / ' + recClock(m); } }); }
+  catch (e) { rdSay(e.message, true); toast(e.message, 'err', 8000); return; }
+  RD.recId = q.id; delete RD.caps[q.id]; rdSay('พร้อมบันทึกเสียง'); rdDraw();
 };
 async function rdStop() {
   if (RD.busy || !Rec.active || !RD.recId) return;
   RD.busy = true;
-  const id = RD.recId;
+  const id = RD.recId, q = RD.d.questions.find(x => x.id === id) || rdItem(), att = RD.d;
+  rdSay('กำลังประมวลผลไฟล์เสียง...');
+  loading(true, 'กำลังประมวลผลไฟล์เสียง...');
   try {
-    const cap = await Rec.stop();
-    if (!cap || cap.durationSec < 0.3 || cap.blob.size < 200) toast('บันทึกสั้นเกินไปหรือไม่มีเสียง ลองใหม่อีกครั้ง', 'warn');
-    else {
+    // รอให้ได้ข้อมูลเสียงครบและตรวจไฟล์ (ขนาด/ความยาว/เล่นได้/มีเสียงพูด) ก่อนให้นักเรียนฟังและส่ง
+    const cap = await recFinish({ wav: att.azure, chars: cjkLen(q.text) });
+    if (RD.d !== att) return;
+    if (cap) {
       RD.caps[id] = cap;
       if (RD.urls[id]) URL.revokeObjectURL(RD.urls[id]);
       RD.urls[id] = URL.createObjectURL(cap.blob);
-    }
-  } finally { RD.busy = false; RD.recId = null; if (S.view === 'exset') rdDraw(); }
+      rdSay('บันทึกเสียงสำเร็จ (' + cap.an.features.totalSec + ' วินาที)' + (cap.warn ? ' · ⚠ ' + cap.warn : ''), false);
+    } else rdSay(recFinish.last, true);
+  } finally { loading(false); RD.busy = false; RD.recId = null; if (S.view === 'exset') rdDraw(); }
 }
 ACTIONS.rdPlayMine = async () => {
   const q = rdItem(), s = RD.st[q.id];
@@ -7283,19 +7473,22 @@ ACTIONS.rdSend = async () => {
   RD.busy = true;
   loading(true, 'กำลังตรวจการอ่าน...');
   try {
-    let an;
-    try { an = await Analyzer.analyze(cap.blob, att.azure); }
-    catch (e) { toast('วิเคราะห์ไฟล์เสียงไม่สำเร็จ ลองบันทึกใหม่', 'err', 6000); delete RD.caps[q.id]; return; }
+    const an = cap.an;   // ผลวิเคราะห์ของไฟล์เดียวกับที่นักเรียนฟังแล้ว (ไม่ตัดแต่งไฟล์ที่ส่ง)
     const req = { questionId: q.id, alts: cap.alts, srStatus: cap.srStatus, features: an.features, wav: an.wav || undefined };
     if (att.preview) req.previewId = att.attemptId;
-    else { req.attemptId = att.attemptId; req.audio = { b64: await blobB64(cap.blob), mime: cap.mime }; }
+    else {
+      let b64;
+      try { b64 = await blobB64Full(cap.blob); } catch (e) { rdSay('อัปโหลดเสียงไม่สำเร็จ กรุณาลองอีกครั้ง', true); toast(e.message, 'err', 8000); return; }
+      req.attemptId = att.attemptId; req.audio = { b64, mime: cap.mime, bytes: cap.blob.size, sec: an.features.totalSec };
+    }
     const r = await callA('exReadCheck', [req], { silent: true });
     if (RD.d !== att) return;
     RD.st[q.id] = r.state;
     RD.last[q.id] = Object.assign(r, { f0: an.features.f0 });
     delete RD.caps[q.id];
     if (!att.preview && !r.audioSaved) toast('ตรวจแล้ว แต่บันทึกไฟล์เสียงไม่สำเร็จ', 'warn', 6000);
-  } catch (e) { /* call() แสดงข้อความแล้ว */ }
+    rdSay('');
+  } catch (e) { if (RD.d === att) rdSay(e && e.code ? e.message : 'อัปโหลดเสียงไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ (ยังเก็บเสียงไว้ กดส่งอีกครั้งได้)', true); }
   finally { loading(false); RD.busy = false; if (S.view === 'exset' && RD.d === att) rdDraw(); }
 };
 ACTIONS.rdExit = () => {
