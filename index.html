@@ -599,6 +599,12 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 .vsub button.seen span::after{content:' ✓';color:var(--ok,#2e7d32)}
 .vsub button.on.seen span::after{color:#fff}
 .lcblk{margin:0 0 12px}
+.lcprac{margin-top:10px;padding:10px 12px;border:1px dashed var(--line,#cfd8dc);border-radius:10px;background:rgba(0,150,136,.05);display:grid;gap:8px}
+.lcprac .row{flex-wrap:wrap;gap:8px}
+.lcpraclbl{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;cursor:pointer}
+.lcpraclbl input{width:auto;margin-top:4px}
+.rbwrap:empty{display:none}
+.rbchip{font-size:.8rem}
 .lcblk h3{margin:0 0 8px;overflow-wrap:anywhere}
 .lcrich{line-height:1.75;overflow-wrap:anywhere;font-size:1.02rem}
 .lcrich p{margin:0 0 .7em;white-space:pre-wrap}.lcrich p:last-child{margin-bottom:0}
@@ -1707,10 +1713,8 @@ function ltLearn(d, kind, items) {
   const n = items.filter(x => set.has(kind + ':' + x.id)).length;
   return { k: n === 0 ? 'new' : n < items.length ? 'learning' : 'complete', note: `${n}/${items.length}` };
 }
-function ltExTypes(d) {
-  const v = d.vocabulary.length, s = d.sentences.length;
-  return [['vocab', v], ['sentence', s], ['test', v + s]].filter(x => x[1]).map(x => x[0]);
-}
+/** @45 แบบฝึกหัดอ่านออกเสียงอัตโนมัติ (vocab / sentence / test) ถูกยกเลิก: แท็บแบบฝึกหัดแสดงเฉพาะชุดที่ครูสร้างและเผยแพร่เท่านั้น */
+function ltExTypes(d) { return []; }
 const LESSON_TABS = [
   { id: 'pre', icon: 'clip', th: 'ทดสอบก่อนเรียน', sub: 'Pre-test', status: d => {
     const p = d.status.pre;
@@ -1858,6 +1862,7 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm" data-act="rcOpen" data-k="v" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button>
       </div>
       <button class="btn sm sec qplay hidden" data-act="qplay" data-key="v${i}">${ic('play')} ฟังเสียงของฉัน</button>
+      <div class="rbwrap">${rbChip(rbOf(d, 'v:' + v.id))}</div>
     </div>`).join('');
     const scards = d.sentences.map((s, i) => `
     <div class="card row between" data-key="s${i}">
@@ -1866,6 +1871,7 @@ VIEWS.lesson = async (el, p, live) => {
         <button class="btn sm rec" data-act="qrec" data-k="s" data-i="${i}">${ic('mic')} บันทึก</button>
         <button class="btn sm sec qplay hidden" data-act="qplay" data-key="s${i}">${ic('play')} เสียงของฉัน</button>
         <button class="btn sm" data-act="rcOpen" data-k="s" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button></div>
+      <div class="rbwrap" style="flex-basis:100%">${rbChip(rbOf(d, 's:' + s.id))}</div>
     </div>`).join('');
     const vGate = d.videoGate || { locked: false, pending: [] }, vids = d.videos || [];
     const attemptTxt = (x, n, max) => x ? `<div class="mt">ทำแล้ว ${n} / ${max} ครั้ง · ครั้งล่าสุด ${scoreChip(x.percent)} <span class="muted small">% (${round1(x.score)}/${round1(x.max)} คะแนน) · ${fmtDate(x.date, x.time)}</span></div>` : '';
@@ -1984,7 +1990,17 @@ function videoCard(v) {
     <button class="btn mt" data-act="vWatch" data-id="${esc(v.videoId)}">${ic('play')} ${done ? 'ดูทบทวน' : g.status === 'watching' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ'}</button></div>`;
 }
 ACTIONS.vWatch = el => go('video', { id: el.dataset.id });
-function lessonItem(k, i) { const d = S.lessonData; return k === 'v' ? d.vocabulary[i] : d.sentences[i]; }
+function lessonItem(k, i) {
+  const d = S.lessonData;
+  if (k === 'c') { const b = (d.contentBlocks || [])[i]; return b ? Object.assign({}, b, { id: b.contentId }) : null; }   // @45 ข้อความที่ครูกำหนดให้ฝึกอ่านในเนื้อหาบทเรียน
+  return k === 'v' ? d.vocabulary[i] : d.sentences[i];
+}
+/** @45 ผลอ่านออกเสียงรายตัวอักษรที่ดีที่สุดของนักเรียนต่อรายการ (v:/s:/c:) ใช้แสดงในแท็บคำศัพท์/เนื้อหาบทเรียน */
+function rbChip(r) {
+  if (!r || !r.tries) return '';
+  return `<span class="chip ${r.done ? 'ok' : 'grey'} rbchip" title="ผลการอ่านออกเสียงที่ดีที่สุด">🎙️ อ่านแล้ว ${r.tries} ครั้ง · ดีที่สุด ${round1(r.percent)}%</span>`;
+}
+const rbOf = (d, key) => (d && d.readBest && d.readBest[key]) || null;
 const LRN = { pending: [], timer: null, sent: {} };
 function postCardInner(st, L) {
   const lockMsg = {
@@ -2034,7 +2050,7 @@ ACTIONS.listen = async el => {
   const it = lessonItem(el.dataset.k, +el.dataset.i);
   if (!it) return;
   HEARD[el.dataset.k + el.dataset.i] = true;
-  trackLearned(el.dataset.k + ':' + it.id);
+  if (el.dataset.k !== 'c') trackLearned(el.dataset.k + ':' + it.id);   // ข้อความฝึกอ่านในเนื้อหาไม่นับเป็นเงื่อนไข "เรียนครบ"
   await TTS.speak(it.hanzi, it.audioId);
 };
 ACTIONS.qrec = async el => {
@@ -2279,7 +2295,7 @@ VIEWS['retry-done'] = async (el, p) => {
 };
 VIEWS.result = async (el, p) => {
   const s = p.score;
-  const wrongKeys = s.type === 'test' ? [] : (s.items || []).filter(itemWrong).map(i => i.key);
+  const wrongKeys = [];   // @45 แบบฝึกหัดอ่านออกเสียงอัตโนมัติถูกยกเลิก: หน้านี้ใช้ดูผลเก่าเท่านั้น (ฝึกซ้ำที่แท็บคำศัพท์/เนื้อหาบทเรียน)
   const cls = s.total >= 80 ? 'ยอดเยี่ยม! 🎉' : s.total >= 60 ? 'ดีมาก ฝึกต่ออีกนิด 👍' : 'สู้ ๆ ลองฝึกซ้ำอีกครั้ง 💪';
   el.innerHTML = `<div class="practice-stage">
     <div class="card green center"><div class="small" style="opacity:.9">แบบฝึกหัด · <span class="hanzi">${esc(xsName(s.lessonTitle))}</span></div>
@@ -2295,7 +2311,6 @@ VIEWS.result = async (el, p) => {
     <div class="notice mt small">ระบบยังตรวจวรรณยุกต์ได้ไม่แม่นยำ จึงไม่แสดงคะแนนวรรณยุกต์ · ความคล่องแคล่วเป็นค่าเบื้องต้นจากสัญญาณเสียง · ${esc(MODE_LABEL[s.mode] || s.mode)}</div>
     <div class="row mt" style="justify-content:center">
       ${wrongKeys.length ? `<button class="btn" data-act="retryWrong" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}" data-keys="${esc(wrongKeys.join('|'))}">${ic('mic')} ฝึกอ่านซ้ำเฉพาะข้อที่อ่านผิด (${wrongKeys.length})</button>` : ''}
-      <button class="btn" data-act="startEx" data-type="${esc(s.type)}" data-id="${esc(s.lessonId)}">${ic('repeat')} ทำอีกครั้ง</button>
       <button class="btn sec" data-act="back">${ic('book')} กลับไปบทเรียน</button>
       <button class="btn sec" data-act="nav" data-v="history">${ic('award')} ดูประวัติทั้งหมด</button></div></div>`;
 };
@@ -5327,7 +5342,7 @@ ACTIONS.rcFresh = async () => {
 ACTIONS.rcOpen = el => {
   const it = lessonItem(el.dataset.k, +el.dataset.i), d = S.lessonData;
   if (!it || !d) return;
-  go('charread', { lessonId: d.lesson.lessonId, itemKey: (el.dataset.k === 'v' ? 'v:' : 's:') + it.id });
+  go('charread', { lessonId: d.lesson.lessonId, itemKey: (el.dataset.k === 'v' ? 'v:' : el.dataset.k === 'c' ? 'c:' : 's:') + it.id });
 };
 
 /* ---------- ประวัติการอ่านรายตัวอักษรของนักเรียน ---------- */
@@ -5595,14 +5610,25 @@ function lcBlockHtml(b, i) {
   const wordy = b.kind === 'vocab' || b.kind === 'sentence';
   const chip = b.kind !== 'text' ? `<span class="chip grey lckind">${esc(b.kindLabel || '')}</span>` : '';
   const zh = (b.hanzi || b.pinyin || b.thai) ? `<div class="lczh">${b.hanzi ? `<div class="hz hanzi">${esc(b.hanzi)}</div>` : ''}${b.pinyin ? `<div class="py">${pyHtml(b.pinyin)}</div>` : ''}${b.thai ? `<div class="lcth">${esc(b.thai)}</div>` : ''}</div>` : '';
-  const listen = wordy && b.hanzi ? `<button class="btn sm" data-act="lcListen" data-i="${i}">${ic('sound')} ฟังเสียง</button>` : '';
+  const practice = !!(b.practice && b.hanzi && S.role === 'student');
+  const listen = (wordy || practice) && b.hanzi ? `<button class="btn sm" data-act="lcListen" data-i="${i}">${ic('sound')} ฟังเสียง</button>` : '';
   const body = b.body ? `<div class="lcrich">${b.kind === 'dialogue' ? lcDialogue(b.body) : lcRich(b.body)}</div>` : '';
-  return `<div class="card lcblk lck-${esc(b.kind)}" data-ci="${i}">
+  const prac = practice ? `<div class="lcprac" role="group" aria-label="ฝึกอ่านออกเสียง">
+      <div class="small muted">🎙️ ฝึกอ่านออกเสียงข้อความนี้ — ฟังเสียงตัวอย่างก่อน แล้วบันทึกเสียงหรือตรวจรายตัวอักษร</div>
+      <div class="row"><button class="btn sm rec" data-act="qrec" data-k="c" data-i="${i}">${ic('mic')} บันทึกเสียง</button>
+        <button class="btn sm sec qplay hidden" data-act="qplay" data-key="c${i}">${ic('play')} ฟังเสียงของฉัน</button>
+        <button class="btn sm" data-act="rcOpen" data-k="c" data-i="${i}">✓✗ ตรวจรายตัวอักษร</button></div>
+      <div class="rbwrap">${rbChip(rbOf(S.lessonData, 'c:' + b.contentId))}</div></div>` : '';
+  return `<div class="card lcblk lck-${esc(b.kind)}${practice ? ' lcpractice' : ''}" data-ci="${i}" data-key="c${i}">
     ${b.title || chip ? `<h3>${esc(b.title)} ${chip}</h3>` : ''}
-    ${wordy ? `<div class="lcvocab">${img ? `<div class="lcthumb">${img}</div>` : ''}<div class="grow">${zh}</div>${listen}</div>${body}` : `${zh}${body}${img}`}
+    ${wordy ? `<div class="lcvocab">${img ? `<div class="lcthumb">${img}</div>` : ''}<div class="grow">${zh}</div>${listen}</div>${body}` : `${zh}${practice ? `<div class="row">${listen}</div>` : ''}${body}${img}`}
+    ${prac}
   </div>`;
 }
-ACTIONS.lcListen = async el => { const b = (S.lessonData.contentBlocks || [])[+el.dataset.i]; if (b && b.hanzi) { TTS.stop(); await TTS.speak(b.hanzi); } };
+ACTIONS.lcListen = async el => {
+  const b = (S.lessonData.contentBlocks || [])[+el.dataset.i];
+  if (b && b.hanzi) { HEARD['c' + el.dataset.i] = true; TTS.stop(); await TTS.speak(b.hanzi); }
+};
 
 /* ----- บันทึกว่านักเรียนเปิดดูส่วนใด (ใช้ติดตามการเรียนเท่านั้น ไม่กระทบเงื่อนไขปลดล็อก Pre-test / Post-test / แบบฝึกหัด) ----- */
 const LSEEN = {};   // lessonId -> { content, audio, video } ที่เปิดดูแล้วในเซสชันนี้
@@ -5816,7 +5842,7 @@ VIEWS['t-lcontent'] = async (el, p, live) => {
 function lcTeacherRow(b, i, n) {
   const snip = String(b.title || b.hanzi || b.body || '(ไม่มีหัวข้อ)').replace(/\s+/g, ' ').slice(0, 90);
   return `<div class="card lctrow ${b.status === 'published' ? '' : 'off'}"><div class="lctnum">${i + 1}</div>
-    <div class="grow" style="min-width:180px"><div class="pill-row"><span class="chip grey">${ic(LC_KIND_ICON[b.kind] || 'book')} ${esc(b.kindLabel)}</span>${b.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip warn">ฉบับร่าง (นักเรียนไม่เห็น)</span>'}${b.imageRef ? '<span class="chip grey">มีรูปภาพ</span>' : ''}</div>
+    <div class="grow" style="min-width:180px"><div class="pill-row"><span class="chip grey">${ic(LC_KIND_ICON[b.kind] || 'book')} ${esc(b.kindLabel)}</span>${b.status === 'published' ? '<span class="chip">เผยแพร่</span>' : '<span class="chip warn">ฉบับร่าง (นักเรียนไม่เห็น)</span>'}${b.imageRef ? '<span class="chip grey">มีรูปภาพ</span>' : ''}${b.practice ? '<span class="chip ok">🎙️ ฝึกอ่านออกเสียง</span>' : ''}</div>
       <b class="hanzi">${esc(snip)}</b>${b.thai || b.pinyin ? `<div class="muted small">${esc([b.pinyin, b.thai].filter(Boolean).join(' · '))}</div>` : ''}</div>
     <div class="row"><span class="txord"><button class="btn sm sec" data-act="lcMove" data-id="${esc(b.contentId)}" data-d="-1" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="lcMove" data-id="${esc(b.contentId)}" data-d="1" ${i < n - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">▼</button></span>
       <button class="btn sm sec" data-act="lcPub" data-id="${esc(b.contentId)}">${b.status === 'published' ? ic('x') + ' ซ่อน (ฉบับร่าง)' : ic('eye') + ' เผยแพร่'}</button>
@@ -5850,6 +5876,7 @@ function lcForm(b) {
       <div class="field-row mt"><div><label for="lcHanzi">ภาษาจีน (汉字)</label><input id="lcHanzi" name="hanzi" class="hanzi" maxlength="200" value="${esc(b ? b.hanzi : '')}" placeholder="今天天气很好。"></div>
         <div><label for="lcPinyin">พินอิน (Pinyin)</label><input id="lcPinyin" name="pinyin" maxlength="300" value="${esc(b ? b.pinyin : '')}" placeholder="jīntiān tiānqì hěn hǎo."></div>
         <div><label for="lcThai">ความหมายภาษาไทย</label><input id="lcThai" name="thai" maxlength="300" value="${esc(b ? b.thai : '')}" placeholder="วันนี้อากาศดีมาก"></div></div>
+      <label class="lcpraclbl mt"><input type="checkbox" id="lcPractice" name="practice" value="1" ${b && b.practice ? 'checked' : ''}> <b>ให้นักเรียนฝึกอ่านออกเสียงข้อความนี้</b> <span class="muted small">(ต้องกรอกภาษาจีน · นักเรียนฟังเสียงตัวอย่าง บันทึกเสียง และตรวจรายตัวอักษรได้ในหน้าเนื้อหาบทเรียน · ไม่สร้างแบบฝึกหัดในเมนูแบบฝึกหัด)</span></label>
       <label for="lcBody" class="mt">เนื้อหา / คำอธิบาย <span class="muted small">(พิมพ์ได้ทั้งจีน ไทย อังกฤษ · ขึ้นบรรทัดใหม่และย่อหน้าตามที่พิมพ์)</span></label>
       <div class="row lcfmt" role="toolbar" aria-label="จัดรูปแบบข้อความ"><button type="button" class="btn sm sec" data-act="lcFmt" data-f="b" title="ตัวหนา"><b>B</b></button><button type="button" class="btn sm sec" data-act="lcFmt" data-f="u" title="ขีดเส้นใต้"><u>U</u></button>
         <button type="button" class="btn sm sec" data-act="lcFmt" data-f="h" title="หัวข้อ"># หัวข้อ</button><button type="button" class="btn sm sec" data-act="lcFmt" data-f="li" title="รายการ">• รายการ</button>
@@ -5904,7 +5931,8 @@ FORMS.lcSave = async f => {
   const v = Object.fromEntries(new FormData(f).entries());
   if (!String(v.title).trim() && !String(v.body).trim() && !String(v.hanzi).trim() && !v.imageRef) { toast('กรุณากรอกหัวข้อหรือเนื้อหาอย่างน้อย 1 อย่าง', 'warn'); return; }
   if ((v.kind === 'vocab' || v.kind === 'sentence') && !/[㐀-鿿]/.test(v.hanzi)) { toast('กรุณากรอกภาษาจีน (汉字) สำหรับคำศัพท์/ตัวอย่างประโยค', 'warn'); $('#lcHanzi').focus(); return; }
-  const args = { lessonId: v.lessonId, kind: v.kind, title: v.title, body: v.body, hanzi: v.hanzi, pinyin: v.pinyin, thai: v.thai, imageRef: v.imageRef, status: v.status };
+  if (v.practice && !/[㐀-鿿]/.test(v.hanzi)) { toast('กรุณากรอกภาษาจีน (汉字) ที่ต้องการให้นักเรียนฝึกอ่านออกเสียง', 'warn'); $('#lcHanzi').focus(); return; }
+  const args = { lessonId: v.lessonId, kind: v.kind, title: v.title, body: v.body, hanzi: v.hanzi, pinyin: v.pinyin, thai: v.thai, imageRef: v.imageRef, status: v.status, practice: !!v.practice };
   if (String(v.order).trim() !== '') args.order = Number(v.order);
   if (v.contentId) args.contentId = v.contentId;
   const r = await callA('saveLessonContent', [args], { text: 'กำลังบันทึก...' }).catch(() => null);
@@ -6211,7 +6239,7 @@ function vocCard(v) {
   return `<div class="card vcard" data-vid="${esc(v.lessonId + '|' + v.id)}">
     ${vcImg(v)}${creditHtml(v)}
     <div class="hz hanzi">${esc(v.hanzi)}</div><div class="py">${pyHtml(v.pinyin)}</div><div>${toneBadges(v.tones)}</div><div>${esc(v.meaning)}</div>
-    <div class="pill-row" style="justify-content:center"><span class="chip grey">บทที่ ${v.lessonOrder}</span><span class="chip ok learnedchip ${v.learned ? '' : 'hidden'}">✓ เรียนแล้ว</span></div>
+    <div class="pill-row" style="justify-content:center"><span class="chip grey">บทที่ ${v.lessonOrder}</span><span class="chip ok learnedchip ${v.learned ? '' : 'hidden'}">✓ เรียนแล้ว</span>${rbChip(v.read)}</div>
     <div class="row" style="justify-content:center">
       <button class="btn sm" data-act="vocListen" data-lid="${esc(v.lessonId)}" data-id="${esc(v.id)}">${ic('sound')} ฟังเสียง</button>
       <button class="btn sm sec" data-act="vocPractice" data-lid="${esc(v.lessonId)}" data-id="${esc(v.id)}">${ic('mic')} ฝึกอ่านออกเสียง</button>
@@ -6269,7 +6297,6 @@ function exRow(l, e) {
   let act = '';
   if (e.lock) act = `<span class="chip warn">🔒 ${esc(e.lock)}</span>`;
   else if (e.act && e.act.t === 'test') act = `<button class="btn sm" data-act="startTest" data-kind="${e.act.kind}" data-id="${esc(l.lessonId)}">${ic('clip')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
-  else if (e.act && e.act.t === 'ex') act = `<button class="btn sm" data-act="startEx" data-type="${e.act.type}" data-id="${esc(l.lessonId)}">${ic('edit')} ${e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'set') act = `<button class="btn sm" data-act="xsOpen" data-id="${esc(e.act.setId)}">${ic('edit')} ${e.status === 'doing' ? 'ทำต่อ' : e.attempts ? 'ทำอีกครั้ง' : 'เริ่มทำ'}</button>`;
   else if (e.act && e.act.t === 'video') act = `<button class="btn sm" data-act="vWatch" data-id="${esc(e.act.videoId)}">${ic('play')} ${e.status === 'passed' ? 'ดูทบทวน' : (e.status === 'doing' ? 'ดูต่อ' : 'เริ่มดูวิดีโอ')}</button>`;
   return `<div class="exrow" data-kind="${e.kind}"><div class="ex-main"><b>${esc(e.kind === 'set' ? 'แบบฝึกหัดที่ ' + e.no + (xsName(e.label) ? ': ' + xsName(e.label) : '') : e.label)}</b><div class="muted small">${esc(e.note || '')}</div>${e.kind === 'video' ? '<div class="small">ดูวิดีโอบทเรียนและตอบคำถามที่แทรกระหว่างวิดีโอ</div>' : ''}</div>
@@ -6279,15 +6306,14 @@ function exRow(l, e) {
 }
 function exLesson(l) {
   let off = 0;   // เลขข้อต่อจากชุดของครู
-  const rows = l.exercises.map(e => {
-    if (e.kind !== 'set' && e.kind !== 'vocab' && e.kind !== 'sentence' && e.kind !== 'test') return exRow(l, e);
+  const rows = l.exercises.filter(e => e.kind !== 'vocab' && e.kind !== 'sentence' && e.kind !== 'test').map(e => {   // @45 ตัดรายการอ่านออกเสียงที่ระบบสร้างให้ (เผื่อข้อมูลเก่าจากแคช)
+    if (e.kind !== 'set') return exRow(l, e);
     const rand = e.kind === 'test', n = e.count || 0;
-    if (e.kind === 'vocab' || e.kind === 'sentence') XW_OFF[l.lessonId + '|' + e.kind] = off;
     const range = rand ? '' : xcRange(off + 1, n);
     if (!rand) off += n;
     return xcCard({ no: e.no, title: e.kind === 'set' ? e.label : '', desc: e.description, kinds: e.kinds, words: e.words, sents: e.sents, count: n, range, random: rand,
       max: e.max, time: e.timeLimitMin ? e.timeLimitMin + ' นาที' : 'ไม่จำกัด', limit: e.limit || 0, attempts: e.attempts, latest: e.latest, best: e.best, status: e.status, last: e.last || '', lock: e.lock,
-      open: e.kind === 'set' ? `data-act="xsOpen" data-id="${esc(e.act.setId)}"` : `data-act="startEx" data-type="${e.kind}" data-id="${esc(l.lessonId)}"` }, 'div');
+      open: `data-act="xsOpen" data-id="${esc(e.act.setId)}"` }, 'div');
   });
   return `<div class="card exlesson" data-lid="${esc(l.lessonId)}"><div class="row between"><div><span class="chip">บทที่ ${l.order}</span>${l.hsk ? ` <span class="chip warn">HSK ${esc(l.hsk)}</span>` : ''} ${studyChip(l)}<h3 class="hanzi mt" style="margin-bottom:2px">${esc(xsName(l.title))}</h3><div class="muted">${esc(xsName(l.titleTh))}</div></div>
       <button class="btn sm sec" data-act="openLesson" data-id="${esc(l.lessonId)}">${ic('book')} เปิดบทเรียน</button></div>
@@ -6375,17 +6401,8 @@ function xsExercisesPanel(d) {
       open: `data-act="xsOpen" data-id="${esc(s.setId)}"` });
     n += s.count;
   });
-  const nv = d.vocabulary.length, ns = d.sentences.length, tn = d.activity.testN || { words: 3, sents: 2 };
-  [['vocab', nv, 0], ['sentence', 0, ns], ['test', Math.min(tn.words, nv), Math.min(tn.sents, ns)]].forEach(([type, words, sents]) => {
-    if (!words && !sents) return;
-    const r = d.activity.exercises[type] || { status: 'notdone', attempts: 0 }, rand = type === 'test', count = words + sents;
-    if (!rand) XW_OFF[lid + '|' + type] = n;
-    items.push({ status: r.status, attempts: r.attempts, latest: r.latest, best: r.best, title: '', desc: '', random: rand, kinds: [words ? 'read_word' : '', sents ? 'read_sentence' : ''].filter(Boolean), words, sents,
-      from: rand ? 0 : n + 1, count, max: 100, time: 'ไม่จำกัด', last: '',
-      open: `data-act="startEx" data-type="${type}" data-id="${esc(lid)}"` });
-    if (!rand) n += count;
-  });
-  if (!items.length) return `<div class="card center muted ltempty">${ic('clip')}<p>บทนี้ยังไม่มีแบบฝึกหัด</p></div>`;
+  // @45 ไม่สร้างแบบฝึกหัดอ่านออกเสียงให้อัตโนมัติจากคำศัพท์/ประโยคอีกต่อไป — การอ่านออกเสียงฝึกที่แท็บคำศัพท์และเนื้อหาบทเรียน
+  if (!items.length) return `<div class="card center muted ltempty">${ic('clip')}<p>บทนี้ยังไม่มีแบบฝึกหัดที่ครูสร้างไว้</p><p class="small">ฝึกอ่านออกเสียงได้ที่แท็บ "คำศัพท์" และ "บทเรียน"</p></div>`;
   let cur = items.findIndex(x => x.status === 'doing');
   if (cur < 0) cur = items.findIndex(x => x.status === 'notdone');
   const done = items.filter(x => x.status === 'passed' || x.status === 'retry').length;
