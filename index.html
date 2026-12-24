@@ -1882,22 +1882,20 @@ VIEWS.lesson = async (el, p, live) => {
       ${st.pre.canStart ? `<div class="mt"><button class="btn ${st.pre.done ? 'sec' : ''}" data-act="startTest" data-kind="pre" data-id="${esc(lid)}">${ic(st.pre.done ? 'repeat' : 'clip')} ${st.pre.done ? 'ทำ Pre-test อีกครั้ง' : 'เริ่มทำ Pre-test'}</button></div>` : ''}</div>`;
     const lvids = lessonVideoList(d);
     const blocks = d.contentBlocks || [], auds = d.lessonAudio || [];
-    const contentMain = (L.description || d.sentences.length || blocks.length) ? `
+    const lks = d.links || [], fls = d.files || [], seen = LSEEN[lid] || {};
+    /* @46 หน้าเนื้อหาบทเรียนหน้าเดียว เรียงตามนี้: 1 เนื้อหาบทเรียน (คำอธิบาย + บล็อกที่ครูเพิ่ม) 2 วิดีโอประกอบ 3 เอกสารประกอบการเรียน 4 วลีและประโยค 5 เสียงประกอบ
+       (คำศัพท์อยู่แท็บ "คำศัพท์" ถัดไป) · วิดีโอ/เสียง/วลีและประโยคซ่อนเมื่อไม่มี; เอกสารแสดงข้อความเมื่อไม่มี */
+    const contentMain = (L.description || blocks.length) ? `
       <div class="section-title"><h2>${ic('book')} เนื้อหาบทเรียน</h2></div>
       ${L.description ? `<div class="card"><h3 style="margin-top:0">คำอธิบายบทเรียน</h3><p class="lt-desc">${esc(L.description)}</p></div>` : ''}
-      ${blocks.map(lcBlockHtml).join('')}
-      ${d.sentences.length ? `<div class="section-title"><h2>${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div>` : ''}`
-      : (auds.length || lvids.length || (d.files || []).length ? '' : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้'));
-    const lks = d.links || [], fls = d.files || [], seen = LSEEN[lid] || {};
-    /* หน้าเนื้อหาบทเรียนหน้าเดียว: 1 เนื้อหา 2 เสียง 3 วิดีโอ 4 เอกสาร (เสียง/วิดีโอซ่อนเมื่อไม่มี; เอกสารแสดงข้อความเมื่อไม่มี) */
-    const jump = [auds.length ? ['lc-audio', 'sound', 'เสียงประกอบ'] : null, lvids.length ? ['lc-video', 'play', 'วิดีโอประกอบ'] : null, ['lc-docs', 'file', 'เอกสารประกอบการเรียน']].filter(Boolean);
+      ${blocks.map(lcBlockHtml).join('')}`
+      : (auds.length || lvids.length || fls.length || d.sentences.length ? '' : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้'));
     const content = `<div class="lcsec0">${contentMain}</div>
-      ${jump.length > 1 ? `<nav class="lcjump" aria-label="ไปยังส่วนอื่นในหน้านี้">${jump.map(j => `<button type="button" class="btn sm sec" data-act="lcJump" data-to="${j[0]}">${ic(j[1])} ${j[2]}</button>`).join('')}</nav>` : ''}
-      ${auds.length ? `<section class="lcsec" id="lc-audio" aria-labelledby="lc-audio-h"><div class="section-title"><h2 id="lc-audio-h">${ic('sound')} เสียงประกอบบทเรียน <span class="muted small">(${auds.length})</span></h2></div><div class="aplist">${auds.map(laCardHtml).join('')}</div></section>` : ''}
       ${lvids.length ? `<section class="lcsec" id="lc-video" aria-labelledby="lc-video-h"><div class="section-title"><h2 id="lc-video-h">${ic('play')} วิดีโอประกอบบทเรียน <span class="muted small">(${lvids.length})</span></h2></div><div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div></section>` : ''}
       <section class="lcsec lcdocs" id="lc-docs" aria-labelledby="lc-docs-h"><div class="section-title"><h2 id="lc-docs-h">${ic('file')} เอกสารประกอบการเรียน <span class="muted small">(${fls.length})</span></h2></div>
-        ${fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบการเรียน')}</section>`;
-    const subs = [
+        ${fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบการเรียน')}</section>
+      ${d.sentences.length ? `<section class="lcsec" id="lc-sent" aria-labelledby="lc-sent-h"><div class="section-title"><h2 id="lc-sent-h">${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div></section>` : ''}
+      ${auds.length ? `<section class="lcsec" id="lc-audio" aria-labelledby="lc-audio-h"><div class="section-title"><h2 id="lc-audio-h">${ic('sound')} เสียงประกอบบทเรียน <span class="muted small">(${auds.length})</span></h2></div><div class="aplist">${auds.map(laCardHtml).join('')}</div></section>` : ''}`;    const subs = [
       { id: 'content', th: 'เนื้อหาบทเรียน', en: 'Lesson Content', html: content },
       { id: 'links', th: `ลิงก์เนื้อหาบทเรียน (${lks.length})`, en: 'Lesson Links', html: lks.length ? `<div class="linkgrid">${lks.map(x => linkCard(x, false)).join('')}</div>` : empty('link', 'ยังไม่มีลิงก์เนื้อหาบทเรียน') },
       { id: 'iv', th: `วิดีโอปฏิสัมพันธ์ (${vids.length})`, en: 'Interactive Videos', html: vids.length ? `${vGate.locked ? '<div class="notice warn small mb">ดูวิดีโอที่ติดป้าย <b>บังคับ</b> ให้จบ และตอบคำถามที่วิดีโอหยุดถามให้ถูกครบทุกข้อ จึงจะปลดล็อกแบบฝึกหัด</div>' : ''}<div class="grid g2">${vids.map(videoCard).join('')}</div>` : empty('play', 'บทนี้ยังไม่มีวิดีโอปฏิสัมพันธ์') }
