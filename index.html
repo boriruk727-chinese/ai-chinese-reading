@@ -7297,7 +7297,7 @@ const aqName = k => ({ mcq: 'ปรนัย', fill: 'เติมคำ', tf: '
 const aqNorm = s => String(s || '').toLowerCase().replace(/[\s\u3000.,!?;:'"“”‘’。，！？、；：()（）\[\]【】《》…—\-_·|/\\]/g, '');
 const aqClean = s => String(s || '').replace(AQ_TOKEN_RE, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 const aqChars = () => aqClean(AQ.text).replace(/\s/g, '').length;
-const aqBadge = (st) => ({ wait: ['grey', 'รอ'], read: ['', 'กำลังอ่าน...'], ok: ['ok', 'อ่านแล้ว'], ocr: ['warn', 'รอ AI อ่านข้อความจากรูป'], err: ['bad', 'ผิดพลาด'], warn: ['warn', 'อ่านได้บางส่วน'] }[st] || ['grey', st]);
+const aqBadge = (st) => ({ wait: ['grey', 'รอ'], read: ['', 'กำลังอ่าน...'], ok: ['ok', 'อ่านแล้ว'], ocr: ['warn', 'รออ่านข้อความจากรูป (OCR)'], err: ['bad', 'ผิดพลาด'], warn: ['warn', 'อ่านได้บางส่วน'] }[st] || ['grey', st]);
 
 VIEWS['t-ex-ai'] = async (el, p, live) => {
   if (p.fresh) AQ = aq0();
@@ -7307,6 +7307,7 @@ VIEWS['t-ex-ai'] = async (el, p, live) => {
   if (!live()) return;
   TX.d = list;
   AQ.ai = st ? !!st.ai : null;
+  AQ.ocrOn = st ? st.ocr !== false : true;   // @47 OCR ฟรีผ่าน Google Drive พร้อมใช้เสมอ (ไม่ต้องมีคีย์)
   if (!AQ.cfg.saveLessonId || !list.lessons.some(l => l.lessonId === AQ.cfg.saveLessonId)) AQ.cfg.saveLessonId = (TX.lesson && list.lessons.some(l => l.lessonId === TX.lesson)) ? TX.lesson : (list.lessons[0] ? list.lessons[0].lessonId : '');
   if (again) AQ.step = 2;
   if (AQ.busy) AQ.busy = false;
@@ -7319,9 +7320,9 @@ function aqSteps() {
 }
 function aqNoAi() {
   if (AQ.ai !== false) return '';
-  return `<div class="notice mt"><b>ยังไม่ได้ตั้งค่า AI (Anthropic API key)</b> — ตัวสร้างข้อสอบอัตโนมัติและการอ่านข้อความจากรูป (OCR) ต้องใช้คีย์ ระบบจะไม่สร้างข้อสอบปลอมเมื่อไม่มี AI<br>
-    สิ่งที่ต้องตั้งค่า: เปิด “จัดการบทเรียน” → เลือกบทเรียน → “AI สร้างคำศัพท์” → ส่วน “ตัวเลือกเสริม: ยกระดับด้วยคีย์” แล้วบันทึก Anthropic API key (หรือใส่ที่ Apps Script → Project Settings → Script properties ชื่อ <code>ANTHROPIC_API_KEY</code>) · คีย์เก็บบนเซิร์ฟเวอร์เท่านั้น ไม่ถูกส่งมาที่หน้าเว็บ และค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน<br>
-    ระหว่างนี้ยังนำเข้า/แก้ไขเนื้อหาและตั้งค่าไว้ล่วงหน้าได้ หรือสร้างข้อสอบเองในตัวสร้างโจทย์ได้ตามปกติ</div>`;
+  return `<div class="notice mt"><b>ยังไม่ได้ตั้งค่า AI (Anthropic API key)</b> — การสร้างข้อสอบอัตโนมัติด้วย AI ต้องใช้คีย์ (มีค่าใช้จ่ายตามการใช้งาน) ระบบจะไม่สร้างข้อสอบปลอมเมื่อไม่มี AI<br>
+    <b>ไม่ต้องเสียค่าใช้จ่าย:</b> ✓ <b>อ่านข้อความจากรูป (OCR)</b> ใช้ได้ฟรีผ่าน Google Drive (ไม่ต้องใช้คีย์) · ✓ สร้างข้อสอบเองในตัวสร้างโจทย์ · ✓ ให้ Claude/ChatGPT แบบแชตฟรีร่างโจทย์ แล้วคัดลอกมาวางในตัวสร้างโจทย์<br>
+    ถ้าไม่ต้องการ AI ไม่ต้องตั้งค่าอะไร · (ถ้าต้องการใช้ AI สร้างข้อสอบ ใส่คีย์ที่ “จัดการบทเรียน” → “AI สร้างคำศัพท์” → “ตัวเลือกเสริม” คีย์เก็บบนเซิร์ฟเวอร์เท่านั้น ค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน)</div>`;
 }
 function aqDraw() {
   const el = $('#app'), y = window.scrollY;
@@ -7361,7 +7362,7 @@ function aqFilesHtml() {
   return `<ul class="aqfiles mt">${AQ.files.map(f => { const [c, t] = aqBadge(f.st); return `<li><span class="aqfn">${f.kind === 'lesson' ? '📚' : f.kind === 'img' ? '🖼️' : '📄'} <b>${esc(f.name)}</b> <span class="small muted">${f.size ? fmtSize(f.size) : ''}</span></span>
       <span class="chip ${c}">${t}</span><span class="small ${f.st === 'err' ? 'bad-t' : 'muted'}">${esc(f.msg || '')}</span>
       <button class="btn sm danger" data-act="aqFileDel" data-id="${f.id}" aria-label="นำ ${esc(f.name)} ออก" ${f.st === 'read' ? 'disabled' : ''}>${ic('trash')}</button></li>`; }).join('')}</ul>
-    ${AQ.ocr.length ? `<div class="notice info small mt">มีรูป/หน้าสแกน ${AQ.ocr.length} ภาพที่ต้องให้ AI อ่านข้อความ (OCR) — จะทำให้เมื่อกด “ถัดไป” หรือกด <button class="btn sm sec" data-act="aqOcrNow" ${AQ.busy || AQ.ai === false ? 'disabled' : ''}>อ่านข้อความจากรูปตอนนี้</button></div>` : ''}`;
+    ${AQ.ocr.length ? `<div class="notice info small mt">มีรูป/หน้าสแกน ${AQ.ocr.length} ภาพที่ต้องอ่านข้อความ (OCR ฟรีผ่าน Google Drive) — จะทำให้เมื่อกด “ถัดไป” หรือกด <button class="btn sm sec" data-act="aqOcrNow" ${AQ.busy || AQ.ocrOn === false ? 'disabled' : ''}>อ่านข้อความจากรูปตอนนี้</button></div>` : ''}`;
 }
 function aqDrawFiles() { const b = $('#aqFiles'); if (b) b.innerHTML = aqFilesHtml(); const n = $('[data-act=aqNext1]'); if (n) n.disabled = AQ.busy || AQ.reading; aqDrawCount(); }
 function aqDrawCount() {
@@ -7544,7 +7545,7 @@ async function aqPrepImage(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 function aqQueueOcr(f, blob, label) {
-  const token = `⟦รอ AI อ่านข้อความจากรูป #${f.id}${label ? ' ' + label : ''}⟧`;
+  const token = `⟦รออ่านข้อความจากรูป #${f.id}${label ? ' ' + label : ''}⟧`;
   AQ.ocr.push({ fid: f.id, token, blob, name: f.name });
   f.hasOcr = (f.hasOcr || 0) + 1;
   return token;
@@ -7577,14 +7578,14 @@ ACTIONS.aqLessonGet = async () => {
 /* ---------- OCR (AI อ่านข้อความจากรูป ผ่านเซิร์ฟเวอร์) ---------- */
 async function aqRunOcr() {
   if (!AQ.ocr.length) return true;
-  if (AQ.ai === false) { toast('ยังไม่ได้ตั้งค่า AI จึงอ่านข้อความจากรูปไม่ได้ — ตั้งค่าคีย์ หรือพิมพ์/วางข้อความแทน แล้วลบรูปที่ค้างอยู่', 'err', 7000); return false; }
+  if (AQ.ocrOn === false) { toast('ระบบอ่านข้อความจากรูปยังใช้ไม่ได้ — พิมพ์/วางข้อความแทน แล้วลบรูปที่ค้างอยู่', 'err', 7000); return false; }
   AQ.busy = true; aqDrawFiles();
   let ok = true;
   try {
     const q = AQ.ocr.slice();
     for (let i = 0; i < q.length; i += 4) {
       const grp = q.slice(i, i + 4);
-      loading(true, `AI กำลังอ่านข้อความจากรูป ${Math.min(i + 4, q.length)}/${q.length}...`);
+      loading(true, `กำลังอ่านข้อความจากรูป (OCR) ${Math.min(i + 4, q.length)}/${q.length}...`);
       let r;
       try { r = await callA('aiQuizOcr', [{ images: await Promise.all(grp.map(async o => ({ b64: await blobB64(o.blob) }))) }], { silent: true, quiet: true }); }
       catch (e) { toast('อ่านข้อความจากรูปไม่สำเร็จ: ' + e.message, 'err', 7000); ok = false; break; }
@@ -7592,7 +7593,7 @@ async function aqRunOcr() {
       grp.forEach((o, k) => {
         const page = r.pages[k], f = AQ.files.find(x => x.id === o.fid), txt = page && page.text ? page.text.trim() : '';
         AQ.text = AQ.text.split(o.token).join(txt);
-        if (f) { f.blocks = f.blocks.map(b => b.split(o.token).join(txt)); f.hasOcr--; if (!txt) { f.st = 'warn'; f.msg = 'AI อ่านข้อความจากรูป/หน้านี้ไม่ได้ (อาจไม่ชัด)'; } else if (f.hasOcr <= 0) { f.st = 'ok'; f.msg = 'อ่านข้อความจากรูปแล้ว (OCR) ตรวจความถูกต้องในกล่องข้อความ'; } }
+        if (f) { f.blocks = f.blocks.map(b => b.split(o.token).join(txt)); f.hasOcr--; if (!txt) { f.st = 'warn'; f.msg = 'อ่านข้อความจากรูป/หน้านี้ไม่ได้ (อาจไม่ชัด) — พิมพ์/วางข้อความแทนได้'; } else if (f.hasOcr <= 0) { f.st = 'ok'; f.msg = 'อ่านข้อความจากรูปแล้ว (OCR) ตรวจความถูกต้องในกล่องข้อความ'; } }
         AQ.ocr = AQ.ocr.filter(x => x !== o);
       });
     }
