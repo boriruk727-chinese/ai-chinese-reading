@@ -247,7 +247,7 @@ td.num,th.num{text-align:right}
 
 /* ---------- แถบเมนูหน้าบทเรียนของนักเรียน ---------- */
 .lthead h2{margin:8px 0 2px;overflow-wrap:anywhere}
-.ltabs{position:sticky;top:56px;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 14px;padding:6px;background:#fff;border:1px solid #f0d4cf;border-radius:18px;box-shadow:0 4px 14px rgba(160,30,30,.10)}
+.ltabs{position:sticky;top:56px;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:12px 0 14px;padding:6px;background:#fff;border:1px solid #f0d4cf;border-radius:18px;box-shadow:0 4px 14px rgba(160,30,30,.10)}
 .ltab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px 6px;border:0;border-radius:13px;background:transparent;font:inherit;color:#3a1d1d;cursor:pointer;text-align:center;transition:background .15s,color .15s,box-shadow .15s}
 .ltab:hover{background:var(--g-light)}
 .ltab:focus-visible{outline:2px solid var(--g);outline-offset:1px}
@@ -267,6 +267,12 @@ td.num,th.num{text-align:right}
 .lt-st.s-none{background:transparent;color:#8a7a7a;border:1px dashed #e2d3d0}
 .ltab.on .lt-st.s-none{color:#fff;border-color:rgba(255,255,255,.55)}
 .ltlearn{margin-bottom:12px}
+.gamebox{padding:0;overflow:hidden}
+.gamebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}
+.gamebar b{flex:1 1 200px;overflow-wrap:anywhere}
+.gameframe{display:block;width:100%;height:min(86vh,820px);min-height:520px;border:0;background:#eaf7ff}
+.gamebox:fullscreen .gameframe{height:calc(100vh - 56px)}
+.gamenote{padding:8px 12px 12px}
 .lpanel>.section-title:first-child{margin-top:4px}
 .ltempty{padding:28px 14px}.ltempty .ic{width:34px;height:34px;opacity:.6}.ltempty p{margin:8px 0 0}
 .lt-desc{margin:0;white-space:pre-line;overflow-wrap:anywhere}
@@ -736,6 +742,7 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
     <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><line x1="7" y1="10.5" x2="7" y2="14.5"/><line x1="5" y1="12.5" x2="9" y2="12.5"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
     <symbol id="i-vocab" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
@@ -1715,8 +1722,23 @@ function ltLearn(d, kind, items) {
 }
 /** @45 แบบฝึกหัดอ่านออกเสียงอัตโนมัติ (vocab / sentence / test) ถูกยกเลิก: แท็บแบบฝึกหัดแสดงเฉพาะชุดที่ครูสร้างและเผยแพร่เท่านั้น */
 function ltExTypes(d) { return []; }
-const LESSON_TABS = [
-  { id: 'pre', icon: 'clip', th: 'ทดสอบก่อนเรียน', sub: 'Pre-test', status: d => {
+/** เกมประกอบบทเรียน — ไฟล์เกมอยู่บน GitHub Pages (games/…) แสดงผ่าน iframe ในแท็บ "เกม"
+ *  แสดงแท็บเฉพาะบทที่เกี่ยวข้อง: ชื่อบทตรงกับ match หรือคำศัพท์ของบทตรงกับคำในเกมตั้งแต่ minWords คำ
+ *  เพิ่มเกมใหม่: เพิ่มรายการใน LESSON_GAMES + วางไฟล์ในโฟลเดอร์ games/ ของ GitHub Pages */
+const GAME_BASE = 'https://boriruk727-chinese.github.io/ai-chinese-reading/games/';
+const LESSON_GAMES = [
+  { id: 'tianqi-mofashi', title: '天气魔法师 · เกมคำศัพท์', desc: 'บัตรคำ จับคู่ความจำ พ่อมดตอบไว และคลังคำศัพท์ 33 คำ', file: 'tianqi-mofashi.html', match: /天气魔法师|魔法师/, minWords: 8,
+    words: ['公园', '天气', '太阳', '云', '黑云', '白云', '刚', '突然', '出现', '下雨', '带', '雨伞', '走', '着', '魔法', '停', '一会儿', '刮风', '变', '冷', '变化', '春天', '风', '夏天', '热', '秋天', '凉快', '冬天', '下雪', '晴天', '当然', '彩虹', '终于'] }
+];
+function lessonGames(d) {
+  if (!d || !d.lesson) return [];
+  const title = String(d.lesson.title || '') + ' ' + String(d.lesson.titleTh || '');
+  const have = new Set((d.vocabulary || []).map(v => String(v.hanzi || '').trim()));
+  return LESSON_GAMES.filter(g => g.match.test(title) || g.words.filter(w => have.has(w)).length >= g.minWords);
+}
+/** แท็บของบทนี้ (แท็บเกมแสดงเมื่อบทมีเกม) */
+function lessonTabs(d) { return LESSON_TABS.filter(t => !t.when || t.when(d)); }
+const LESSON_TABS = [  { id: 'pre', icon: 'clip', th: 'ทดสอบก่อนเรียน', sub: 'Pre-test', status: d => {
     const p = d.status.pre;
     if (!p.required) return { k: 'none' };
     return p.attempts ? { k: 'finished', note: p.first ? round1(p.first.percent) + '%' : '' } : { k: 'open', label: 'เริ่มทำได้' };
@@ -1742,6 +1764,7 @@ const LESSON_TABS = [
     if (st.every(s => s === 'passed' || s === 'retry')) return { k: 'done', note };
     return { k: tried ? 'learning' : 'new', note };
   } },
+  { id: 'game', icon: 'game', th: 'เกม', sub: 'Games', when: d => lessonGames(d).length > 0, status: d => d.locked ? { k: 'locked' } : { k: 'info', label: 'เล่นเกม' } },
   { id: 'post', icon: 'award', th: 'แบบทดสอบหลังเรียน', sub: 'Post-test', status: d => {
     const p = d.status.post;
     if (!p.required) return { k: 'none' };
@@ -1783,7 +1806,7 @@ function refreshLessonTabs() {
   const d = S.lessonData, bar = $('#ltabs');
   if (!d || !bar || S.view !== 'lesson') return;
   const left = bar.scrollLeft;
-  bar.innerHTML = LESSON_TABS.map(t => ltTabHtml(t, d, LT[d.lesson.lessonId])).join('');
+  bar.innerHTML = lessonTabs(d).map(t => ltTabHtml(t, d, LT[d.lesson.lessonId])).join('');
   bar.scrollLeft = left;
 }
 function ltStick() {
@@ -1802,6 +1825,7 @@ function ltShow(id, user) {
   });
   $$('.lpanel').forEach(p => p.classList.toggle('hidden', p.id !== 'lp-' + id));
   if (id === 'lesson') lcOnSub(LSUB[d.lesson.lessonId] || 'content');
+  if (id === 'game') gameLoad();
   const lb = $('#learnbar');
   if (lb) lb.classList.toggle('hidden', (id !== 'lesson' || (LSUB[d.lesson.lessonId] || 'content') !== 'content') && id !== 'vocab');
   const panel = $('#lp-' + id);
@@ -1823,8 +1847,8 @@ document.addEventListener('keydown', e => {
   const b = e.target.closest && e.target.closest('.ltab');
   if (!b || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault();
-  const i = LESSON_TABS.findIndex(t => t.id === b.dataset.t), n = LESSON_TABS.length;
-  const next = $('#lt-' + LESSON_TABS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id);
+  const tabs = lessonTabs(S.lessonData), i = tabs.findIndex(t => t.id === b.dataset.t), n = tabs.length;
+  const next = $('#lt-' + tabs[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].id);
   if (next) { next.click(); next.focus({ preventScroll: true }); }
 });
 
@@ -1848,7 +1872,7 @@ VIEWS.lesson = async (el, p, live) => {
     const lockedPanel = `<div class="card lockbox"><div class="big">🔒</div><h3>ยังไม่ปลดล็อก</h3>
         <p class="muted">ทำแบบทดสอบก่อนเรียน (Pre-test) ของบทนี้ให้เสร็จก่อน จึงจะเปิดส่วนนี้ได้</p>
         <button class="btn" data-act="ltab" data-t="pre">${ic('clip')} ไปที่ทดสอบก่อนเรียน</button></div>`;
-    ['lesson', 'vocab', 'exercises', 'more'].forEach(k => { panels[k] = lockedPanel; });
+    ['lesson', 'vocab', 'exercises', 'game', 'more'].forEach(k => { panels[k] = lockedPanel; });
     panels.post = st.post.required ? lockedPanel : empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน');
   } else {
     const vcards = d.vocabulary.map((v, i) => `
@@ -1907,7 +1931,7 @@ VIEWS.lesson = async (el, p, live) => {
       <div class="notice info small">กด <b>ฟังเสียง</b> เพื่อฟังเสียงเจ้าของภาษาก่อน แล้วจึงกด <b>บันทึกเสียง</b> เพื่อลองอ่านและฟังเทียบกับเสียงของตนเอง (การบันทึกตรงนี้ใช้ฝึกเท่านั้น ไม่เก็บคะแนน)</div>
       <div class="grid g3 mt">${vcards}</div>` : empty('vocab', 'บทนี้ยังไม่มีคำศัพท์');
     panels.exercises = xsExercisesPanel(d);
-    panels.post = !st.post.required ? empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน') : `<div class="section-title"><h2>${ic('award')} แบบทดสอบหลังเรียน (Post-test)</h2></div>
+    panels.game = gamePanelHtml(d);    panels.post = !st.post.required ? empty('award', 'บทนี้ไม่มีแบบทดสอบหลังเรียน') : `<div class="section-title"><h2>${ic('award')} แบบทดสอบหลังเรียน (Post-test)</h2></div>
     <div class="card ${st.post.canStart ? '' : 'flat'}" id="postcard">${postCardInner(st, L)}</div>`;
     const links = d.links || [];
     panels.more = links.length ? `
@@ -1919,16 +1943,38 @@ VIEWS.lesson = async (el, p, live) => {
       <div class="small muted mt">กดปุ่ม <b>ฟังเสียง</b> ของคำศัพท์และประโยค${st.learn.percent < 100 ? `อย่างน้อย ${st.learn.need} ข้อ (${st.learn.percent}%)` : 'ให้ครบทุกข้อ'}${st.exercises && st.exercises.required ? ` และทำแบบฝึกหัดให้ครบ ${st.exercises.required} รายการ` : ''} ระบบจะปลดล็อก Post-test ให้อัตโนมัติ</div></div>` : '';
   }
   let cur = d.locked ? 'pre' : LT[lid];
-  if (!LESSON_TABS.some(t => t.id === cur)) cur = st.pre.required && !st.pre.done ? 'pre' : 'lesson';
+  if (!lessonTabs(d).some(t => t.id === cur)) cur = st.pre.required && !st.pre.done ? 'pre' : 'lesson';
   LT[lid] = cur;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
     <div class="card mt lthead"><span class="chip">บทที่ ${L.order}</span>${L.hsk ? ` <span class="chip warn">HSK ${esc(L.hsk)}</span>` : ''}<h2 class="hanzi">${esc(xsName(L.title))}</h2><div>${esc(xsName(L.titleTh))}</div>
       <div class="ltprog" id="ltprog">${ltProgInner(d)}</div></div>
-    <div class="ltabs" id="ltabs" role="tablist" aria-label="เมนูบทเรียน">${LESSON_TABS.map(t => ltTabHtml(t, d, cur)).join('')}</div>
-    <div id="ltbody">${learnBar}${LESSON_TABS.map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
+    <div class="ltabs" id="ltabs" role="tablist" aria-label="เมนูบทเรียน">${lessonTabs(d).map(t => ltTabHtml(t, d, cur)).join('')}</div>
+    <div id="ltbody">${learnBar}${lessonTabs(d).map(t => `<section class="lpanel hidden" role="tabpanel" id="lp-${t.id}" aria-labelledby="lt-${t.id}">${panels[t.id]}</section>`).join('')}</div>`;
   ltStick();
   ltShow(cur, false);
   loadMediaImages(el);
+};
+/* ----- แท็บเกม: โหลดเกมเมื่อเปิดแท็บเท่านั้น (ไฟล์เกมใหญ่ ~2.6 MB) ----- */
+function gamePanelHtml(d) {
+  const gs = lessonGames(d);
+  if (!gs.length) return empty('game', 'บทนี้ยังไม่มีเกม');
+  return gs.map(g => { const url = GAME_BASE + g.file; return `<div class="section-title"><h2>${ic('game')} เกมประกอบบทเรียน</h2></div>
+    <div class="card gamebox" data-game="${esc(g.id)}">
+      <div class="gamebar"><b class="hanzi">${esc(g.title)}</b>
+        <button type="button" class="btn sm sec" data-act="gameFull" data-g="${esc(g.id)}">⛶ เต็มจอ</button>
+        <a class="btn sm sec" href="${esc(url)}" target="_blank" rel="noopener noreferrer">เปิดในหน้าต่างใหม่</a></div>
+      <iframe class="gameframe" title="${esc(g.title)}" data-src="${esc(url)}" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+      <div class="gamenote small muted">${esc(g.desc)} · เกมนี้เล่นเพื่อฝึกคำศัพท์ ไม่นับคะแนนและไม่ส่งข้อมูลใดไปที่ระบบ (สถิติจำเก็บในเครื่องนี้เท่านั้น)</div>
+    </div>`; }).join('');
+}
+function gameLoad() {   // ตั้ง src ครั้งแรกที่เปิดแท็บเกม
+  $$('#lp-game iframe[data-src]').forEach(f => { if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); });
+}
+ACTIONS.gameFull = el => {
+  const box = el.closest('.gamebox'); if (!box) return;
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (box.requestFullscreen) box.requestFullscreen().catch(() => toast('เปิดเต็มจอไม่ได้ ลองกด “เปิดในหน้าต่างใหม่”', 'err'));
+  else toast('อุปกรณ์นี้ไม่รองรับเต็มจอ ลองกด “เปิดในหน้าต่างใหม่”', 'err');
 };
 /* ----- หมวดวิดีโอในแท็บบทเรียน ----- */
 let LSUB = {};   // lessonId -> หมวดย่อยที่เปิดอยู่ (content | lv | iv)
