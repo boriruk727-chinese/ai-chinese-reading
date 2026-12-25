@@ -244,6 +244,43 @@ td.num,th.num{text-align:right}
 .pdfmsg{padding:30px 16px;text-align:center;color:var(--muted)}
 .pdfframe{width:100%;height:100%;border:0;background:#fff;display:block}
 @media (max-width:480px){.doccard{gap:10px;padding:12px}.doccover{width:72px;height:96px}.docgrid{grid-template-columns:1fr}}
+/* @53 ตัวเปิดสไลด์ PowerPoint + เสียงอ่าน */
+#slv{position:fixed;inset:0;z-index:171;background:#f3e6e3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.slvbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--g-dark);color:#fff;flex-wrap:wrap}
+.slvbar .ttl{flex:1;min-width:120px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slvbar .pgi{font-size:.92rem;white-space:nowrap;font-weight:600}
+.slvmain{position:relative;min-height:0;display:flex;background:#d9cfcc}
+.slscroll{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;padding:8px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.slwrap{margin:auto;flex:none;position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.28)}
+.slcanvas{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',Sarabun,sans-serif;color:#000;line-height:1.2;text-align:left}
+.slsh{position:absolute;box-sizing:border-box}
+.slbox{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box}
+.slp{margin:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.slsh img{max-width:none!important;display:block}
+.sltbl{border-collapse:collapse;table-layout:fixed;background:#fff}
+.sltbl td{border:1px solid rgba(0,0,0,.28);padding:3px 6px;vertical-align:middle;overflow:hidden}
+.slun{display:flex;align-items:center;justify-content:center;background:#efefef;border:1px dashed #aaa;color:#777;font-size:14px;text-align:center;padding:6px}
+.slarrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.slarrow.l{left:6px}.slarrow.r{right:6px}.slarrow:disabled{opacity:.25;cursor:default}.slarrow .ic{width:26px;height:26px}
+.slvpanel{background:#fff;border-top:3px solid var(--g-dark);padding:10px 14px 14px;max-height:44vh;overflow:auto}
+.slvctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slvst{min-height:1.4em;margin:8px 0 4px}.slvst.ok{color:#1B5E20;font-weight:600}.slvst.err{color:var(--bad);font-weight:600}
+.slvb{margin:8px 0}.slvl{font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:2px}
+.slvhz{font-size:1.45rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.slvpy{font-size:1.05rem;color:#6a1b9a;white-space:pre-wrap;overflow-wrap:anywhere}
+.slvth{font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.slvempty{padding:10px 12px;background:#f6f1ef;border-radius:8px;color:var(--muted)}
+.slvnote{margin-top:10px}
+@media (min-width:960px){#slv{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr)}.slvbar{grid-column:1/-1}.slvpanel{max-height:none;border-top:0;border-left:3px solid var(--g-dark)}}
+@media (max-width:640px){.hide-sm{display:none}.slvbar{gap:6px;padding:6px 8px}.slarrow{width:36px;height:52px}.slvhz{font-size:1.25rem}.slvpanel{max-height:46vh}}
+/* ครู: ตรวจข้อความรายสไลด์ */
+.slcard{margin-top:14px}.slcard.stale{border:2px solid #f5a623}
+.slgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:10px}
+.slthumb{position:relative;width:100%;background:#eee;min-height:80px;border:1px solid #ddd}
+.slthumb .slwrap{margin:0;box-shadow:none}
+.sled textarea{width:100%}
+.tsst.ok{color:#1B5E20;font-weight:600}.tsst.err{color:var(--bad);font-weight:600}
+@media (max-width:820px){.slgrid{grid-template-columns:1fr}}
 
 /* ---------- แถบเมนูหน้าบทเรียนของนักเรียน ---------- */
 .lthead h2{margin:8px 0 2px;overflow-wrap:anywhere}
@@ -945,14 +982,14 @@ function renderNav() {
 function go(view, params = {}, push = true) {
   if (push && S.view) S.stack.push({ view: S.view, params: S.params });
   S.view = view; S.params = params;
-  Rec.abort(); TTS.stop(); AudioPlay.stop();
+  Rec.abort(); TTS.stop(); AudioPlay.stop(); SlideTts.stop(); if (view !== 't-slides' && TSL.deck) tsTeardown();
   render();
   window.scrollTo(0, 0);
 }
 function navTo(view) { S.stack = []; go(view, {}, false); }
 function goBack() {
   const p = S.stack.pop();
-  if (p) { S.view = p.view; S.params = p.params; Rec.abort(); render(); window.scrollTo(0, 0); }
+  if (p) { S.view = p.view; S.params = p.params; Rec.abort(); SlideTts.stop(); if (p.view !== 't-slides' && TSL.deck) tsTeardown(); render(); window.scrollTo(0, 0); }
   else go(S.role === 'teacher' ? 't-dash' : 'home', {}, false);
 }
 async function render() {
@@ -1929,8 +1966,9 @@ VIEWS.lesson = async (el, p, live) => {
       : (auds.length || lvids.length || fls.length || d.sentences.length ? '' : empty('book', 'ครูยังไม่ได้เพิ่มเนื้อหาในส่วนนี้'));
     const content = `<div class="lcsec0">${contentMain}</div>
       ${lvids.length ? `<section class="lcsec" id="lc-video" aria-labelledby="lc-video-h"><div class="section-title"><h2 id="lc-video-h">${ic('play')} วิดีโอประกอบบทเรียน <span class="muted small">(${lvids.length})</span></h2></div><div class="grid g2">${lvids.map(lessonVideoCard).join('')}</div></section>` : ''}
-      <section class="lcsec lcdocs" id="lc-docs" aria-labelledby="lc-docs-h"><div class="section-title"><h2 id="lc-docs-h">${ic('file')} เอกสารประกอบการเรียน <span class="muted small">(${fls.length})</span></h2></div>
-        ${fls.length ? `<div class="docgrid">${fls.map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบการเรียน')}</section>
+      ${pptSection(fls)}
+      ${fls.length && !fls.some(f => !isPpt(f)) ? '' : `<section class="lcsec lcdocs" id="lc-docs" aria-labelledby="lc-docs-h"><div class="section-title"><h2 id="lc-docs-h">${ic('file')} เอกสารประกอบการเรียน <span class="muted small">(${fls.filter(f => !isPpt(f)).length})</span></h2></div>
+        ${fls.some(f => !isPpt(f)) ? `<div class="docgrid">${fls.filter(f => !isPpt(f)).map(f => docCard(f, false)).join('')}</div>` : empty('file', 'ยังไม่มีเอกสารประกอบการเรียน')}</section>`}
       ${d.sentences.length ? `<section class="lcsec" id="lc-sent" aria-labelledby="lc-sent-h"><div class="section-title"><h2 id="lc-sent-h">${ic('book')} วลีและประโยค</h2><div class="grow"></div>${speedButtons()}</div><div class="grid">${scards}</div></section>` : ''}
       ${auds.length ? `<section class="lcsec" id="lc-audio" aria-labelledby="lc-audio-h"><div class="section-title"><h2 id="lc-audio-h">${ic('sound')} เสียงประกอบบทเรียน <span class="muted small">(${auds.length})</span></h2></div><div class="aplist">${auds.map(laCardHtml).join('')}</div></section>` : ''}`;    const subs = [
       { id: 'content', th: 'เนื้อหาบทเรียน', en: 'Lesson Content', html: content },
@@ -1970,7 +2008,7 @@ VIEWS.lesson = async (el, p, live) => {
 /* ----- แท็บเกม: โหลดเกมเมื่อเปิดแท็บเท่านั้น (ไฟล์เกมใหญ่ ~2.6 MB) ----- */
 function gamePanelHtml(d) {
   const gs = lessonGames(d);
-  if (!gs.length) return empty('game', 'บทนี้ยังไม่มีเกม');
+  if (!gs.length) return `<div class="card center muted ltempty">${ic('game')}<p>บทนี้ยังไม่มีเกม</p></div>`;   // (เดิมเรียก empty() ซึ่งอยู่นอกขอบเขต -> หน้าบทเรียนที่ไม่มีเกมขึ้นข้อผิดพลาด)
   return gs.map(g => { const url = GAME_BASE + g.file; return `<div class="section-title"><h2>${ic('game')} เกมประกอบบทเรียน</h2></div>
     <div class="card gamebox" data-game="${esc(g.id)}">
       <div class="gamebar"><b class="hanzi">${esc(g.title)}</b>
@@ -3339,8 +3377,8 @@ const DOC_KIND = { pdf: ['PDF', 'PDF', ''], doc: ['DOC', 'Word', 't-word'], docx
 function docCard(f, teacher) {
   DOCS.files[f.fileId] = f;
   const t = docType(f), off = teacher && f.status === 'inactive', kind = DOC_KIND[t] || DOC_KIND.pdf;
-  const meta = `<div class="pill-row"><span class="chip">${kind[1] === t.toUpperCase() ? kind[1] : kind[1] + ' · ' + t.toUpperCase()}</span>${t === 'pdf' && f.pages ? `<span class="chip grey">${f.pages} หน้า</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}<span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span>${teacher ? `<span class="chip ${off ? 'grey' : 'ok'}">${off ? 'ปิดการเผยแพร่ (นักเรียนไม่เห็น)' : 'เผยแพร่'}</span>` : ''}</div>`;
-  const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} เปิดเอกสาร</button>
+  const meta = `<div class="pill-row"><span class="chip">${kind[1] === t.toUpperCase() ? kind[1] : kind[1] + ' · ' + t.toUpperCase()}</span>${t === 'pdf' && f.pages ? `<span class="chip grey">${f.pages} หน้า</span>` : ''}${t === 'pptx' && f.pages ? `<span class="chip grey">${f.pages} สไลด์</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}<span class="chip grey">เพิ่มเมื่อ ${esc(docDate(f.createdAt))}</span>${teacher ? `<span class="chip ${off ? 'grey' : 'ok'}">${off ? 'ปิดการเผยแพร่ (นักเรียนไม่เห็น)' : 'เผยแพร่'}</span>` : ''}</div>`;
+  const btns = `<button class="btn sm" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} ${t === 'pptx' ? 'เปิดอ่านสไลด์' : 'เปิดเอกสาร'}</button>${teacher && t === 'pptx' ? `<button class="btn sm" data-act="slides" data-id="${esc(f.fileId)}" data-lid="${esc(f.lessonId)}">${ic('sound')} จัดการสไลด์ / เสียงอ่าน</button>` : ''}
     <button class="btn sm sec" data-act="docDl" data-id="${esc(f.fileId)}">${ic('download')} ดาวน์โหลด</button>`
     + (teacher ? `<button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="-1" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น">${ic('up')}</button><button class="btn sm sec icon-only" data-act="docMove" data-id="${esc(f.fileId)}" data-d="1" aria-label="เลื่อนลง" title="เลื่อนลง">${ic('down')}</button><button class="btn sm sec" data-act="docToggle" data-id="${esc(f.fileId)}">${off ? ic('eye') + ' เปิดการเผยแพร่' : ic('x') + ' ปิดการเผยแพร่'}</button>` : '')
     + (teacher ? `<button class="btn sm sec" data-act="docEdit" data-id="${esc(f.fileId)}">${ic('edit')} แก้ไข / เปลี่ยนไฟล์</button><button class="btn sm danger" data-act="docDel" data-id="${esc(f.fileId)}">${ic('trash')} ลบ</button>` : '');
@@ -3518,7 +3556,7 @@ async function openOfficeViewer(f) {
   const host = $('#pdfpages');
   if (my === PV.token && host) host.innerHTML = `<div class="docxview">${body}</div>`;
 }
-ACTIONS.docView = el => { const f = DOCS.files[el.dataset.id]; if (f) return docType(f) === 'pdf' ? openPdfViewer(f) : openOfficeViewer(f); };
+ACTIONS.docView = el => { const f = DOCS.files[el.dataset.id]; if (f) return docType(f) === 'pdf' ? openPdfViewer(f) : docType(f) === 'pptx' ? openSlideViewer(f) : openOfficeViewer(f); };   // @53 .pptx = เปิดเป็นสไลด์ + เสียงอ่าน (ถ้าอ่านไฟล์ไม่ได้จะถอยไปแสดงเป็นข้อความเหมือนเดิม)
 ACTIONS.docMove = async el => {
   const r = await callA('moveLessonFile', [{ fileId: el.dataset.id, dir: +el.dataset.d }], { text: 'กำลังจัดลำดับ...' }).catch(() => null);
   if (r) render();
@@ -3619,6 +3657,811 @@ ACTIONS.docDel = async el => {
   if (!(await confirmBox('ลบเอกสาร', `ลบเอกสาร "${f.title}" ออกจากบทเรียน? นักเรียนจะไม่เห็นเอกสารนี้อีก (ไฟล์ใน Drive จะถูกย้ายไปถังขยะ)`, 'ลบเอกสาร'))) return;
   const r = await callA('deleteLessonFile', [f.fileId], { text: 'กำลังลบ...' }).catch(() => null);
   if (r) { delete DOCS.blobs[f.fileId]; delete DOCS.covers[f.fileId]; toast('ลบเอกสารแล้ว', 'ok'); render(); }
+};
+
+/* =====================================================================
+   @53 สื่อ PowerPoint (.pptx): เปิดอ่านทีละสไลด์ในหน้าเว็บ + เสียงอ่านภาษาจีนประกอบสไลด์
+   - ไฟล์ใช้ระบบเอกสารเดิม (LessonFiles + Drive ส่วนตัว + getLessonFileData) ไม่มีที่เก็บไฟล์ใหม่
+   - แปลงสไลด์เป็นภาพในเบราว์เซอร์ (อ่านโครงสร้าง .pptx เอง: ข้อความ รูปภาพ ตาราง รูปทรงพื้นฐาน) ไม่ส่งไฟล์ไปบริการใด
+     องค์ประกอบที่แสดงไม่ได้ (แผนภูมิ SmartArt วิดีโอ แอนิเมชัน ฟอนต์พิเศษ) จะแจ้งไว้ และยังดาวน์โหลดไฟล์ต้นฉบับได้
+   - เสียงอ่าน = Web Speech API (speechSynthesis, zh-CN) ในอุปกรณ์ของผู้เรียน ไม่มีค่าใช้จ่าย ไม่เรียก TTS แบบเสียเงิน (ไม่ใช้ Google Cloud TTS)
+   - ข้อความที่อ่านมาจากข้อความภาษาจีนในสไลด์ (อัตโนมัติ) หรือที่ครูตรวจ/แก้ไว้ในชีต LessonSlides
+   ===================================================================== */
+/*SL-PURE-BEGIN*/
+const SL_CJK = /[\u3400-\u9fff]/, SL_TH = /[\u0e00-\u0e7f]/, SL_TONE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i;
+const SL_ZHRUN = /[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]+(?:[ \t]*[\u3400-\u9fff\u3000-\u303f\uff00-\uffef0-9]+)*/g;
+const SL_THRUN = /[\u0e00-\u0e7f][\u0e00-\u0e7f0-9 .,!?()\-"'“”]*/g;
+/** รวมพาธใน ZIP: base = พาธของไฟล์ที่อ้างถึง (เช่น ppt/slides/slide1.xml), target = ค่า Target ในไฟล์ .rels */
+function slResolve(base, target) {
+  target = String(target || '');
+  if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) return null;
+  const parts = target.charAt(0) === '/' ? [] : base.slice(0, base.lastIndexOf('/') + 1).split('/').filter(Boolean);
+  target.replace(/^\//, '').split('/').forEach(s => { if (s === '..') parts.pop(); else if (s && s !== '.') parts.push(s); });
+  return parts.join('/');
+}
+const slRelPath = p => p.slice(0, p.lastIndexOf('/') + 1) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
+/** ลายนิ้วมือของข้อความในสไลด์ (FNV-1a 32 บิต) ใช้ตรวจว่าสไลด์เปลี่ยนไปหลังครูบันทึกข้อมูลเสียงอ่านหรือไม่ */
+function slFp(s) {
+  s = String(s || '').replace(/\s+/g, ''); let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+/** แยกข้อความในสไลด์เป็น ภาษาจีน / พินอิน / ภาษาไทย (ข้อความหลายภาษาในย่อหน้าเดียวแยกตามชนิดอักษร) */
+function slClassify(paras) {
+  const zh = [], py = [], th = [];
+  (paras || []).forEach(raw => {
+    const t = String(raw).replace(/\s+/g, ' ').trim(); if (!t) return;
+    if (SL_CJK.test(t)) {
+      const runs = (t.match(SL_ZHRUN) || []).map(s => s.trim()).filter(s => SL_CJK.test(s));
+      if (runs.length) zh.push(runs.join(' '));
+      const rest = t.replace(SL_ZHRUN, ' ');
+      const tp = rest.match(SL_THRUN); if (tp) th.push(tp.join(' ').replace(/\s+/g, ' ').trim());
+      const lat = rest.replace(SL_THRUN, ' ').replace(/\s+/g, ' ').trim();
+      if (SL_TONE.test(lat)) py.push(lat);
+    } else if (SL_TH.test(t)) th.push(t);
+    else if (SL_TONE.test(t)) py.push(t);
+  });
+  return { zh, py, th };
+}
+/** ตัดข้อความเป็นท่อนสั้น (ประโยค/ไม่เกิน max ตัวอักษร) สำหรับ speechSynthesis — ประโยคยาวมากบางเบราว์เซอร์หยุดอ่านกลางคัน */
+function slChunks(text, max) {
+  max = max || 60; const out = [];
+  String(text || '').split(/\n+/).forEach(line => {
+    (line.match(/[^。！？!?；;…]+[。！？!?；;…]*/g) || []).forEach(s => {
+      s = s.trim();
+      while (s.length > max) {
+        let cut = s.lastIndexOf('，', max); if (cut < 8) cut = s.lastIndexOf('、', max); if (cut < 8) cut = s.lastIndexOf(',', max); if (cut < 8) cut = max - 1;
+        out.push(s.slice(0, cut + 1)); s = s.slice(cut + 1).trim();
+      }
+      if (s) out.push(s);
+    });
+  });
+  return out.filter(c => /[\u3400-\u9fffA-Za-z0-9]/.test(c));
+}
+/** ข้อมูลที่ใช้กับสไลด์หนึ่งแผ่น: รวมข้อความที่ตรวจพบ + ข้อมูลที่ครูบันทึก (saved = แถวจาก getLessonSlides หรือ null)
+ *  ถ้าข้อความสไลด์เปลี่ยนไปหลังครูบันทึก (srcFp ไม่ตรง) = stale → ไม่ใช้ข้อความ/พินอิน/คำแปลที่ครูบันทึกไว้กับนักเรียน (ใช้ข้อความที่ตรวจพบจากสไลด์ปัจจุบันแทน) */
+function slMerge(ex, saved, forTeacher) {
+  const stale = !!(saved && saved.srcFp && saved.srcFp !== ex.fp);
+  const use = saved && (forTeacher || !stale) ? saved : null;
+  const mode = use ? use.mode : 'auto';
+  const auto = ex.zh.join('\n');
+  const read = mode === 'off' ? '' : mode === 'custom' ? use.hanzi : auto;
+  return { mode, stale, auto, read, pinyin: use && use.pinyin ? use.pinyin : ex.py.join('\n'), thai: use && use.thai ? use.thai : ex.th.join('\n'), pySaved: !!(use && use.pinyin), thSaved: !!(use && use.thai), hasSaved: !!saved };
+}
+/*SL-PURE-END*/
+
+/* ---------- อ่านไฟล์ .pptx (ZIP) ในเบราว์เซอร์ ---------- */
+const SL_W = 960;                         // ความกว้างสไลด์ตอนวาด (px) แล้วย่อ/ขยายด้วย CSS transform
+const SL_NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+async function slInflate(data) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('nodecomp');
+  const rd = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    n += value.length; if (n > 40 * 1048576) { try { rd.cancel(); } catch (e) { /* ignore */ } throw new Error('toobig'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out;
+}
+async function slZip(blob) {
+  const buf = await blob.arrayBuffer(), dv = new DataView(buf), td = new TextDecoder();
+  let e = -1;
+  for (let i = buf.byteLength - 22; i >= 0 && i > buf.byteLength - 66000; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  const ents = new Map(); let p = dv.getUint32(e + 16, true);
+  for (let k = dv.getUint16(e + 10, true); k > 0; k--) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    ents.set(td.decode(new Uint8Array(buf, p + 46, nl)), { method: dv.getUint16(p + 10, true), csz: dv.getUint32(p + 20, true), lo: dv.getUint32(p + 42, true) });
+    p += 46 + nl + xl + cl;
+  }
+  const bytes = async name => {
+    const en = ents.get(name); if (!en) return null;
+    const start = en.lo + 30 + dv.getUint16(en.lo + 26, true) + dv.getUint16(en.lo + 28, true), data = new Uint8Array(buf, start, en.csz);
+    if (en.method === 0) return data; if (en.method === 8) return slInflate(data); throw new Error('method');
+  };
+  return { has: n => ents.has(n), bytes, text: async n => { const b = await bytes(n); return b ? td.decode(b) : null; } };
+}
+const slDoc = s => new DOMParser().parseFromString(s, 'application/xml');
+const slKid = (n, name) => n ? (Array.from(n.children).find(c => c.localName === name) || null) : null;
+const slKids = (n, name) => n ? Array.from(n.children).filter(c => c.localName === name) : [];
+function slFind(n, ...path) { for (const p of path) { n = slKid(n, p); if (!n) return null; } return n; }
+const slNum = (n, a, d) => { const v = n && n.getAttribute(a); return v === null || v === undefined || v === '' || isNaN(+v) ? d : +v; };
+async function slRels(z, part) {
+  const t = await z.text(slRelPath(part)), m = {}; if (!t) return m;
+  for (const r of slDoc(t).getElementsByTagNameNS('*', 'Relationship')) m[r.getAttribute('Id')] = { type: String(r.getAttribute('Type') || '').split('/').pop(), path: r.getAttribute('TargetMode') === 'External' ? null : slResolve(part, r.getAttribute('Target')) };
+  return m;
+}
+async function slPart(deck, path) { if (!(path in deck.docs)) { const t = await deck.z.text(path); deck.docs[path] = t ? slDoc(t) : null; } return deck.docs[path]; }
+async function slRelsOf(deck, part) { return deck.rels[part] || (deck.rels[part] = await slRels(deck.z, part)); }
+async function slOpen(blob) {
+  const z = await slZip(blob), pt = await z.text('ppt/presentation.xml'); if (!pt) throw new Error('pptx');
+  const pres = slDoc(pt), prels = await slRels(z, 'ppt/presentation.xml');
+  const sz = pres.getElementsByTagNameNS('*', 'sldSz')[0];
+  const ids = Array.from(pres.getElementsByTagNameNS('*', 'sldId')).map(n => n.getAttributeNS(SL_NS_R, 'id') || n.getAttribute('r:id'));
+  const slides = ids.map(id => prels[id] && prels[id].path).filter(Boolean);
+  if (!slides.length) throw new Error('pptx');
+  const deck = { z, cx: slNum(sz, 'cx', 9144000), cy: slNum(sz, 'cy', 6858000), slides, count: slides.length, docs: {}, rels: {}, media: {}, urls: [], themes: {}, texts: {}, defStyle: slKid(pres.documentElement, 'defaultTextStyle') };
+  return deck;
+}
+async function slCtx(deck, i) {
+  const path = deck.slides[i], doc = await slPart(deck, path), rels = await slRelsOf(deck, path);
+  if (!doc) throw new Error('slide');
+  const lrel = Object.values(rels).find(r => r.type === 'slideLayout'), layoutPath = lrel && lrel.path;
+  const layout = layoutPath ? await slPart(deck, layoutPath) : null;
+  let master = null, masterPath = null;
+  if (layoutPath) { const m = Object.values(await slRelsOf(deck, layoutPath)).find(r => r.type === 'slideMaster'); masterPath = m && m.path; master = masterPath ? await slPart(deck, masterPath) : null; }
+  let theme = deck.themes[masterPath];
+  if (!theme) {
+    theme = deck.themes[masterPath] = { colors: {}, map: {} };
+    const tr = masterPath && Object.values(await slRelsOf(deck, masterPath)).find(r => r.type === 'theme'), td = tr && tr.path ? await slPart(deck, tr.path) : null;
+    const cs = td && td.getElementsByTagNameNS('*', 'clrScheme')[0];
+    if (cs) for (const n of cs.children) { const e = n.firstElementChild; if (e) theme.colors[n.localName] = slHex(e.getAttribute('val') || e.getAttribute('lastClr')); }
+    const cm = master && slKid(master.documentElement, 'clrMap'); if (cm) for (const a of cm.attributes) theme.map[a.name] = a.value;
+  }
+  return { path, doc, rels, layout, layoutPath, master, masterPath, theme, idx: i };
+}
+/* ---------- สี ---------- */
+function slHex(h) { h = String(h || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(h) ? [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] : [0, 0, 0]; }
+function slHsl(c) { const [r, g, b] = c.map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; } return [h * 60, s, l]; }
+function slRgb(h, s, l) { const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return [f(0) * 255, f(8) * 255, f(4) * 255]; }
+function slScheme(name, c) { const t = c.theme; const m = t.map[name] || name; return t.colors[m] || t.colors[name] || (name === 'bg1' ? [255, 255, 255] : [0, 0, 0]); }
+const SL_PRST = { black: '000000', white: 'ffffff', red: 'ff0000', green: '008000', blue: '0000ff', yellow: 'ffff00', gray: '808080', grey: '808080' };
+/** คืนค่า CSS ของสีใน solidFill / สีโดยตรง (srgbClr, schemeClr, sysClr, prstClr) พร้อม lumMod lumOff tint shade alpha */
+function slColor(fill, c, phClr) {
+  const el = fill && (/Clr$/.test(fill.localName) ? fill : Array.from(fill.children).find(n => /Clr$/.test(n.localName))); if (!el) return null;
+  let rgb, v = el.getAttribute('val');
+  if (el.localName === 'srgbClr') rgb = slHex(v); else if (el.localName === 'sysClr') rgb = slHex(el.getAttribute('lastClr')); else if (el.localName === 'prstClr') rgb = slHex(SL_PRST[v] || '000000');
+  else rgb = v === 'phClr' && phClr ? phClr.slice() : slScheme(v, c);
+  let alpha = 1;
+  for (const m of el.children) {
+    const x = slNum(m, 'val', 100000) / 100000, n = m.localName;
+    if (n === 'lumMod' || n === 'lumOff') { const hs = slHsl(rgb); if (n === 'lumMod') hs[2] = Math.min(1, hs[2] * x); else hs[2] = Math.min(1, hs[2] + x); rgb = slRgb(hs[0], hs[1], hs[2]); }
+    else if (n === 'tint') rgb = rgb.map(u => u * x + 255 * (1 - x));
+    else if (n === 'shade') rgb = rgb.map(u => u * x);
+    else if (n === 'alpha') alpha = x;
+  }
+  const q = rgb.map(u => Math.max(0, Math.min(255, Math.round(u))));
+  return alpha < 1 ? `rgba(${q[0]},${q[1]},${q[2]},${alpha})` : `rgb(${q[0]},${q[1]},${q[2]})`;
+}
+async function slMedia(deck, path) {
+  if (!path) return null;
+  if (deck.media[path] !== undefined) return deck.media[path];
+  const ext = (path.split('.').pop() || '').toLowerCase(), mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp' }[ext];
+  let url = null;
+  if (mime) { const b = await deck.z.bytes(path).catch(() => null); if (b) { url = URL.createObjectURL(new Blob([b], { type: mime })); deck.urls.push(url); } }
+  return (deck.media[path] = url);
+}
+/** เติมสีพื้น (solid / gradient / ภาพ) ของ spPr, bgPr -> CSS background (หรือ null ถ้าไม่ได้กำหนด, 'none' = ไม่มีสี) */
+async function slFillCss(deck, c, rels, holder, phClr) {
+  if (!holder) return null;
+  const k = Array.from(holder.children).find(n => /^(solidFill|gradFill|blipFill|noFill|pattFill)$/.test(n.localName)); if (!k) return null;
+  if (k.localName === 'noFill') return 'none';
+  if (k.localName === 'solidFill') return slColor(k, c, phClr) || null;
+  if (k.localName === 'pattFill') return slColor(slKid(k, 'fgClr'), c, phClr) || null;
+  if (k.localName === 'gradFill') {
+    const gs = slKids(slKid(k, 'gsLst'), 'gs').map(g => `${slColor(g, c, phClr) || '#fff'} ${slNum(g, 'pos', 0) / 1000}%`);
+    if (!gs.length) return null;
+    const lin = slKid(k, 'lin'), ang = lin ? slNum(lin, 'ang', 0) / 60000 + 90 : 180;
+    return `linear-gradient(${ang}deg,${gs.join(',')})`;
+  }
+  const bl = slKid(k, 'blip'), rid = bl && (bl.getAttributeNS(SL_NS_R, 'embed') || bl.getAttribute('r:embed')), rp = rid && rels[rid] && rels[rid].path, u = await slMedia(deck, rp);
+  return u ? `center / cover no-repeat url(${u})` : null;
+}
+async function slBgCss(deck, c) {
+  for (const [doc, part] of [[c.doc, c.path], [c.layout, c.layoutPath], [c.master, c.masterPath]]) {
+    const bg = doc && slFind(doc.documentElement, 'cSld', 'bg'); if (!bg) continue;
+    const rels = await slRelsOf(deck, part), bp = slKid(bg, 'bgPr');
+    if (bp) { const f = await slFillCss(deck, c, rels, bp); if (f && f !== 'none') return f; }
+    const br = slKid(bg, 'bgRef'); if (br) { const col = slColor(br, c); if (col) return col; }
+  }
+  return null;
+}
+
+/* ---------- ข้อความและรูปทรง ---------- */
+const slPhOf = sp => { const nv = slFind(sp, 'nvSpPr', 'nvPr') || slFind(sp, 'nvPicPr', 'nvPr') || slFind(sp, 'nvGraphicFramePr', 'nvPr'), ph = slKid(nv, 'ph'); return ph ? { type: ph.getAttribute('type') || 'body', idx: ph.getAttribute('idx') } : null; };
+const slNorm = t => t === 'ctrTitle' ? 'title' : (t === 'subTitle' || t === 'obj' || !t) ? 'body' : t;
+function slPhFind(doc, ph) {
+  const tree = doc && ph && slFind(doc.documentElement, 'cSld', 'spTree'); if (!tree) return null;
+  const c = slKids(tree, 'sp').map(sp => ({ sp, ph: slPhOf(sp) })).filter(x => x.ph);
+  const hit = c.find(x => ph.idx !== null && x.ph.idx === ph.idx && slNorm(x.ph.type) === slNorm(ph.type)) || c.find(x => slNorm(x.ph.type) === slNorm(ph.type)) || (ph.idx !== null && c.find(x => x.ph.idx === ph.idx));
+  return hit ? hit.sp : null;
+}
+function slXfrmOf(n) {   // n = spPr / grpSpPr / graphicFrame (p:xfrm)
+  const x = n && (slKid(n, 'xfrm')); if (!x) return null;
+  const off = slKid(x, 'off'), ext = slKid(x, 'ext'); if (!off || !ext) return null;
+  return { x: slNum(off, 'x', 0), y: slNum(off, 'y', 0), cx: slNum(ext, 'cx', 0), cy: slNum(ext, 'cy', 0), rot: slNum(x, 'rot', 0) / 60000, fh: x.getAttribute('flipH') === '1', fv: x.getAttribute('flipV') === '1', co: slKid(x, 'chOff'), ce: slKid(x, 'chExt') };
+}
+function slGeom(c, sp, ph, holder) {
+  let g = slXfrmOf(holder);
+  if (!g && ph) { for (const d of [c.layout, c.master]) { const s = slPhFind(d, ph); g = s && slXfrmOf(slKid(s, 'spPr')); if (g) break; } }
+  return g;
+}
+function slTake(P, l) {
+  if (!l) return;
+  for (const a of ['marL', 'indent', 'algn']) if (P[a] === undefined && l.hasAttribute(a)) P[a] = l.getAttribute(a);
+  const d = slKid(l, 'defRPr');
+  if (d) { for (const a of ['sz', 'b', 'i', 'u']) if (P[a] === undefined && d.hasAttribute(a)) P[a] = d.getAttribute(a); if (!P.fill) P.fill = slKid(d, 'solidFill'); }
+  if (P.bu === undefined) for (const b of ['buNone', 'buChar', 'buAutoNum']) { const e = slKid(l, b); if (e) { P.bu = b; P.buEl = e; break; } }
+  for (const a of ['lnSpc', 'spcBef', 'spcAft']) if (!P[a]) P[a] = slKid(l, a);
+}
+function slSpc(e, sz) {   // -> { pts } หรือ { pct }
+  const k = e && e.firstElementChild; if (!k) return null;
+  const v = slNum(k, 'val', 0); return k.localName === 'spcPts' ? { pt: v / 100 } : { pct: v / 100000 };
+}
+async function slRenderText(deck, c, L, sp, ph, g, k, T, state, styleRef) {
+  const tb = slKid(sp, 'txBody'); if (!tb) return null;
+  const paras = slKids(tb, 'p'); if (!paras.some(p => slParaText(p, c).trim())) return null;
+  const bp = slKid(tb, 'bodyPr'), fit = slKid(bp, 'normAutofit'), fs = fit ? slNum(fit, 'fontScale', 100000) / 100000 : 1, lr = fit ? slNum(fit, 'lnSpcReduction', 0) / 100000 : 0;
+  const src = [slKid(tb, 'lstStyle')];
+  if (ph) {
+    const ls = slPhFind(c.layout, ph), ms = slPhFind(c.master, ph);
+    src.push(ls && slFind(ls, 'txBody', 'lstStyle'), ms && slFind(ms, 'txBody', 'lstStyle'));
+    const ts = c.master && slFind(c.master.documentElement, 'txStyles'), t = slNorm(ph.type);
+    src.push(ts && slKid(ts, t === 'title' ? 'titleStyle' : t === 'body' ? 'bodyStyle' : 'otherStyle'));
+  }
+  src.push(deck.defStyle);
+  const box = document.createElement('div'); box.className = 'slbox';
+  const anchor = bp && bp.getAttribute('anchor') || (ph && slNorm(ph.type) === 'title' ? 'ctr' : 't');
+  box.style.justifyContent = anchor === 'ctr' ? 'center' : anchor === 'b' ? 'flex-end' : 'flex-start';
+  const ins = (a, d) => (bp && bp.hasAttribute(a) ? +bp.getAttribute(a) : d) * k;
+  box.style.padding = `${ins('tIns', 45720)}px ${ins('rIns', 91440)}px ${ins('bIns', 45720)}px ${ins('lIns', 91440)}px`;
+  const fontCol = styleRef && slColor(styleRef, c);
+  const counters = {};
+  for (const p of paras) {
+    const pPr = slKid(p, 'pPr'), lvl = slNum(pPr, 'lvl', 0), P = {};
+    slTake(P, pPr); src.forEach(s => slTake(P, s && slKid(s, 'lvl' + (lvl + 1) + 'pPr')));
+    const div = document.createElement('div'); div.className = 'slp';
+    const algn = P.algn === 'ctr' ? 'center' : P.algn === 'r' ? 'right' : P.algn === 'just' ? 'justify' : 'left';
+    div.style.textAlign = algn;
+    const marL = (+P.marL || 0) * k, ind = (+P.indent || 0) * k;
+    div.style.paddingLeft = marL + 'px'; div.style.textIndent = ind + 'px';
+    let firstSz = 0, html = '', hasText = false;
+    const runEls = Array.from(p.children).filter(n => n.localName === 'r' || n.localName === 'br' || n.localName === 'fld');
+    for (const r of runEls) {
+      if (r.localName === 'br') { html += '<br>'; continue; }
+      const rp = slKid(r, 'rPr');
+      const sz = (slNum(rp, 'sz', 0) || +P.sz || 1800) * fs / 100;
+      if (!firstSz) firstSz = sz;
+      let txt = slKid(r, 't') ? slKid(r, 't').textContent : '';
+      if (r.localName === 'fld') { const ty = r.getAttribute('type') || ''; if (/slidenum/i.test(ty)) txt = String(c.idx + 1); else if (/datetime/i.test(ty)) txt = ''; }
+      if (!txt) continue;
+      hasText = true;
+      const col = (rp && slColor(slKid(rp, 'solidFill'), c)) || (P.fill && slColor(P.fill, c)) || fontCol || `rgb(${slScheme('tx1', c).map(Math.round).join(',')})`;
+      const bold = rp && rp.hasAttribute('b') ? rp.getAttribute('b') === '1' : P.b === '1', it = rp && rp.hasAttribute('i') ? rp.getAttribute('i') === '1' : P.i === '1';
+      const ul = rp && rp.getAttribute('u') && rp.getAttribute('u') !== 'none';
+      html += `<span style="font-size:${(sz * 12700 * k).toFixed(2)}px;${col ? 'color:' + col + ';' : ''}${bold ? 'font-weight:700;' : ''}${it ? 'font-style:italic;' : ''}${ul ? 'text-decoration:underline;' : ''}">${esc(txt)}</span>`;
+    }
+    if (!hasText) {   // ย่อหน้าว่าง: ใช้ความสูงบรรทัดตามขนาดตัวอักษร
+      const e = slKid(p, 'endParaRPr'), sz = (slNum(e, 'sz', 0) || +P.sz || 1800) * fs / 100;
+      div.style.height = (sz * 12700 * k * 1.2).toFixed(1) + 'px'; box.appendChild(div); counters[lvl] = 0; continue;
+    }
+    // บุลเล็ต
+    if (P.bu === 'buChar' || P.bu === 'buAutoNum') {
+      let mark;
+      if (P.bu === 'buChar') mark = P.buEl.getAttribute('char') || '•';
+      else { counters[lvl] = (counters[lvl] || 0) + 1; mark = counters[lvl] + '.'; }
+      if (P.bu === 'buChar') counters[lvl] = 0;
+      html = `<span style="display:inline-block;min-width:${Math.max(0, -ind)}px;text-indent:0">${esc(mark)}</span>` + html;
+    } else counters[lvl] = 0;
+    const ln = P.lnSpc && P.lnSpc.firstElementChild;
+    let lh = 1.2; if (ln && ln.localName === 'spcPct') lh = slNum(ln, 'val', 100000) / 100000 * 1.2; else if (ln && ln.localName === 'spcPts') lh = slNum(ln, 'val', 0) / 100 / Math.max(1, firstSz);
+    div.style.lineHeight = String(Math.max(0.8, lh - lr));
+    const sb = slSpc(P.spcBef, firstSz), sa = slSpc(P.spcAft, firstSz);
+    if (sb) div.style.marginTop = (sb.pt !== undefined ? sb.pt * 12700 * k : sb.pct * firstSz * 12700 * k * 1.2).toFixed(1) + 'px';
+    if (sa) div.style.marginBottom = (sa.pt !== undefined ? sa.pt * 12700 * k : sa.pct * firstSz * 12700 * k * 1.2).toFixed(1) + 'px';
+    div.innerHTML = html; box.appendChild(div);
+  }
+  if (bp && bp.getAttribute('wrap') === 'none') box.style.whiteSpace = 'nowrap';
+  return box;
+}
+function slParaText(p, c) {
+  let s = '';
+  for (const n of p.children) {
+    if (n.localName === 'br') s += '\n';
+    else if (n.localName === 'r' || n.localName === 'fld') {
+      const t = slKid(n, 't'); if (!t) continue;
+      if (n.localName === 'fld' && /slidenum|datetime/i.test(n.getAttribute('type') || '')) continue;
+      s += t.textContent;
+    }
+  }
+  return s;
+}
+/** จัดวางและวาดรูปทรง/ภาพ/ตารางในต้นไม้ spTree ลงบน stage */
+async function slShapes(deck, c, L, tree, T, stage, k, stat) {
+  const rels = await slRelsOf(deck, L.part);
+  for (const n of tree.children) {
+    const nm = n.localName;
+    if (nm === 'grpSp') {
+      const g = slXfrmOf(slKid(n, 'grpSpPr')); if (!g || !g.co || !g.ce) continue;
+      const sx = (slNum(g.ce, 'cx', 1) ? g.cx / slNum(g.ce, 'cx', 1) : 1) * T.sx, sy = (slNum(g.ce, 'cy', 1) ? g.cy / slNum(g.ce, 'cy', 1) : 1) * T.sy;
+      const T2 = { ix: slNum(g.co, 'x', 0), iy: slNum(g.co, 'y', 0), ox: T.ox + (g.x - T.ix) * T.sx, oy: T.oy + (g.y - T.iy) * T.sy, sx, sy };
+      await slShapes(deck, c, L, n, T2, stage, k, stat); continue;
+    }
+    if (!/^(sp|pic|graphicFrame|cxnSp)$/.test(nm)) continue;
+    const ph = nm === 'cxnSp' ? null : slPhOf(n);
+    if (ph && !L.main) continue;                                   // ที่ว่างข้อความในแม่แบบ/เลย์เอาต์ไม่แสดงในสไลด์
+    const g = slGeom(c, n, ph, nm === 'graphicFrame' ? n : slKid(n, 'spPr'));
+    if (!g) continue;
+    const left = (T.ox + (g.x - T.ix) * T.sx) * k, top = (T.oy + (g.y - T.iy) * T.sy) * k, w = g.cx * T.sx * k, h = g.cy * T.sy * k;
+    const el = document.createElement('div'); el.className = 'slsh';
+    el.style.cssText = `left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;` + (g.rot ? `transform:rotate(${g.rot}deg);` : '');
+    try {
+      if (nm === 'pic') {
+        const bl = slFind(n, 'blipFill', 'blip'), rid = bl && (bl.getAttributeNS(SL_NS_R, 'embed') || bl.getAttribute('r:embed')), rp = rid && rels[rid] && rels[rid].path, u = await slMedia(deck, rp);
+        if (!u) { stat.unsup++; el.className += ' slun'; el.textContent = 'ภาพ'; }
+        else {
+          const sr = slFind(n, 'blipFill', 'srcRect'), l = slNum(sr, 'l', 0) / 100000, t = slNum(sr, 't', 0) / 100000, r = slNum(sr, 'r', 0) / 100000, b = slNum(sr, 'b', 0) / 100000;
+          const im = document.createElement('img'); im.src = u; im.alt = ''; im.draggable = false;
+          const iw = w / Math.max(0.05, 1 - l - r), ih = h / Math.max(0.05, 1 - t - b);
+          im.style.cssText = `position:absolute;left:${(-l * iw).toFixed(1)}px;top:${(-t * ih).toFixed(1)}px;width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px;` + (g.fh || g.fv ? `transform:scale(${g.fh ? -1 : 1},${g.fv ? -1 : 1});` : '');
+          el.style.overflow = 'hidden'; el.appendChild(im); stat.pics++;
+        }
+      } else if (nm === 'graphicFrame') {
+        const tbl = n.getElementsByTagNameNS('*', 'tbl')[0];
+        if (tbl) { const te = await slTable(deck, c, tbl, k, w); el.appendChild(te); el.style.height = 'auto'; stat.tables++; }
+        else { stat.unsup++; el.className += ' slun'; el.textContent = 'แผนภูมิ / SmartArt / วัตถุฝัง (แสดงในหน้าเว็บไม่ได้)'; }
+      } else if (nm === 'cxnSp' || (nm === 'sp' && /^(line|straightConnector1)$/.test((slFind(n, 'spPr', 'prstGeom') || { getAttribute: () => '' }).getAttribute('prst')))) {
+        const ln = slFind(n, 'spPr', 'ln'), col = (ln && slColor(slKid(ln, 'solidFill'), c)) || (slFind(n, 'style', 'lnRef') && slColor(slFind(n, 'style', 'lnRef'), c)) || '#444', lw = Math.max(1, slNum(ln, 'w', 12700) * k);
+        el.innerHTML = `<svg width="${Math.max(w, 1)}" height="${Math.max(h, 1)}" style="overflow:visible"><line x1="${g.fh ? w : 0}" y1="${g.fv ? h : 0}" x2="${g.fh ? 0 : w}" y2="${g.fv ? 0 : h}" stroke="${col}" stroke-width="${lw}"/></svg>`;
+      } else {   // sp
+        const sp = n, spPr = slKid(sp, 'spPr'), st = slKid(sp, 'style');
+        const fillRef = st && slKid(st, 'fillRef'), lnRef = st && slKid(st, 'lnRef'), fontRef = st && slKid(st, 'fontRef');
+        let fill = await slFillCss(deck, c, rels, spPr);
+        if (fill === null && fillRef && slNum(fillRef, 'idx', 0) > 0) fill = slColor(fillRef, c);
+        if (fill && fill !== 'none') el.style.background = fill;
+        const ln = slKid(spPr, 'ln'); let lcol = null, lw = 0;
+        if (ln && !slKid(ln, 'noFill')) { lcol = slColor(slKid(ln, 'solidFill'), c) || (lnRef && slColor(lnRef, c)); lw = Math.max(1, slNum(ln, 'w', 12700) * k); }
+        else if (!ln && lnRef && slNum(lnRef, 'idx', 0) > 0) { lcol = slColor(lnRef, c); lw = Math.max(1, 12700 * k); }
+        if (lcol) el.style.border = `${lw.toFixed(1)}px solid ${lcol}`;
+        const pg = (slFind(sp, 'spPr', 'prstGeom') || { getAttribute: () => 'rect' }).getAttribute('prst');
+        if (pg === 'ellipse') el.style.borderRadius = '50%'; else if (/^(roundRect|round1Rect|round2SameRect)$/.test(pg)) el.style.borderRadius = Math.min(w, h) * 0.16 + 'px';
+        else if (pg === 'triangle') el.style.clipPath = 'polygon(50% 0,0 100%,100% 100%)'; else if (pg === 'diamond') el.style.clipPath = 'polygon(50% 0,100% 50%,50% 100%,0 50%)';
+        const tx = await slRenderText(deck, c, L, sp, ph, g, k, T, stat, fontRef);
+        if (tx) el.appendChild(tx);
+        else if (!(fill && fill !== 'none') && !lcol) continue;
+      }
+    } catch (e) { stat.unsup++; continue; }
+    stage.appendChild(el);
+  }
+}
+async function slTable(deck, c, tbl, k, totalW) {
+  const grid = slKids(slKid(tbl, 'tblGrid'), 'gridCol').map(g => slNum(g, 'w', 0) * k), rows = slKids(tbl, 'tr');
+  const tp = slKid(tbl, 'tblPr'), head = tp && tp.getAttribute('firstRow') === '1', band = tp && tp.getAttribute('bandRow') === '1';
+  const a1 = slScheme('accent1', c), accCss = `rgb(${a1.map(Math.round).join(',')})`, bandCss = `rgba(${a1.map(Math.round).join(',')},.14)`, band2 = `rgba(${a1.map(Math.round).join(',')},.26)`;
+  const t = document.createElement('table'); t.className = 'sltbl'; t.style.width = grid.reduce((a, b) => a + b, 0) + 'px';
+  t.innerHTML = '<colgroup>' + grid.map(w => `<col style="width:${w.toFixed(1)}px">`).join('') + '</colgroup>';
+  const spanLeft = {};
+  rows.forEach((r, ri) => {
+    const tr = document.createElement('tr'); tr.style.height = (slNum(r, 'h', 0) * k).toFixed(1) + 'px';
+    slKids(r, 'tc').forEach((tc, ci) => {
+      if (tc.getAttribute('hMerge') === '1' || tc.getAttribute('vMerge') === '1') return;
+      const td = document.createElement('td');
+      if (tc.hasAttribute('gridSpan')) td.colSpan = slNum(tc, 'gridSpan', 1); if (tc.hasAttribute('rowSpan')) td.rowSpan = slNum(tc, 'rowSpan', 1);
+      const pr = slKid(tc, 'tcPr'), sf = pr && slKid(pr, 'solidFill');
+      let bg = sf ? slColor(sf, c) : (head && ri === 0 ? accCss : band && ri > 0 ? (ri % 2 ? bandCss : band2) : '');
+      if (bg) td.style.background = bg;
+      const tb = slKid(tc, 'txBody');
+      if (tb) {
+        for (const p of slKids(tb, 'p')) {
+          const d = document.createElement('div'); let inner = '';
+          for (const r2 of p.children) {
+            if (r2.localName === 'br') { inner += '<br>'; continue; }
+            if (r2.localName !== 'r') continue;
+            const rp = slKid(r2, 'rPr'), sz = (slNum(rp, 'sz', 0) || 1800) / 100, tx = slKid(r2, 't') ? slKid(r2, 't').textContent : ''; if (!tx) continue;
+            const col = (rp && slColor(slKid(rp, 'solidFill'), c)) || (head && ri === 0 && !sf ? '#fff' : '');
+            inner += `<span style="font-size:${(sz * 12700 * k).toFixed(2)}px;${col ? 'color:' + col + ';' : ''}${(rp && rp.getAttribute('b') === '1') || (head && ri === 0) ? 'font-weight:700;' : ''}">${esc(tx)}</span>`;
+          }
+          const pp = slKid(p, 'pPr'); d.style.textAlign = pp && pp.getAttribute('algn') === 'ctr' ? 'center' : pp && pp.getAttribute('algn') === 'r' ? 'right' : 'left';
+          d.innerHTML = inner || '&nbsp;'; td.appendChild(d);
+        }
+      }
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  return t;
+}
+/** วาดสไลด์ที่ i เป็นองค์ประกอบ DOM ขนาด SL_W x (SL_W*cy/cx) px */
+async function slBuild(deck, i) {
+  const c = await slCtx(deck, i), k = SL_W / deck.cx, H = deck.cy * k;
+  const stage = document.createElement('div'); stage.className = 'slcanvas';
+  stage.style.width = SL_W + 'px'; stage.style.height = H.toFixed(1) + 'px'; stage.style.background = (await slBgCss(deck, c)) || '#fff';
+  const stat = { unsup: 0, pics: 0, tables: 0 };
+  const showM = d => !d || d.documentElement.getAttribute('showMasterSp') !== '0';
+  const layers = [];
+  if (c.master && showM(c.doc) && showM(c.layout)) layers.push({ doc: c.master, part: c.masterPath });
+  if (c.layout && showM(c.doc)) layers.push({ doc: c.layout, part: c.layoutPath });
+  layers.push({ doc: c.doc, part: c.path, main: true });
+  for (const L of layers) {
+    const tree = slFind(L.doc.documentElement, 'cSld', 'spTree'); if (!tree) continue;
+    await slShapes(deck, c, L, tree, { ix: 0, iy: 0, ox: 0, oy: 0, sx: 1, sy: 1 }, stage, k, stat);
+  }
+  return { stage, stat };
+}
+/** ข้อความของสไลด์ (ไม่ต้องวาด): ย่อหน้าตามลำดับในสไลด์ + โน้ตผู้บรรยาย + ลายนิ้วมือ */
+async function slText(deck, i) {
+  if (deck.texts[i]) return deck.texts[i];
+  const c = await slCtx(deck, i), paras = [];
+  let pics = 0, tbls = 0;
+  const walk = tree => {
+    for (const n of tree.children) {
+      if (n.localName === 'grpSp') walk(n);
+      else if (n.localName === 'sp') {
+        const ph = slPhOf(n); if (ph && /^(dt|ftr|sldNum|hdr|sldImg)$/.test(ph.type)) continue;
+        for (const p of slKids(slKid(n, 'txBody'), 'p')) { const t = slParaText(p, c); if (t.trim()) paras.push(t); }
+      } else if (n.localName === 'pic') pics++;
+      else if (n.localName === 'graphicFrame') {
+        const tbl = n.getElementsByTagNameNS('*', 'tbl')[0];
+        if (tbl) { tbls++; for (const tr of slKids(tbl, 'tr')) for (const tc of slKids(tr, 'tc')) for (const p of slKids(slKid(tc, 'txBody'), 'p')) { const t = slParaText(p, c); if (t.trim()) paras.push(t); } }
+      }
+    }
+  };
+  const tree = slFind(c.doc.documentElement, 'cSld', 'spTree'); if (tree) walk(tree);
+  let notes = '';
+  const nr = Object.values(c.rels).find(r => r.type === 'notesSlide');
+  if (nr && nr.path) {
+    const nd = await slPart(deck, nr.path), nt = nd && slFind(nd.documentElement, 'cSld', 'spTree');
+    if (nt) for (const sp of slKids(nt, 'sp')) { const ph = slPhOf(sp); if (ph && ph.type === 'body') notes += slKids(slKid(sp, 'txBody'), 'p').map(p => slParaText(p, c)).filter(s => s.trim()).join('\n'); }
+  }
+  const cl = slClassify(paras);
+  return (deck.texts[i] = { paras, notes: notes.trim(), zh: cl.zh, py: cl.py, th: cl.th, pics, tbls, fp: slFp(paras.join('\n') + '|' + pics + '|' + tbls) });
+}
+function slClose(deck) { if (deck) { (deck.urls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } }); deck.urls = []; deck.media = {}; } }
+/** วางสไลด์ (stage ขนาด SL_W) ลงกล่อง host ให้พอดีความกว้าง (หรือกว้าง x สูง ถ้าใส่ maxH) × zoom */
+function slFit(host, stage, deck, maxH, zoom, padX) {
+  const H = SL_W * deck.cy / deck.cx, cw = Math.max(50, (host.clientWidth || SL_W) - (padX || 0));
+  let s = cw / SL_W; if (maxH) s = Math.min(s, maxH / H); s *= zoom || 1;
+  stage.style.transform = `scale(${s})`;
+  const w = host.querySelector('.slwrap'); if (w) { w.style.width = (SL_W * s) + 'px'; w.style.height = (H * s) + 'px'; }
+  return s;
+}
+
+/* ---------- เสียงอ่านภาษาจีนแบบฟรี: Web Speech API (speechSynthesis) ของเบราว์เซอร์/ระบบปฏิบัติการ ----------
+   ไม่เรียก TTS แบบเสียเงิน (ไม่ผ่าน TTS.speak ซึ่งอาจใช้ Google Cloud TTS) · รายงาน "กำลังอ่าน" เฉพาะเมื่อเสียงเริ่มจริง (onstart)
+   ถ้าไม่เริ่มภายใน 5 วินาที / เกิดข้อผิดพลาด จะหยุดและแจ้งสาเหตุ ไม่แสดงว่าเล่นสำเร็จ */
+const SlideTts = {
+  tok: 0, u: null, abort: null,
+  ok() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  voices() { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } },
+  pick() { const vs = this.voices(); return vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh|cmn/i.test(v.lang)) || null; },
+  zh() { if (!this.ok()) return false; const vs = this.voices(); return vs.length ? !!this.pick() : null; },   // null = ยังไม่ทราบ (รายการเสียงยังว่าง)
+  async ready() {
+    if (this.voices().length) return;
+    await new Promise(res => { const t = setTimeout(res, 1500); speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(t); res(); }, { once: true }); });
+  },
+  stop() { this.tok++; const a = this.abort; this.abort = null; if (a) a(); try { if (this.ok()) speechSynthesis.cancel(); } catch (e) { /* ignore */ } },
+  async speak(text, on) {
+    const my = ++this.tok, STOP = { ok: false, reason: 'stopped' };
+    if (!this.ok()) return { ok: false, reason: 'unsupported' };
+    const chunks = slChunks(text); if (!chunks.length) return { ok: false, reason: 'empty' };
+    try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    await this.ready(); if (my !== this.tok) return STOP;
+    const v = this.pick();
+    for (let k = 0; k < chunks.length; k++) {
+      const r = await new Promise(res => {
+        if (my !== this.tok) return res(STOP);
+        const u = new SpeechSynthesisUtterance(chunks[k]); this.u = u;      // เก็บอ้างอิงไว้ (บางเบราว์เซอร์เก็บ utterance ทิ้งแล้วไม่ยิง onend)
+        u.lang = v ? v.lang : 'zh-CN'; if (v) u.voice = v; u.rate = TTS.rate || 1;
+        let started = false, done = false, wd = null;
+        const fin = x => { if (done) return; done = true; clearTimeout(wd); if (this.abort === ab) this.abort = null; res(x); }, ab = () => fin(STOP);
+        this.abort = ab;
+        u.onstart = () => { started = true; clearTimeout(wd); if (k === 0 && on) on('playing'); };
+        u.onend = () => fin(my !== this.tok ? STOP : started ? { ok: true } : { ok: false, reason: 'nostart' });
+        u.onerror = e => { const er = (e && e.error) || ''; fin(my !== this.tok || /^(canceled|interrupted)$/.test(er) ? STOP : { ok: false, reason: 'error', code: er }); };
+        wd = setTimeout(() => { if (!started) { fin({ ok: false, reason: 'nostart' }); try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } }, 5000);
+        try { speechSynthesis.speak(u); } catch (e) { fin({ ok: false, reason: 'error', code: 'speak' }); }
+      });
+      if (!r.ok) return r;
+    }
+    return { ok: true, reason: 'done' };
+  },
+  /** ข้อความภาษาไทยอธิบายผลที่ไม่สำเร็จ (ไม่คืนข้อความสำหรับ 'stopped') */
+  why(r) {
+    if (!r || r.ok || r.reason === 'stopped') return '';
+    if (r.reason === 'unsupported') return 'เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน (Web Speech API) — ลองใช้ Chrome, Edge หรือ Safari รุ่นใหม่ หรือเปิดบนอุปกรณ์เครื่องอื่น';
+    if (r.reason === 'empty') return 'สไลด์นี้ไม่มีข้อความให้อ่าน';
+    if (this.zh() === false) return 'อุปกรณ์นี้ไม่มีเสียงภาษาจีน (zh-CN) จึงอ่านออกเสียงไม่ได้ — ลองเปิดด้วยเครื่อง/เบราว์เซอร์อื่น (เช่น Chrome หรือ Edge บนคอมพิวเตอร์, iPhone/Android ที่ติดตั้งเสียงภาษาจีน) หรือเพิ่มเสียงภาษาจีนในการตั้งค่าภาษา/Text-to-speech ของระบบ';
+    if (r.reason === 'nostart') return 'ระบบเสียงของอุปกรณ์ไม่เริ่มอ่านภายใน 5 วินาที จึงไม่ถือว่าเล่นสำเร็จ — ตรวจว่าไม่ได้ปิดเสียงเครื่อง ลองโหลดหน้านี้ใหม่ หรือใช้เบราว์เซอร์/อุปกรณ์อื่น';
+    if (r.code === 'not-allowed') return 'เบราว์เซอร์ยังไม่อนุญาตให้เล่นเสียงจนกว่าจะกดปุ่มในหน้านี้ — กดปุ่ม “ฟังสไลด์นี้” อีกครั้ง (ถ้ายังไม่ได้ผล ให้ตรวจการตั้งค่าเสียง/สิทธิ์ของเว็บไซต์)';
+    return 'อ่านออกเสียงไม่สำเร็จ' + (r.code ? ` (${r.code})` : '') + ' — ลองใหม่อีกครั้ง หรือใช้เบราว์เซอร์/อุปกรณ์อื่น';
+  },
+  hint() {
+    if (!this.ok()) return 'เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน — ยังดูสไลด์ พินอิน และคำแปลได้ตามปกติ';
+    if (this.zh() === false) return 'อุปกรณ์นี้ยังไม่พบเสียงภาษาจีน (zh-CN) — ปุ่มฟังอาจไม่มีเสียง ลองใช้เครื่อง/เบราว์เซอร์อื่น หรือเพิ่มเสียงภาษาจีนในการตั้งค่าระบบ';
+    return '';
+  }
+};
+if ('speechSynthesis' in window) { try { speechSynthesis.addEventListener('voiceschanged', () => { const h = document.getElementById('slvhint'); if (h) { h.textContent = SlideTts.hint(); h.classList.toggle('hidden', !h.textContent); } }); } catch (e) { /* ignore */ } }
+
+/* ---------- นักเรียน/ครู: ตัวเปิดสไลด์ ---------- */
+const SV = { f: null, deck: null, i: 0, zoom: 1, tok: 0, nav: 0, say: 0, saved: {}, cache: new Map(), cur: null, ro: null, playing: false };
+function slvEl() {
+  let v = $('#slv');
+  if (!v) { v = document.createElement('div'); v.id = 'slv'; v.className = 'hidden'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'สไลด์ PowerPoint'); document.body.appendChild(v); }
+  return v;
+}
+function closeSlideViewer() {
+  const v = $('#slv'); if (!v) return;
+  SV.tok++; SV.nav++; SV.say++; SlideTts.stop();
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* ignore */ }
+  if (SV.ro) { SV.ro.disconnect(); SV.ro = null; }
+  slClose(SV.deck); SV.deck = null; SV.cache.clear(); SV.cur = null; SV.playing = false;
+  v.classList.add('hidden'); v.innerHTML = ''; document.body.style.overflow = '';
+}
+const slvOpen = () => { const v = $('#slv'); return !!(v && !v.classList.contains('hidden') && SV.deck); };
+document.addEventListener('keydown', e => {
+  const v = $('#slv'); if (!v || v.classList.contains('hidden')) return;
+  if (e.key === 'Escape') { closeSlideViewer(); return; }
+  if (!SV.deck || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); slvShow(SV.i + 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); slvShow(SV.i - 1); }
+});
+function slvStatus(msg, cls) { const s = $('#slvst'); if (s) { s.textContent = msg || ''; s.className = 'slvst small ' + (cls || 'muted'); } }
+function slvFitNow() {
+  const sc = $('#slscroll'), st = sc && sc.querySelector('.slcanvas'); if (!sc || !st || !SV.deck) return;
+  slFit(sc, st, SV.deck, Math.max(160, sc.clientHeight - 18), SV.zoom, 18);
+  const z = $('#slvzoom'); if (z) z.textContent = Math.round(SV.zoom * 100) + '%';
+}
+async function slvShow(n, keepSay) {
+  const deck = SV.deck; if (!deck) return;
+  n = Math.max(0, Math.min(deck.count - 1, n)); if (!keepSay) { SV.say++; SV.playing = false; }
+  SlideTts.stop(); const my = ++SV.nav; SV.i = n;
+  if (!keepSay) slvStatus('');
+  $('#slvno').textContent = `สไลด์ ${n + 1} / ${deck.count}`;
+  $('#slvprev').disabled = n === 0; $('#slvnext').disabled = n === deck.count - 1;
+  const sc = $('#slscroll'); sc.scrollTo && sc.scrollTo(0, 0);
+  let built = SV.cache.get(n);
+  if (!built) {
+    sc.innerHTML = '<div class="pdfmsg"><div class="spin" style="margin:0 auto 10px"></div>กำลังเตรียมสไลด์...</div>';
+    try { built = await slBuild(deck, n); } catch (e) { built = { err: true, stage: null, stat: { unsup: 0 } }; }
+    if (my !== SV.nav || SV.deck !== deck) return;
+    SV.cache.set(n, built); if (SV.cache.size > 6) SV.cache.delete(SV.cache.keys().next().value);
+  }
+  sc.innerHTML = '';
+  if (built.err || !built.stage) sc.innerHTML = '<div class="pdfmsg">แสดงสไลด์นี้เป็นภาพไม่ได้ — ข้อความของสไลด์ยังอ่านได้ด้านล่าง</div>';
+  else { const w = document.createElement('div'); w.className = 'slwrap'; w.appendChild(built.stage); sc.appendChild(w); slvFitNow(); }
+  let ex; try { ex = await slText(deck, n); } catch (e) { ex = { paras: [], notes: '', zh: [], py: [], th: [], pics: 0, tbls: 0, fp: '' }; }
+  if (my !== SV.nav || SV.deck !== deck) return;
+  const m = slMerge(ex, SV.saved[n + 1] || null, false);
+  SV.cur = { ex, m, unsup: built.stat ? built.stat.unsup : 0 };
+  slvPanel();
+}
+function slvPanel() {
+  const c = SV.cur, host = $('#slvtxt'); if (!c || !host) return;
+  const { m, ex } = c, parts = [];
+  if (m.mode === 'off') parts.push('<div class="slvempty">ครูปิดเสียงอ่านของสไลด์นี้</div>');
+  else if (m.read.trim()) parts.push(`<div class="slvb"><div class="slvl">ภาษาจีน ${m.mode === 'custom' ? '<span class="chip grey">ข้อความที่ครูกำหนด</span>' : ''}</div><div class="slvhz hanzi">${esc(m.read)}</div></div>`);
+  else parts.push(`<div class="slvempty">สไลด์นี้ไม่พบข้อความภาษาจีนที่จะอ่าน${ex.pics ? ' (อาจเป็นข้อความที่อยู่ในรูปภาพ)' : ''} — ดูภาพสไลด์ด้านบนได้</div>`);
+  if (m.pinyin) parts.push(`<div class="slvb"><div class="slvl">${m.pySaved ? 'พินอิน' : 'พินอินที่ปรากฏในสไลด์'}</div><div class="slvpy">${esc(m.pinyin)}</div></div>`);
+  if (m.thai) parts.push(`<div class="slvb"><div class="slvl">${m.thSaved ? 'คำแปลภาษาไทย' : 'ข้อความภาษาไทยที่ปรากฏในสไลด์'}</div><div class="slvth">${esc(m.thai)}</div></div>`);
+  if (c.unsup) parts.push(`<div class="notice warn small">สไลด์นี้มีองค์ประกอบที่แสดงในหน้าเว็บไม่ได้ ${c.unsup} รายการ (เช่น แผนภูมิ SmartArt วิดีโอ) — กด “ดาวน์โหลด” เพื่อดูไฟล์ต้นฉบับครบถ้วน</div>`);
+  host.innerHTML = parts.join('');
+  const can = !!m.read.trim() && SlideTts.ok();
+  $$('#slv [data-act=slPlay],#slv [data-act=slReplay]').forEach(b => { b.disabled = !can; });
+}
+async function openSlideViewer(f) {
+  if (docType(f) !== 'pptx') return openOfficeViewer(f);
+  closePdfViewer(); const v = slvEl(); SlideTts.stop(); SV.say++; SV.nav++; const my = ++SV.tok; SV.f = f; SV.zoom = 1; SV.saved = {}; SV.cache.clear(); slClose(SV.deck); SV.deck = null;
+  v.innerHTML = `<div class="slvbar"><div class="ttl">${esc(f.title)}</div><button class="btn sm sec" data-act="slvClose">${ic('x')} ปิด</button></div>
+    <div class="pdfpages"><div class="pdfmsg"><div class="spin" style="margin:0 auto 10px"></div>กำลังเปิดสไลด์...</div></div>`;
+  v.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  let blob, deck;
+  try { blob = await fetchDocBlob(f.fileId); } catch (e) { if (my === SV.tok) closeSlideViewer(); return; }
+  if (my !== SV.tok) return;
+  try { deck = await slOpen(blob); } catch (e) { closeSlideViewer(); toast('เปิดเป็นภาพสไลด์ไม่ได้ จึงแสดงเป็นข้อความแทน', 'warn', 6000); return openOfficeViewer(f); }
+  let sd = null; try { sd = await callA('getLessonSlides', [{ fileId: f.fileId }], { silent: true, quiet: true }); } catch (e) { /* ใช้ข้อความที่ตรวจพบจากสไลด์ */ }
+  if (my !== SV.tok) { slClose(deck); return; }
+  (sd && sd.slides || []).forEach(s => { SV.saved[s.no] = s; });
+  SV.deck = deck; SV.i = 0;
+  const fsOk = !!(document.fullscreenEnabled && v.requestFullscreen);
+  v.innerHTML = `<div class="slvbar"><div class="ttl">${esc(f.title)}</div><span class="pgi" id="slvno" aria-live="polite"></span>
+      <button class="btn sm sec" data-act="slvZoom" data-d="-" aria-label="ย่อสไลด์">−</button><span class="pgi" id="slvzoom">100%</span><button class="btn sm sec" data-act="slvZoom" data-d="+" aria-label="ขยายสไลด์">+</button>
+      ${fsOk ? `<button class="btn sm sec" data-act="slvFs" aria-label="เต็มจอ">⛶ เต็มจอ</button>` : ''}
+      <button class="btn sm sec" data-act="slvDl">${ic('download')}<span class="hide-sm"> ดาวน์โหลด</span></button><button class="btn sm sec" data-act="slvClose">${ic('x')}<span class="hide-sm"> ปิด</span></button></div>
+    <div class="slvmain"><div class="slscroll" id="slscroll"></div>
+      <button class="slarrow l" id="slvprev" data-act="slvPrev" aria-label="สไลด์ก่อนหน้า">${ic('left')}</button><button class="slarrow r" id="slvnext" data-act="slvNext" aria-label="สไลด์ถัดไป">${ic('right')}</button></div>
+    <div class="slvpanel"><div class="slvctl" role="group" aria-label="เสียงอ่านประกอบสไลด์">
+        <button class="btn sm" data-act="slPlay">${ic('play')} ฟังสไลด์นี้</button><button class="btn sm sec" data-act="slStop">${ic('stop')} หยุด</button><button class="btn sm sec" data-act="slReplay">${ic('repeat')} ฟังซ้ำ</button>
+        <button class="btn sm sec" data-act="slPlayAll">${ic('sound')} อ่านทั้งบทเรียน</button>${speedButtons()}</div>
+      <div id="slvst" class="slvst small muted" role="status" aria-live="polite"></div>
+      <div id="slvhint" class="notice warn small ${SlideTts.hint() ? '' : 'hidden'}">${esc(SlideTts.hint())}</div>
+      <div id="slvtxt" class="slvtxt"></div>
+      <div class="muted small slvnote">สไลด์แสดงเป็นภาพโดยประมาณจากไฟล์ PowerPoint (ไม่มีแอนิเมชัน ฟอนต์/การจัดวางอาจต่างจากต้นฉบับเล็กน้อย) · เสียงอ่านสร้างในอุปกรณ์ของคุณด้วยเสียงภาษาจีนของระบบ ไม่ส่งข้อมูลไปที่อื่น</div></div>`;
+  SV.ro = new ResizeObserver(() => slvFitNow()); SV.ro.observe($('#slscroll'));
+  let tx = 0, ty = 0;
+  const sc = $('#slscroll');
+  sc.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  sc.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (SV.zoom <= 1.01 && Math.abs(dx) > 60 && Math.abs(dy) < 45) slvShow(SV.i + (dx < 0 ? 1 : -1)); }, { passive: true });
+  document.addEventListener('fullscreenchange', slvFitNow);
+  await slvShow(0);
+}
+ACTIONS.slvClose = () => closeSlideViewer();
+ACTIONS.slvPrev = () => slvShow(SV.i - 1);
+ACTIONS.slvNext = () => slvShow(SV.i + 1);
+ACTIONS.slvZoom = el => { SV.zoom = Math.max(0.5, Math.min(3, SV.zoom + (el.dataset.d === '+' ? 0.25 : -0.25))); slvFitNow(); };
+ACTIONS.slvFs = () => { const v = $('#slv'); try { if (document.fullscreenElement) document.exitFullscreen(); else v.requestFullscreen(); } catch (e) { toast('อุปกรณ์นี้เปิดเต็มจอไม่ได้', 'warn'); } };
+ACTIONS.slvDl = () => { if (SV.f && DOCS.blobs[SV.f.fileId]) { saveBlobAs(DOCS.blobs[SV.f.fileId], SV.f.fileName || 'slides.pptx'); toast('ดาวน์โหลดไฟล์แล้ว', 'ok'); } };
+ACTIONS.slStop = () => { SV.say++; SV.playing = false; SlideTts.stop(); slvStatus('หยุดอ่านแล้ว'); };
+ACTIONS.slPlay = () => slvPlay(false);
+ACTIONS.slReplay = () => slvPlay(false);
+ACTIONS.slPlayAll = () => slvPlay(true);
+/** อ่านข้อความของ "สไลด์ที่เปิดอยู่" เสมอ (อ่านจาก SV.cur ณ ตอนนั้น) · all = อ่านต่อทุกสไลด์ตามลำดับ โดยเลื่อนสไลด์ให้ตรงกับเสียง */
+async function slvPlay(all) {
+  if (!SV.deck) return;
+  const my = ++SV.say; SV.playing = true; SlideTts.stop();
+  if (!SlideTts.ok()) { slvStatus(SlideTts.why({ ok: false, reason: 'unsupported' }), 'err'); SV.playing = false; return; }
+  for (;;) {
+    const c = SV.cur, no = SV.i + 1;
+    if (!c) break;
+    if (!c.m.read.trim()) {
+      if (all && SV.i < SV.deck.count - 1) { await slvShow(SV.i + 1, true); if (my !== SV.say) return; continue; }
+      slvStatus(c.m.mode === 'off' ? 'ครูปิดเสียงอ่านของสไลด์นี้' : 'สไลด์นี้ไม่มีข้อความภาษาจีนให้อ่าน', 'muted'); break;
+    }
+    slvStatus(`กำลังเตรียมเสียงสไลด์ที่ ${no}...`);
+    const r = await SlideTts.speak(c.m.read, st => { if (st === 'playing' && my === SV.say) slvStatus(`กำลังอ่านสไลด์ที่ ${no} / ${SV.deck.count}`, 'ok'); });
+    if (my !== SV.say) return;
+    if (!r.ok) { slvStatus(SlideTts.why(r), 'err'); break; }
+    if (!all || SV.i >= SV.deck.count - 1) { slvStatus(all ? 'อ่านครบทุกสไลด์แล้ว' : `อ่านจบสไลด์ที่ ${no} แล้ว`, 'muted'); break; }
+    await new Promise(res => setTimeout(res, 500)); if (my !== SV.say) return;
+    await slvShow(SV.i + 1, true); if (my !== SV.say) return;
+  }
+  if (my === SV.say) SV.playing = false;
+}
+ACTIONS.pptView = el => { const f = DOCS.files[el.dataset.id]; if (f) return openSlideViewer(f); };
+
+/** การ์ดสื่อ PowerPoint ฝั่งนักเรียน */
+function pptCard(f) {
+  DOCS.files[f.fileId] = f;
+  const ok = docType(f) === 'pptx';
+  return `<div class="card doccard pptcard" data-fid="${esc(f.fileId)}">
+    <div class="doccover"><span class="dtype"><span class="pdfico t-ppt" aria-hidden="true">PPT</span><span>PowerPoint</span></span></div>
+    <div class="docbody"><h3>${esc(f.title)}</h3>${f.description ? `<p class="docdesc">${esc(f.description)}</p>` : ''}
+      <div class="pill-row"><span class="chip">${ok ? 'PPTX' : 'PPT (รุ่นเก่า)'}</span>${ok && f.pages ? `<span class="chip grey">${f.pages} สไลด์</span>` : ''}${f.sizeBytes ? `<span class="chip grey">${esc(fmtSize(f.sizeBytes))}</span>` : ''}${ok ? '<span class="chip ok">มีเสียงอ่านภาษาจีน</span>' : ''}</div>
+      <div class="docbtns">${ok ? `<button class="btn sm" data-act="pptView" data-id="${esc(f.fileId)}">${ic('eye')} เปิดอ่านสไลด์ + ฟังเสียง</button>` : `<span class="muted small">ไฟล์ .ppt รุ่นเก่าเปิดในหน้าเว็บไม่ได้ — ดาวน์โหลดแล้วเปิดด้วย PowerPoint หรือ Google Slides</span>`}
+        <button class="btn sm sec" data-act="docDl" data-id="${esc(f.fileId)}">${ic('download')} ดาวน์โหลด</button></div></div></div>`;
+}
+const isPpt = f => f.fileType === 'ppt' || f.fileType === 'pptx';
+function pptSection(fls) {
+  const list = (fls || []).filter(isPpt); if (!list.length) return '';
+  return `<section class="lcsec lcppt" id="lc-ppt" aria-labelledby="lc-ppt-h"><div class="section-title"><h2 id="lc-ppt-h">${ic('layout')} สื่อการเรียน PowerPoint <span class="muted small">(PowerPoint Learning Materials · ${list.length})</span></h2></div>
+    <div class="docgrid">${list.map(pptCard).join('')}</div></section>`;
+}
+
+/* ---------- ครู: ตรวจ/แก้ข้อความเสียงอ่าน พินอิน คำแปล รายสไลด์ ---------- */
+NAV_GROUP['t-slides'] = 't-lessons';
+ACTIONS.slides = el => go('t-slides', { fid: el.dataset.id, lid: el.dataset.lid });
+const TSL = { deck: null, f: null, items: [], saved: {}, count: 0, io: null, ro: null, say: 0, dirty: false };
+function tsTeardown() { TSL.say++; SlideTts.stop(); if (TSL.io) { TSL.io.disconnect(); TSL.io = null; } if (TSL.ro) { TSL.ro.disconnect(); TSL.ro = null; } slClose(TSL.deck); TSL.deck = null; TSL.items = []; }
+const tsCard = i => $(`.slcard[data-i="${i}"]`);
+const tsMode = c => (c.querySelector('input[type=radio]:checked') || {}).value || 'auto';
+VIEWS['t-slides'] = async (el, p, live) => {
+  tsTeardown();
+  const d = await callA('getLessonFiles', [p.lid]);
+  if (!live()) return;
+  const f = (d.files || []).find(x => x.fileId === p.fid);
+  const back = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>`;
+  if (!f || docType(f) !== 'pptx') { el.innerHTML = back + '<div class="card center muted mt">ไม่พบไฟล์ PowerPoint (.pptx) นี้</div>'; return; }
+  DOCS.files[f.fileId] = f; TSL.f = f;
+  el.innerHTML = back + `<div class="card mt center"><div class="spin" style="margin:0 auto 10px"></div>กำลังอ่านไฟล์ PowerPoint และตรวจข้อความในแต่ละสไลด์...<div class="muted small" id="tsprog"></div></div>`;
+  let deck;
+  try { deck = await slOpen(await fetchDocBlob(f.fileId)); } catch (e) { if (live()) el.innerHTML = back + '<div class="notice warn mt">อ่านไฟล์ .pptx นี้ในเบราว์เซอร์ไม่ได้ (ไฟล์อาจเสียหายหรือเป็นรูปแบบที่ไม่รองรับ) — ลองบันทึกไฟล์ใหม่จาก PowerPoint แล้วอัปโหลดอีกครั้ง</div>'; return; }
+  if (!live()) { slClose(deck); return; }
+  TSL.deck = deck;
+  let sd = { slides: [], count: 0 }; try { sd = await callA('getLessonSlides', [{ fileId: f.fileId }], { silent: true, quiet: true }); } catch (e) { /* ยังไม่มีข้อมูล */ }
+  if (!live()) { slClose(deck); return; }
+  TSL.saved = {}; (sd.slides || []).forEach(s => { TSL.saved[s.no] = s; }); TSL.count = sd.count || 0;
+  TSL.items = [];
+  for (let i = 0; i < deck.count; i++) {
+    let ex; try { ex = await slText(deck, i); } catch (e) { ex = { paras: [], notes: '', zh: [], py: [], th: [], pics: 0, tbls: 0, fp: '', bad: true }; }
+    TSL.items.push({ ex, m: slMerge(ex, TSL.saved[i + 1] || null, true), saved: TSL.saved[i + 1] || null });
+    const pg = $('#tsprog'); if (pg && i % 5 === 0) pg.textContent = `${i + 1} / ${deck.count}`;
+    if (!live()) { tsTeardown(); return; }
+  }
+  const staleN = TSL.items.filter(x => x.m.stale).length, noZh = TSL.items.filter(x => !x.ex.zh.length).length, orphan = (sd.slides || []).filter(s => s.no > deck.count).length;
+  const L = d.lesson;
+  el.innerHTML = back + `<div class="section-title"><h2>${ic('sound')} จัดการสไลด์ / เสียงอ่าน: ${esc(f.title)}</h2></div>
+    <div class="card"><span class="chip">บทที่ ${esc(L.order)}</span> <span class="chip grey">${deck.count} สไลด์</span> ${f.status === 'inactive' ? '<span class="chip grey">ปิดการเผยแพร่ (นักเรียนยังไม่เห็น)</span>' : '<span class="chip ok">เผยแพร่</span>'}
+      <p class="muted small mt">ระบบอ่านข้อความภาษาจีนจากแต่ละสไลด์ให้อัตโนมัติ (ฟรี ทำในเบราว์เซอร์นี้) ครูตรวจ/แก้ข้อความที่จะอ่านได้ พร้อมใส่พินอินและคำแปลภาษาไทย (ใช้ปุ่ม “สร้างพินอินและคำแปลอัตโนมัติ” ได้) แล้วกด <b>บันทึกทั้งหมด</b> — นักเรียนจะได้ยินเสียงอ่านตามข้อความนี้ในสไลด์ที่ตรงกัน</p>
+      ${noZh ? `<div class="notice info small mt">${noZh} สไลด์ไม่พบข้อความภาษาจีน (อาจเป็นรูปภาพ ตาราง หรือข้อความที่อยู่ในรูป) — ถ้าต้องการให้มีเสียงอ่าน ให้เลือก “กำหนดข้อความเอง” แล้วพิมพ์/วางข้อความ</div>` : ''}
+      ${staleN ? `<div class="notice warn small mt">⚠️ ${staleN} สไลด์ถูกแก้ไขหลังจากบันทึกข้อมูลเสียงอ่านครั้งล่าสุด — ข้อมูลเดิมอาจไม่ตรงกับสไลด์แล้ว (นักเรียนจะได้ยินข้อความที่ตรวจพบจากสไลด์ปัจจุบันแทนจนกว่าครูจะตรวจและบันทึกใหม่) ดูสไลด์ที่ติดป้ายสีส้ม</div>` : ''}
+      ${TSL.count && TSL.count !== deck.count ? `<div class="notice warn small mt">⚠️ จำนวนสไลด์เปลี่ยนจาก ${TSL.count} เป็น ${deck.count} สไลด์ — ตรวจข้อมูลของแต่ละสไลด์อีกครั้ง</div>` : ''}
+      ${orphan ? `<div class="notice warn small mt">⚠️ มีข้อมูลที่บันทึกไว้ของสไลด์ที่ไม่มีอยู่แล้ว ${orphan} รายการ จะถูกลบเมื่อกดบันทึก</div>` : ''}
+      <div class="row mt"><button class="btn" data-act="tsSave">${ic('check')} บันทึกทั้งหมด</button><button class="btn sec" data-act="tsPlayAll">${ic('sound')} ฟังทั้งหมดตามลำดับ</button><button class="btn sec" data-act="tsStopAll">${ic('stop')} หยุด</button>${speedButtons()}<button class="btn sec" data-act="docView" data-id="${esc(f.fileId)}">${ic('eye')} ดูแบบที่นักเรียนเห็น</button></div>
+      ${SlideTts.hint() ? `<div class="notice warn small mt">${esc(SlideTts.hint())}</div>` : ''}<div id="tsmsg" class="small muted mt" role="status" aria-live="polite"></div></div>
+    <div id="tscards">${TSL.items.map((it, i) => tsCardHtml(it, i)).join('')}</div>
+    <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="tsSave">${ic('check')} บันทึกทั้งหมด</button></div>`;
+  TSL.dirty = false;
+  TSL.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { TSL.io.unobserve(e.target); tsThumb(e.target); } }), { rootMargin: '500px 0px' });
+  $$('.slthumb', el).forEach(t => TSL.io.observe(t));
+  TSL.ro = new ResizeObserver(() => $$('.slthumb', el).forEach(t => { const st = t.querySelector('.slcanvas'); if (st && TSL.deck) slFit(t, st, TSL.deck, 0, 1); })); TSL.ro.observe(el);
+  $$('textarea', el).forEach(t => t.addEventListener('input', () => { TSL.dirty = true; }));
+};
+async function tsThumb(host) {
+  const deck = TSL.deck, i = +host.dataset.i; if (!deck) return;
+  try {
+    const b = await slBuild(deck, i); if (TSL.deck !== deck) return;
+    host.innerHTML = '<div class="slwrap"></div>'; host.firstChild.appendChild(b.stage); slFit(host, b.stage, deck, 0, 1);
+    if (b.stat.unsup) host.insertAdjacentHTML('afterend', `<div class="small muted">มีองค์ประกอบที่แสดงตัวอย่างไม่ได้ ${b.stat.unsup} รายการ (ยังอยู่ในไฟล์ต้นฉบับ)</div>`);
+  } catch (e) { host.innerHTML = '<div class="pdfmsg small">แสดงตัวอย่างสไลด์นี้ไม่ได้</div>'; }
+}
+function tsCardHtml(it, i) {
+  const { ex, m } = it, det = ex.zh.join('\n'), mode = m.mode, custom = mode === 'custom';
+  const hz = custom ? m.read : det, py = m.hasSaved && (it.saved.pinyin) ? it.saved.pinyin : ex.py.join('\n'), th = m.hasSaved && it.saved.thai ? it.saved.thai : ex.th.join('\n');
+  const chips = `${m.stale ? '<span class="chip warn">⚠️ สไลด์ถูกแก้ไขหลังบันทึก — ตรวจอีกครั้ง</span>' : ''}${!ex.zh.length ? '<span class="chip grey">ไม่พบข้อความภาษาจีน</span>' : ''}${ex.pics ? `<span class="chip grey">${ex.pics} รูป</span>` : ''}${ex.tbls ? `<span class="chip grey">${ex.tbls} ตาราง</span>` : ''}${it.saved ? '<span class="chip ok">บันทึกแล้ว</span>' : ''}`;
+  const rd = (v, t) => `<label class="gchk small"><input type="radio" name="slm${i}" value="${v}" data-change="tsMode" ${mode === v ? 'checked' : ''}> ${t}</label>`;
+  return `<div class="card slcard ${m.stale ? 'stale' : ''}" data-i="${i}" data-aptroot>
+    <div class="row between"><h3 style="margin:0">สไลด์ที่ ${i + 1}</h3><div class="pill-row">${chips}</div></div>
+    <div class="slgrid"><div><div class="slthumb" data-i="${i}"><div class="pdfmsg small">กำลังโหลดตัวอย่าง...</div></div></div>
+      <div class="sled">
+        <div class="row">${rd('auto', 'อ่านข้อความภาษาจีนที่ตรวจพบ')}${rd('custom', 'กำหนดข้อความเอง')}${rd('off', 'ไม่อ่านสไลด์นี้')}</div>
+        <label class="mt">ข้อความภาษาจีนที่จะอ่าน (汉字) <span class="muted small">— ที่ตรวจพบ: ${ex.zh.length ? ex.zh.length + ' ข้อความ' : 'ไม่พบ'}</span></label>
+        <textarea data-apt-in="src" data-f="hanzi" rows="3" maxlength="1500" class="hanzi" ${custom ? '' : 'readonly'} ${mode === 'off' ? 'disabled' : ''} placeholder="${ex.zh.length ? '' : 'พิมพ์หรือวางข้อความภาษาจีนที่ต้องการให้อ่าน'}">${esc(hz)}</textarea>
+        <div class="row small"><button type="button" class="btn sm sec" data-act="tsUseDet" data-i="${i}" ${ex.zh.length ? '' : 'disabled'}>คัดลอกข้อความที่ตรวจพบมาแก้ไข</button>${ex.notes && SL_CJK.test(ex.notes) ? `<button type="button" class="btn sm sec" data-act="tsUseNotes" data-i="${i}">ใช้ข้อความจากโน้ตผู้บรรยาย</button>` : ''}</div>
+        <div class="field-row mt"><div><label>พินอิน <span class="muted small">(ที่ตรวจพบในสไลด์ หรือที่ครูกรอก)</span></label><textarea data-apt-in="py" data-f="pinyin" rows="2" maxlength="3000">${esc(py)}</textarea></div>
+          <div><label>คำแปลภาษาไทย <span class="muted small">(ข้อความไทยที่ตรวจพบในสไลด์ หรือที่ครูกรอก)</span></label><textarea data-apt-in="th" data-f="thai" rows="2" maxlength="3000">${esc(th)}</textarea></div></div>
+        ${aptBar('sent')}
+        <div class="row mt"><button type="button" class="btn sm" data-act="tsPlay" data-i="${i}">${ic('play')} ฟังทดสอบ</button><button type="button" class="btn sm sec" data-act="tsStopAll">${ic('stop')} หยุด</button><span class="small muted tsst" role="status" aria-live="polite"></span></div>
+      </div></div></div>`;
+}
+ACTIONS.tsMode = el => {
+  const c = el.closest('.slcard'), i = +c.dataset.i, it = TSL.items[i], t = $('[data-f=hanzi]', c), mode = el.value;
+  if (mode === 'auto') { t.value = it.ex.zh.join('\n'); t.readOnly = true; t.disabled = false; }
+  else if (mode === 'custom') { t.readOnly = false; t.disabled = false; if (!t.value.trim()) t.value = it.ex.zh.join('\n'); t.focus(); }
+  else { t.disabled = true; }
+  TSL.dirty = true;
+};
+ACTIONS.tsUseDet = el => { const c = tsCard(el.dataset.i), t = $('[data-f=hanzi]', c); $('input[value=custom]', c).checked = true; t.readOnly = false; t.disabled = false; t.value = TSL.items[+el.dataset.i].ex.zh.join('\n'); TSL.dirty = true; t.focus(); };
+ACTIONS.tsUseNotes = el => {
+  const c = tsCard(el.dataset.i), it = TSL.items[+el.dataset.i], zh = slClassify(it.ex.notes.split(/\n+/)).zh.join('\n');
+  if (!zh) { toast('โน้ตของสไลด์นี้ไม่มีข้อความภาษาจีน', 'warn'); return; }
+  const t = $('[data-f=hanzi]', c); $('input[value=custom]', c).checked = true; t.readOnly = false; t.disabled = false; t.value = zh; TSL.dirty = true;
+};
+function tsSet(c, msg, cls) { const s = c && $('.tsst', c); if (s) { s.textContent = msg || ''; s.className = 'small tsst ' + (cls || 'muted'); } }
+function tsText(c) { const mode = tsMode(c); return mode === 'off' ? '' : $('[data-f=hanzi]', c).value.trim(); }
+async function tsSpeak(i) {
+  const c = tsCard(i), my = ++TSL.say; if (!c) return { ok: false };
+  $$('.tsst').forEach(s => { s.textContent = ''; });
+  const text = tsText(c);
+  if (!text) { tsSet(c, tsMode(c) === 'off' ? 'สไลด์นี้ตั้งเป็นไม่อ่าน' : 'ไม่มีข้อความภาษาจีนให้อ่าน', 'err'); return { ok: false, reason: 'empty' }; }
+  tsSet(c, 'กำลังเตรียมเสียง...');
+  const r = await SlideTts.speak(text, st => { if (st === 'playing' && my === TSL.say) tsSet(c, 'กำลังอ่าน (ได้ยินเสียงจากลำโพงของเครื่องนี้)', 'ok'); });
+  if (my !== TSL.say) return { ok: false, reason: 'stopped' };
+  tsSet(c, r.ok ? 'อ่านจบแล้ว' : SlideTts.why(r), r.ok ? 'muted' : 'err');
+  return r;
+}
+ACTIONS.tsPlay = el => tsSpeak(+el.dataset.i);
+ACTIONS.tsStopAll = () => { TSL.say++; SlideTts.stop(); $$('.tsst').forEach(s => { s.textContent = ''; }); const m = $('#tsmsg'); if (m) m.textContent = ''; };
+ACTIONS.tsPlayAll = async () => {
+  const my = ++TSL.say, m = $('#tsmsg'); SlideTts.stop(); TSL.say = my;
+  for (let i = 0; i < TSL.items.length; i++) {
+    const c = tsCard(i); if (!c) return;
+    const text = tsText(c); if (!text) continue;
+    c.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (m) m.textContent = `กำลังฟังสไลด์ที่ ${i + 1} / ${TSL.items.length}`;
+    const r = await SlideTts.speak(text, st => { if (st === 'playing' && my === TSL.say) tsSet(c, 'กำลังอ่าน', 'ok'); });
+    if (TSL.say !== my) return;
+    tsSet(c, r.ok ? '' : SlideTts.why(r), 'err');
+    if (!r.ok) { if (m) m.textContent = 'หยุดการฟังทั้งหมด: ' + SlideTts.why(r); return; }
+    await new Promise(res => setTimeout(res, 400)); if (TSL.say !== my) return;
+  }
+  if (m) m.textContent = 'ฟังครบทุกสไลด์แล้ว';
+};
+ACTIONS.tsSave = async el => {
+  if (!TSL.deck || !TSL.f) return;
+  const slides = [];
+  for (let i = 0; i < TSL.items.length; i++) {
+    const c = tsCard(i), it = TSL.items[i], mode = tsMode(c);
+    const hz = $('[data-f=hanzi]', c).value.trim(), py = $('[data-f=pinyin]', c).value.trim(), th = $('[data-f=thai]', c).value.trim();
+    if (mode === 'custom' && !SL_CJK.test(hz)) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(`สไลด์ที่ ${i + 1}: เลือก “กำหนดข้อความเอง” แต่ยังไม่มีข้อความภาษาจีน`, 'warn', 6000); return; }
+    const rec = { no: i + 1, mode, fp: it.ex.fp };
+    if (mode === 'custom') { rec.hanzi = hz; rec.pinyin = py; rec.thai = th; }
+    else { rec.pinyin = py === it.ex.py.join('\n').trim() ? '' : py; rec.thai = th === it.ex.th.join('\n').trim() ? '' : th; }
+    slides.push(rec);
+  }
+  $$('[data-act=tsSave]').forEach(b => { b.disabled = true; });
+  const r = await callA('saveLessonSlides', [{ fileId: TSL.f.fileId, count: TSL.deck.count, slides }], { text: 'กำลังบันทึกข้อมูลสไลด์...' }).catch(() => null);
+  $$('[data-act=tsSave]').forEach(b => { b.disabled = false; });
+  if (r) { TSL.dirty = false; toast(`บันทึกแล้ว (${r.saved} สไลด์มีข้อมูลที่ครูกำหนด)`, 'ok'); render(); }
 };
 
 /* =====================================================================
