@@ -3765,7 +3765,7 @@ const gPromptOf = o => { const k = o.style || G.style, s = gStyleList().find(x =
 function imgSettingsHtml() {
   const im = gImgSt();
   return `<details class="mt" ${im.enabled ? '' : 'open'}><summary class="small"><b>🎨 ภาพประกอบด้วย AI (ฟรี): ${im.enabled ? 'พร้อมใช้งาน' : 'ยังไม่ได้ตั้งค่า'}</b></summary>
-    <div class="notice info small mt"><b>บริการ: Cloudflare Workers AI · โมเดล FLUX.1 [schnell]</b> — แผนฟรีของ Cloudflare ให้ 10,000 Neurons/วัน (ประมาณ 170–260 ภาพ/วัน ขึ้นกับขนาดภาพ รีเซ็ต 07:00 น. เวลาไทย) ระบบจำกัดการสร้างที่ <b>${im.cap || 150} ภาพ/วัน</b> เพื่อไม่ให้เกินโควตาฟรี (ปรับได้ที่ชีต Settings คีย์ <code>IMG_DAILY_CAP</code>) ·
+    <div class="notice info small mt"><b>บริการ: Cloudflare Workers AI · โมเดล FLUX.1 [schnell]</b> — แผนฟรีของ Cloudflare ให้ 10,000 Neurons/วัน (ประมาณ 170–260 ภาพ/วัน ขึ้นกับขนาดภาพ รีเซ็ต 07:00 น. เวลาไทย) ระบบจำกัดการสร้างที่ <b>${im.cap || 100} ภาพ/วัน</b> เพื่อไม่ให้เกินโควตาฟรี (ปรับได้ที่ชีต Settings คีย์ <code>IMG_DAILY_CAP</code>) ·
       บัญชี Workers Free ของ Cloudflare เมื่อใช้ครบโควตาจะหยุดสร้างภาพจนถึงวันถัดไป <b>ไม่คิดเงิน — ห้ามอัปเกรดเป็น Workers Paid หากไม่ต้องการค่าใช้จ่าย</b><br>
       วิธีรับคีย์ฟรี: สมัคร/เข้าสู่ระบบ <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a> → เมนู AI → Workers AI → <b>Use REST API</b> → คัดลอก <b>Account ID</b> → กด <b>Create a Workers AI API Token</b> แล้วนำทั้งสองค่ามาวางด้านล่าง ·
       คีย์เก็บไว้ที่เซิร์ฟเวอร์ (Script Properties) เท่านั้น ไม่ส่งกลับมาแสดงและไม่อยู่ใน index.html<br>
