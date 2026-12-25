@@ -7287,7 +7287,7 @@ ACTIONS.txSave = async el => {
   const e = TX.e, status = el.dataset.st === 'published' ? 'published' : 'draft';
   if (!e.title.trim()) { e.open = true; txDrawEditor(); toast('กรุณากรอกชื่อแบบฝึกหัด', 'warn'); $('#txTitle').focus(); return; }
   if (e.ai && !e.ai.confirmed && status === 'published') {
-    if (!(await confirmBox('ยืนยันก่อนเผยแพร่ข้อสอบที่ AI สร้าง', 'ข้อสอบชุดนี้สร้างด้วย AI ซึ่งอาจผิดพลาดได้ ครูได้ตรวจโจทย์ ตัวเลือก เฉลย และคำอธิบายของทุกข้อแล้วใช่หรือไม่? เมื่อเผยแพร่ นักเรียนจะเห็นทันที', 'ตรวจแล้ว เผยแพร่'))) return;
+    if (!(await confirmBox('ยืนยันก่อนเผยแพร่ข้อสอบที่สร้างอัตโนมัติ', 'ข้อสอบชุดนี้สร้างอัตโนมัติ (AI หรือโหมดฟรี) ซึ่งอาจผิดพลาดได้ ครูได้ตรวจโจทย์ ตัวเลือก เฉลย และคำอธิบายของทุกข้อแล้วใช่หรือไม่? เมื่อเผยแพร่ นักเรียนจะเห็นทันที', 'ตรวจแล้ว เผยแพร่'))) return;
     e.ai.confirmed = true;
   }
   if (e.status === 'published' && status === 'draft' && !(await confirmBox('ยกเลิกการเผยแพร่', 'บันทึกและซ่อนแบบฝึกหัดนี้จากนักเรียน? (คะแนนเดิมยังคงอยู่)', 'ยกเลิกการเผยแพร่'))) return;
@@ -7352,7 +7352,8 @@ VIEWS['t-ex-ai'] = async (el, p, live) => {
   const [list, st] = await Promise.all([TX.d ? Promise.resolve(TX.d) : callA('exTeacherList'), callA('getAiStatus', [], { silent: true, quiet: true }).catch(() => null)]);
   if (!live()) return;
   TX.d = list;
-  AQ.ai = st ? !!st.ai : null;
+  AQ.paid = st ? !!st.ai : null;   // มีคีย์ AI (เสียเงิน) หรือไม่
+  AQ.ai = st ? (!!st.ai || st.quizFree === true) : null;   // @50 สร้างข้อสอบได้เสมอ: ไม่มีคีย์ใช้โหมดฟรี (กฎจากคำศัพท์/ประโยค)
   AQ.ocrOn = st ? st.ocr !== false : true;   // @47 OCR ฟรีผ่าน Google Drive พร้อมใช้เสมอ (ไม่ต้องมีคีย์)
   if (!AQ.cfg.saveLessonId || !list.lessons.some(l => l.lessonId === AQ.cfg.saveLessonId)) AQ.cfg.saveLessonId = (TX.lesson && list.lessons.some(l => l.lessonId === TX.lesson)) ? TX.lesson : (list.lessons[0] ? list.lessons[0].lessonId : '');
   if (again) AQ.step = 2;
@@ -7361,14 +7362,15 @@ VIEWS['t-ex-ai'] = async (el, p, live) => {
 };
 
 function aqSteps() {
-  const names = ['นำเข้าเนื้อหา', 'กำหนดรูปแบบและจำนวน', 'AI วิเคราะห์และสร้าง', 'ตรวจสอบ แก้ไข บันทึก'];
+  const names = ['นำเข้าเนื้อหา', 'กำหนดรูปแบบและจำนวน', AQ.paid === false ? 'สร้างข้อสอบ (โหมดฟรี)' : 'AI วิเคราะห์และสร้าง', 'ตรวจสอบ แก้ไข บันทึก'];
   return `<ol class="aqsteps" aria-label="ขั้นตอน">${names.map((n, i) => `<li class="${AQ.step === i + 1 ? 'on' : AQ.step > i + 1 ? 'done' : ''}" ${AQ.step === i + 1 ? 'aria-current="step"' : ''}><b>${AQ.step > i + 1 ? '✓' : i + 1}</b><span>${n}</span></li>`).join('')}</ol>`;
 }
 function aqNoAi() {
-  if (AQ.ai !== false) return '';
-  return `<div class="notice mt"><b>ยังไม่ได้ตั้งค่า AI (Anthropic API key)</b> — การสร้างข้อสอบอัตโนมัติด้วย AI ต้องใช้คีย์ (มีค่าใช้จ่ายตามการใช้งาน) ระบบจะไม่สร้างข้อสอบปลอมเมื่อไม่มี AI<br>
-    <b>ไม่ต้องเสียค่าใช้จ่าย:</b> ✓ <b>อ่านข้อความจากรูป (OCR)</b> ใช้ได้ฟรีผ่าน Google Drive (ไม่ต้องใช้คีย์) · ✓ สร้างข้อสอบเองในตัวสร้างโจทย์ · ✓ ให้ Claude/ChatGPT แบบแชตฟรีร่างโจทย์ แล้วคัดลอกมาวางในตัวสร้างโจทย์<br>
-    ถ้าไม่ต้องการ AI ไม่ต้องตั้งค่าอะไร · (ถ้าต้องการใช้ AI สร้างข้อสอบ ใส่คีย์ที่ “จัดการบทเรียน” → “AI สร้างคำศัพท์” → “ตัวเลือกเสริม” คีย์เก็บบนเซิร์ฟเวอร์เท่านั้น ค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน)</div>`;
+  if (AQ.paid !== false) return '';
+  return `<div class="notice info mt"><b>โหมดฟรี (ไม่ต้องใช้คีย์ AI ไม่มีค่าใช้จ่าย)</b> — ระบบสร้างข้อสอบจาก<b>คำศัพท์และประโยคในเนื้อหา</b>ด้วยกฎ: ปรนัย (ความหมาย / พินอิน / อักษรจีน) · ถูก/ผิด · เติมคำ · จับคู่ · เรียงประโยค · ฟัง (ข้อความบทพูดจากประโยคที่มีคำแปล)<br>
+    ✓ อ่านข้อความจากรูป (OCR) ฟรีผ่าน Google Drive · ✓ เฉลยมาจากข้อมูลคำศัพท์ของท่านโดยตรง ตัวเลือกลวงมาจากคำอื่นในเนื้อหา · ✓ ข้อสอบเป็นแบบร่าง ครูตรวจก่อนเผยแพร่เสมอ<br>
+    <b>ข้อจำกัด:</b> ไม่ได้ “เข้าใจเรื่องราว” แบบ AI — ไม่ถามจับใจความจากบทความ ข้อเติมคำ/เรียงประโยคอาจมีคำตอบอื่นที่ใช้ได้ ควรเลือกเนื้อหาที่เป็นรายการ “汉字 | pinyin | ความหมาย” (ปุ่มดึงเนื้อหาจากบทเรียนทำให้อัตโนมัติ)<br>
+    <span class="small muted">ถ้าต้องการให้ AI แต่งข้อสอบจากบทความ (มีค่าใช้จ่ายตามการใช้งาน) ใส่คีย์ที่ “จัดการบทเรียน” → “AI สร้างคำศัพท์” → “ตัวเลือกเสริม” คีย์เก็บบนเซิร์ฟเวอร์เท่านั้น ค่าใช้จ่ายคิดกับบัญชี Anthropic ของท่าน — ถ้าไม่ต้องการ ไม่ต้องตั้งค่าอะไร</span></div>`;
 }
 function aqDraw() {
   const el = $('#app'), y = window.scrollY;
@@ -7699,7 +7701,7 @@ function aqStep2() {
     <div class="card mt"><label for="aqSaveLesson">บันทึกข้อสอบไว้ในบทเรียน</label>
       <select id="aqSaveLesson">${L.map(l => `<option value="${esc(l.lessonId)}" ${l.lessonId === c.saveLessonId ? 'selected' : ''}>บทที่ ${l.order}: ${esc(l.titleTh || l.title)}</option>`).join('')}</select>
       <p class="small muted">ข้อสอบที่ได้เป็น<b>แบบร่าง</b>ในตัวสร้างโจทย์เดิม (ชีต ExerciseSets / ExerciseQuestions ผูก LessonID) นักเรียนจะไม่เห็นจนกว่าครูตรวจและกดเผยแพร่เอง</p></div>
-    <div class="row mt between"><button class="btn sec" data-act="aqBack2">← กลับไปแก้เนื้อหา</button><button class="btn lg" data-act="aqStart" ${AQ.ai === false || AQ.busy ? 'disabled' : ''}>✨ เริ่มให้ AI สร้างข้อสอบ</button></div>
+    <div class="row mt between"><button class="btn sec" data-act="aqBack2">← กลับไปแก้เนื้อหา</button><button class="btn lg" data-act="aqStart" ${AQ.ai === false || AQ.busy ? 'disabled' : ''}>✨ ${AQ.paid === false ? 'เริ่มสร้างข้อสอบ (โหมดฟรี)' : 'เริ่มให้ AI สร้างข้อสอบ'}</button></div>
     ${AQ.ai === false ? '<p class="small muted" style="text-align:right">ปุ่มนี้ใช้ไม่ได้จนกว่าจะตั้งค่า AI (ดูคำอธิบายด้านบน)</p>' : ''}`;
 }
 function aqSumInfo() {
@@ -7760,38 +7762,38 @@ ACTIONS.aqStart = async () => {
 /* ---------- ขั้นที่ 3: AI สร้าง (แบ่งเป็นชุดย่อย ตรวจนับ รวม และเติมข้อที่ขาด) ---------- */
 function aqStep3() {
   const p = AQ.prog, pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-  if (AQ.busy) return `<div class="card center aqprog"><h3>🤖 AI กำลังวิเคราะห์เนื้อหาและสร้างข้อสอบ</h3>
+  if (AQ.busy) return `<div class="card center aqprog"><h3>${AQ.paid === false ? '⚙️ กำลังสร้างข้อสอบจากคำศัพท์และประโยคของท่าน (โหมดฟรี)' : '🤖 AI กำลังวิเคราะห์เนื้อหาและสร้างข้อสอบ'}</h3>
       <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <p><b>${esc(p.msg)}</b></p><p class="big">ได้แล้ว <b>${AQ.out.length}</b> / ${AQ.cfg.total} ข้อ</p>
-      <p class="small muted">ระบบให้ AI ตอบเฉพาะจากเนื้อหาของท่าน ตรวจหลักฐานและตรวจคำตอบซ้ำ ข้อที่ไม่ผ่านจะถูกตัดออก — อย่าปิดหน้านี้ (ใช้เวลาราว 10–60 วินาทีต่อชุดย่อย)</p>
+      <p class="small muted">${AQ.paid === false ? 'สร้างจากข้อมูลในเนื้อหาของท่านเท่านั้น ตรวจหลักฐานทุกข้อ ข้อที่ไม่ผ่านจะถูกตัดออก — โหมดฟรีใช้เวลาไม่กี่วินาที' : 'ระบบให้ AI ตอบเฉพาะจากเนื้อหาของท่าน ตรวจหลักฐานและตรวจคำตอบซ้ำ ข้อที่ไม่ผ่านจะถูกตัดออก — อย่าปิดหน้านี้ (ใช้เวลาราว 10–60 วินาทีต่อชุดย่อย)'}</p>
       <button class="btn sec" data-act="aqCancel">ยกเลิก</button></div>`;
   if (AQ.err && !AQ.out.length) return `<div class="card"><div class="notice err"><b>สร้างข้อสอบไม่สำเร็จ</b><br>${esc(AQ.err.message || 'เกิดข้อผิดพลาด')}${AQ.err.code === 'NO_AI' || AQ.err.code === 'AI_KEY' ? '<br>ตรวจการตั้งค่า Anthropic API key (ดูคำอธิบายด้านบน)' : ''}</div>
       <div class="row mt"><button class="btn sec" data-act="aqBack3">← กลับไปแก้การตั้งค่า</button><button class="btn lg" data-act="aqStart" ${AQ.ai === false ? 'disabled' : ''}>ลองสร้างใหม่</button></div></div>`;
   const r = AQ.res || { requested: AQ.cfg.total, got: AQ.out.length }, short = r.requested - r.got;
   const plan = aqPlan(), have = k => AQ.out.filter(q => q.kind === k).length;
-  return `<div class="card"><h3>${short > 0 || AQ.err ? '⚠️' : '✅'} AI สร้างข้อสอบเสร็จแล้ว: ได้ ${r.got} จาก ${r.requested} ข้อ</h3>
+  return `<div class="card"><h3>${short > 0 || AQ.err ? '⚠️' : '✅'} ${r.free ? 'สร้างข้อสอบ (โหมดฟรี) เสร็จแล้ว' : 'AI สร้างข้อสอบเสร็จแล้ว'}: ได้ ${r.got} จาก ${r.requested} ข้อ</h3>
       <div class="ex-nums">${plan.map(x => `<span>${AQ_KIND_ICON[x.kind]} ${aqName(x.kind)} <b>${have(x.kind)}/${x.count}</b></span>`).join('')}</div>
-      ${short > 0 ? `<div class="notice mt"><b>เนื้อหาไม่เพียงพอสำหรับบางส่วน</b> — ได้น้อยกว่าที่ขอ ${short} ข้อ เพราะ AI ไม่สร้างข้อที่ไม่มีหลักฐานในเนื้อหา หรือข้อที่ไม่ผ่านการตรวจ (ระบบไม่แต่งเพิ่มให้ครบ)<br>ทางเลือก: เพิ่มเนื้อหา · ลดจำนวนข้อ/เปลี่ยนประเภท · กด “สร้างเพิ่มเฉพาะที่ขาด” · หรือเพิ่มข้อเองในขั้นตรวจสอบ</div>` : ''}
+      ${short > 0 ? `<div class="notice mt"><b>เนื้อหาไม่เพียงพอสำหรับบางส่วน</b> — ได้น้อยกว่าที่ขอ ${short} ข้อ เพราะ${r.free ? 'เนื้อหามีข้อมูลไม่พอสำหรับประเภทนั้น (ระบบไม่แต่งเพิ่มให้ครบ)' : ' AI ไม่สร้างข้อที่ไม่มีหลักฐานในเนื้อหา หรือข้อที่ไม่ผ่านการตรวจ (ระบบไม่แต่งเพิ่มให้ครบ)'}<br>ทางเลือก: เพิ่มเนื้อหา · ลดจำนวนข้อ/เปลี่ยนประเภท · กด “สร้างเพิ่มเฉพาะที่ขาด” · หรือเพิ่มข้อเองในขั้นตรวจสอบ</div>` : ''}
       ${AQ.err ? `<div class="notice err mt">มีบางชุดย่อยที่สร้างไม่สำเร็จ: ${esc(AQ.err.message)}</div>` : ''}
       ${(r.notes || []).map(n => `<div class="notice info small mt">${esc(n)}</div>`).join('')}
-      <div class="notice info small mt">ทุกข้อมี “หลักฐานจากเนื้อหา” ให้ตรวจในขั้นถัดไป · ข้อปรนัย/ถูกผิด/ฟัง ผ่านการให้ AI ตอบซ้ำโดยไม่เห็นเฉลย${r.verified === false ? ' (<b>รอบนี้ตรวจซ้ำไม่สำเร็จ ตรวจเฉลยเองให้ละเอียด</b>)' : ''} — แต่ AI ยังผิดพลาดได้ ครูต้องตรวจทุกข้อก่อนใช้งาน และระบบจะไม่เผยแพร่ให้เอง</div>
+      <div class="notice info small mt">${r.free ? 'ทุกข้อมี “หลักฐานจากเนื้อหา” ให้ตรวจในขั้นถัดไป · เฉลยมาจากข้อมูลคำศัพท์/ประโยคของท่านโดยตรง ไม่ได้ใช้ AI — แต่ข้อเติมคำและเรียงประโยคอาจมีคำตอบอื่นที่ใช้ได้ และข้อมูลต้นทางที่ผิดจะทำให้เฉลยผิดตาม ครูต้องตรวจทุกข้อก่อนใช้งาน และระบบจะไม่เผยแพร่ให้เอง' : `ทุกข้อมี “หลักฐานจากเนื้อหา” ให้ตรวจในขั้นถัดไป · ข้อปรนัย/ถูกผิด/ฟัง ผ่านการให้ AI ตอบซ้ำโดยไม่เห็นเฉลย${r.verified === false ? ' (<b>รอบนี้ตรวจซ้ำไม่สำเร็จ ตรวจเฉลยเองให้ละเอียด</b>)' : ''} — แต่ AI ยังผิดพลาดได้ ครูต้องตรวจทุกข้อก่อนใช้งาน และระบบจะไม่เผยแพร่ให้เอง`}</div>
       <div class="row mt"><button class="btn sec" data-act="aqBack3">← ปรับการตั้งค่า</button>
         ${short > 0 && AQ.ai !== false ? '<button class="btn sec" data-act="aqStart" data-more="1">สร้างเพิ่มเฉพาะที่ขาด</button>' : ''}
         <div class="grow"></div><button class="btn lg" data-act="aqReview" ${AQ.out.length ? '' : 'disabled'}>ตรวจสอบและแก้ไขข้อสอบ (ขั้นที่ 4) →</button></div></div>`;
 }
 ACTIONS.aqBack3 = () => { if (AQ.busy) return; AQ.step = 2; aqDraw(); window.scrollTo(0, 0); };
 ACTIONS.aqCancel = () => { AQ.cancel = true; $('[data-act=aqCancel]') && ($('[data-act=aqCancel]').disabled = true); };
-function aqLocalKey(q) { return q.kind + '|' + aqNorm(q.kind === 'order' ? q.sentence : q.kind === 'match' ? (q.options[0] || {}).l + '/' + (q.options[1] || {}).l : q.text); }
+function aqLocalKey(q) { return q.kind + '|' + aqNorm(q.kind === 'order' ? q.sentence : q.kind === 'match' ? (q.options[0] || {}).l + '/' + (q.options[1] || {}).l : q.text) + (q.kind === 'listen' ? '|' + aqNorm(q.script) : ''); }
 async function aqCall(text, plan, avoid, extra) {
   const c = AQ.cfg;
   return callA('aiQuizGenerate', [Object.assign({ text, plan, difficulty: c.difficulty, hsk: c.hsk, hskCustom: c.hskCustom, lang: c.lang, points: aqPoints(), avoid, verify: true }, extra || {})], { silent: true, quiet: true });
 }
-const aqAvoid = qs => qs.map(q => q.kind === 'order' ? q.sentence : q.text).filter(Boolean).slice(-60);
+const aqAvoid = qs => qs.map(q => q.kind === 'order' ? q.sentence : q.kind === 'listen' ? (q.script || q.text) : q.text).filter(Boolean).slice(-60);
 async function aqRun() {
   if (AQ.busy) return;
   AQ.busy = true; AQ.cancel = false; AQ.err = null; AQ.step = 3;
   AQ.prog = { done: 0, total: 0, msg: 'กำลังเตรียมเนื้อหา...' };
-  const notes = new Set(), drop = {}; let verified = true, sawErr = null;
+  const notes = new Set(), drop = {}; let verified = true, sawErr = null, freeMode = false;
   aqDraw();
   const stillHere = () => S.view === 't-ex-ai' && !AQ.cancel;
   try {
@@ -7827,6 +7829,7 @@ async function aqRun() {
         Object.keys(r.dropped || {}).forEach(k => { drop[k] = (drop[k] || 0) + r.dropped[k]; });
         (r.notes || []).forEach(n => { if (!/^ระบบตัดข้อ/.test(n)) notes.add(n); });
         if (r.verified === false) verified = false;
+        if (r.mode === 'free') freeMode = true;
         AQ.prog.done++;
       }
       if (!gained || failed === calls.length) break;
@@ -7839,7 +7842,7 @@ async function aqRun() {
   if (!AQ.err && sawErr && !AQ.out.length) AQ.err = sawErr; else if (sawErr && AQ.out.length < AQ.cfg.total) AQ.err = sawErr;
   const labels = { evidence: 'ไม่มีหลักฐานตรงตัวในเนื้อหา', invalid: 'โครงสร้างไม่ถูกต้อง', duplicate: 'ซ้ำกัน', ungrounded: 'มีข้อมูลนอกเนื้อหา', verify: 'AI ตรวจซ้ำแล้วคำตอบไม่ตรง/กำกวม' };
   const dn = Object.keys(drop).map(k => `${labels[k] || k} ${drop[k]} ข้อ`);
-  AQ.res = { requested: AQ.cfg.total, got: AQ.out.length, verified, notes: (dn.length ? [`ระบบตัดข้อที่ไม่ผ่านการตรวจออกระหว่างสร้าง: ${dn.join(', ')}`] : []).concat(Array.from(notes)) };
+  AQ.res = { requested: AQ.cfg.total, got: AQ.out.length, verified, free: freeMode, notes: (dn.length ? [`ระบบตัดข้อที่ไม่ผ่านการตรวจออกระหว่างสร้าง: ${dn.join(', ')}`] : []).concat(Array.from(notes)) };
   aqDraw(); window.scrollTo(0, 0);
 }
 /* กด "สร้างเพิ่มเฉพาะที่ขาด" ใช้ aqStart เดิมแต่คงข้อที่ได้แล้ว */
@@ -7855,7 +7858,7 @@ ACTIONS.aqReview = () => {
   const c = AQ.cfg, l = TX.d.lessons.find(x => x.lessonId === c.saveLessonId), now = new Date(), hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   const qs = JSON.parse(JSON.stringify(AQ.out)), allMcq = qs.every(q => q.kind === 'mcq');
   TX.sel = 0;
-  TX.e = { setId: '', lessonId: c.saveLessonId, type: qs[0].kind, title: `ข้อสอบ AI – ${l ? (l.titleTh || l.title) : ''} (${hh})`.slice(0, 150), description: '', instructions: '', attemptLimit: 0, hsk: /^[1-4]$/.test(c.hsk) ? c.hsk : '', questionCount: 0,
+  TX.e = { setId: '', lessonId: c.saveLessonId, type: qs[0].kind, title: `${AQ.paid === false ? 'ข้อสอบอัตโนมัติ' : 'ข้อสอบ AI'} – ${l ? (l.titleTh || l.title) : ''} (${hh})`.slice(0, 150), description: '', instructions: '', attemptLimit: 0, hsk: /^[1-4]$/.test(c.hsk) ? c.hsk : '', questionCount: 0,
     maxScore: c.scoreMode === 'total' ? c.totalScore : 0, timeLimitMin: 0, instant: allMcq, status: 'draft', config: txConfig(), questions: qs, requestId: txNewRequestId(), open: true,
     ai: { confirmed: false, n: qs.length, at: Date.now() } };
   go('t-ex-edit', { keep: true });
@@ -7865,10 +7868,10 @@ ACTIONS.aqReview = () => {
 function aqBar(e) {
   if (!e.ai) return '';
   const hasListen = e.questions.some(q => q.kind === 'listen'), canAi = !!AQ.text && AQ.ai !== false;
-  return `<div class="card mt aqbar"><ol class="aqsteps"><li class="done"><b>✓</b><span>นำเข้า</span></li><li class="done"><b>✓</b><span>ตั้งค่า</span></li><li class="done"><b>✓</b><span>AI สร้าง</span></li><li class="on"><b>4</b><span>ตรวจสอบ แก้ไข บันทึก</span></li></ol>
-    <div class="notice small">🤖 <b>ข้อสอบชุดนี้สร้างด้วย AI${e.setId ? ' (บันทึกเป็นแบบร่างแล้ว)' : ' และยังไม่ได้บันทึก'}</b> — ตรวจทุกข้อ (โจทย์ ตัวเลือก เฉลย คำอธิบาย คะแนน) ให้ตรงเนื้อหา แก้ได้ทุกช่อง ลาก ⠿ เพื่อจัดลำดับ แล้วกด “ทดลองทำแบบนักเรียน” ก่อนเผยแพร่ · ระบบไม่เผยแพร่ให้เอง
-      ${hasListen ? '<br>🎧 ข้อฟัง: ใช้ “บทพูด” ในคำอธิบายเฉลยของข้อนั้นไปอัดเสียง แล้วแนบไฟล์เสียง (AI ไม่ได้สร้างเสียง) — เผยแพร่ไม่ได้จนกว่าจะแนบ' : ''}</div>
-    <div class="row mt"><button class="btn sec" data-act="aqAgain">↻ Generate Again (ตั้งค่าใหม่)</button><button class="btn sec" data-act="aqMore" ${canAi ? '' : 'disabled'} title="${canAi ? '' : 'ต้องมีเนื้อหาต้นฉบับและ AI พร้อมใช้'}">＋ ให้ AI สร้างข้อเพิ่ม</button>
+  return `<div class="card mt aqbar"><ol class="aqsteps"><li class="done"><b>✓</b><span>นำเข้า</span></li><li class="done"><b>✓</b><span>ตั้งค่า</span></li><li class="done"><b>✓</b><span>${AQ.paid === false ? 'สร้างข้อสอบ' : 'AI สร้าง'}</span></li><li class="on"><b>4</b><span>ตรวจสอบ แก้ไข บันทึก</span></li></ol>
+    <div class="notice small">🤖 <b>ข้อสอบชุดนี้${AQ.paid === false ? 'สร้างอัตโนมัติ (โหมดฟรี ไม่ใช้ AI)' : 'สร้างด้วย AI'}${e.setId ? ' (บันทึกเป็นแบบร่างแล้ว)' : ' และยังไม่ได้บันทึก'}</b> — ตรวจทุกข้อ (โจทย์ ตัวเลือก เฉลย คำอธิบาย คะแนน) ให้ตรงเนื้อหา แก้ได้ทุกช่อง ลาก ⠿ เพื่อจัดลำดับ แล้วกด “ทดลองทำแบบนักเรียน” ก่อนเผยแพร่ · ระบบไม่เผยแพร่ให้เอง
+      ${hasListen ? '<br>🎧 ข้อฟัง: ใช้ “บทพูด” ในคำอธิบายเฉลยของข้อนั้นไปอัดเสียง แล้วแนบไฟล์เสียง (ระบบไม่ได้สร้างเสียง) — เผยแพร่ไม่ได้จนกว่าจะแนบ' : ''}</div>
+    <div class="row mt"><button class="btn sec" data-act="aqAgain">↻ Generate Again (ตั้งค่าใหม่)</button><button class="btn sec" data-act="aqMore" ${canAi ? '' : 'disabled'} title="${canAi ? '' : 'ต้องมีเนื้อหาต้นฉบับ'}">＋ ${AQ.paid === false ? 'สร้างข้อเพิ่ม' : 'ให้ AI สร้างข้อเพิ่ม'}</button>
       <span class="small muted">“Add Question” เพิ่มข้อเองได้จากปุ่มประเภทด้านล่าง · “Save Draft” = บันทึกแบบร่าง</span></div></div>`;
 }
 function aqQNote(q, i) {
@@ -7876,7 +7879,7 @@ function aqQNote(q, i) {
   const canAi = !!AQ.text && AQ.ai !== false;
   return `<div class="aqnote">${q.evidence ? `<div class="small"><b>🔎 หลักฐานจากเนื้อหา:</b> <span class="hanzi">${esc(q.evidence)}</span></div>` : ''}
     ${q.script ? `<div class="small"><b>🎧 บทพูดสำหรับอัดเสียง:</b> <span class="hanzi">${esc(q.script)}</span></div>` : ''}
-    <div class="row mt"><button type="button" class="btn sm sec" data-act="aqRegen" data-i="${i}" ${canAi ? '' : 'disabled'}>↻ ให้ AI สร้างข้อนี้ใหม่</button><span class="small muted">เฉพาะข้อ ${i + 1} (ข้ออื่นไม่เปลี่ยน)</span></div></div>`;
+    <div class="row mt"><button type="button" class="btn sm sec" data-act="aqRegen" data-i="${i}" ${canAi ? '' : 'disabled'}>↻ ${AQ.paid === false ? 'สร้างข้อนี้ใหม่' : 'ให้ AI สร้างข้อนี้ใหม่'}</button><span class="small muted">เฉพาะข้อ ${i + 1} (ข้ออื่นไม่เปลี่ยน)</span></div></div>`;
 }
 ACTIONS.aqAgain = async () => {
   if (!(await confirmBox('สร้างข้อสอบใหม่ทั้งชุด', 'กลับไปตั้งค่าและให้ AI สร้างใหม่ — ข้อสอบที่แก้ไขในหน้านี้ที่ยังไม่ได้บันทึกจะหายไป (ที่บันทึกไว้แล้วไม่ถูกลบ) ต้องการดำเนินการหรือไม่?', 'สร้างใหม่'))) return;
@@ -7887,7 +7890,7 @@ ACTIONS.aqMore = () => {
   txSync();
   const room = Math.min(AQ_LIM.perCall, AQ_LIM.maxQ - TX.e.questions.length);
   if (room < 1) { toast(`หนึ่งชุดมีได้สูงสุด ${AQ_LIM.maxQ} ข้อ`, 'warn'); return; }
-  openModal(`<h3>ให้ AI สร้างข้อเพิ่ม</h3><p class="small muted">สร้างจากเนื้อหาเดิม ไม่ซ้ำกับข้อที่มีอยู่ (เพิ่มต่อท้ายชุด สูงสุด ${room} ข้อต่อครั้ง)</p>
+  openModal(`<h3>สร้างข้อเพิ่ม</h3><p class="small muted">สร้างจากเนื้อหาเดิม ไม่ซ้ำกับข้อที่มีอยู่ (เพิ่มต่อท้ายชุด สูงสุด ${room} ข้อต่อครั้ง)</p>
     <label for="aqMoreKind">ประเภท</label><select id="aqMoreKind">${AQ_KIND_ORDER.map(k => `<option value="${k}">${AQ_KIND_ICON[k]} ${AQ_KIND_TH[k]}</option>`).join('')}</select>
     <label for="aqMoreN">จำนวนข้อ</label><input id="aqMoreN" type="number" min="1" max="${room}" value="${Math.min(3, room)}">
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="aqMoreNo">ยกเลิก</button><button class="btn" data-act="aqMoreGo">สร้าง</button></div>`, true);
@@ -7913,7 +7916,7 @@ ACTIONS.aqRegen = async el => {
   if (AQ.busy) return;
   txSync();
   const i = +el.dataset.i, old = TX.e.questions[i]; if (!old) return;
-  if (!(await confirmBox('ให้ AI สร้างข้อนี้ใหม่', `แทนที่ข้อ ${i + 1} ด้วยข้อใหม่ประเภทเดียวกันจากเนื้อหาเดิม (ข้อที่แก้ไว้ในข้อนี้จะถูกแทนที่ ข้ออื่นไม่เปลี่ยน)`, 'สร้างใหม่'))) return;
+  if (!(await confirmBox('สร้างข้อนี้ใหม่', `แทนที่ข้อ ${i + 1} ด้วยข้อใหม่ประเภทเดียวกันจากเนื้อหาเดิม (ข้อที่แก้ไว้ในข้อนี้จะถูกแทนที่ ข้ออื่นไม่เปลี่ยน)`, 'สร้างใหม่'))) return;
   AQ.busy = true; loading(true, 'AI กำลังสร้างข้อนี้ใหม่...');
   try {
     const chunks = aqChunks(aqSource(), AQ_LIM.chunk), ev = aqNorm(old.evidence), ci = ev ? chunks.findIndex(c => aqNorm(c).includes(ev)) : -1;
@@ -7923,7 +7926,7 @@ ACTIONS.aqRegen = async el => {
       const r = await aqCall(chunks[ci >= 0 && t === 0 ? ci : Math.floor(Math.random() * chunks.length)], [{ kind: old.kind, count: 1 }], aqAvoid(others.concat(t ? [] : [old])));
       got = (r.questions || []).find(q => !others.some(o => aqLocalKey(o) === aqLocalKey(q))) || null;
     }
-    if (!got) { toast('AI สร้างข้อใหม่ที่ผ่านการตรวจไม่ได้ ข้อเดิมยังอยู่ ลองอีกครั้งหรือแก้เอง', 'warn', 7000); return; }
+    if (!got) { toast('สร้างข้อใหม่ที่ผ่านการตรวจไม่ได้ ข้อเดิมยังอยู่ ลองอีกครั้งหรือแก้เอง', 'warn', 7000); return; }
     got.id = old.id; got.points = old.points;
     TX.e.questions[i] = got;
     toast(`สร้างข้อ ${i + 1} ใหม่แล้ว ตรวจก่อนบันทึก`, 'ok');
