@@ -455,6 +455,19 @@ button.chip.filt.on{background:var(--g);color:#fff;border-color:var(--g)}
 @media (max-width:480px){.linkgrid{grid-template-columns:1fr}.linkcard{gap:10px;padding:12px}.linkico{width:42px;height:42px}}
 
 /* ---------- AI สร้างชุดคำศัพท์ ---------- */
+/* @52 ผู้ช่วยสร้างพินอิน/คำแปลอัตโนมัติ (ฝั่งครู) */
+.aptbar,.aptbox{margin-top:8px;border:1px dashed #c9b6ee;background:#faf7ff;border-radius:12px;padding:8px 12px}
+.aptbulk>summary{cursor:pointer;padding:6px 0}
+.aptctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.aptst{min-height:1.2em}.aptst.ok{color:#067647}.aptst.err{color:var(--bad)}
+.aptdraft{margin-top:8px}
+.aptcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.apthz{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:40px;word-break:break-all}
+.aptn{margin:3px 0}.aptn.warn{color:var(--warn)}
+.aptrow,.aptrw{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
+.aptrw.bad{background:var(--warn-bg);border-color:#e8c97a}
+.aptw{color:var(--warn);min-height:1.1em}
+@media (max-width:720px){.aptcols{grid-template-columns:1fr}.aptrw{grid-template-columns:auto 1fr}.aptrw>button{grid-column:2}}
 .gchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500}
 .gchk input[type=checkbox],.gchk input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--g)}
 .gtools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
@@ -2607,22 +2620,22 @@ VIEWS['t-lesson-edit'] = async (el, p, live) => {
 };
 function drawEditor() {
   const L = E.lesson, el = $('#app');
-  const vrow = (v, i) => `<div class="editor-row" data-kind="v" data-i="${i}"><div class="row between"><b>คำศัพท์ที่ ${i + 1}</b><span class="row">
+  const vrow = (v, i) => `<div class="editor-row" data-kind="v" data-i="${i}" data-aptroot><div class="row between"><b>คำศัพท์ที่ ${i + 1}</b><span class="row">
       <button class="btn sm sec" data-act="eMove" data-k="v" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="eMove" data-k="v" data-i="${i}" data-d="1" ${i === E.vocab.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
       <button class="btn sm danger" data-act="eDel" data-k="v" data-i="${i}" aria-label="ลบ">${ic('trash')}</button></span></div>
-    <div class="field-row"><div><label>汉字</label><input data-f="hanzi" value="${esc(v.hanzi)}" maxlength="20" class="hanzi"></div>
-      <div><label>Pinyin (มีวรรณยุกต์)</label><input data-f="pinyin" data-live="py" value="${esc(v.pinyin)}" maxlength="60"><div class="small pyprev"></div></div>
-      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" value="${esc(v.meaning)}" maxlength="120"></div>
+    <div class="field-row"><div><label>汉字</label><input data-f="hanzi" data-apt-in="src" value="${esc(v.hanzi)}" maxlength="20" class="hanzi"></div>
+      <div><label>Pinyin (มีวรรณยุกต์)</label><input data-f="pinyin" data-apt-in="py" data-live="py" value="${esc(v.pinyin)}" maxlength="60"><div class="small pyprev"></div></div>
+      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" data-apt-in="th" value="${esc(v.meaning)}" maxlength="120"></div>
       <div><label>รูปภาพ (อีโมจิ หรืออัปโหลด)</label><div class="row"><input data-f="image" value="${esc(v.image && v.image.startsWith('media:') ? '' : v.image)}" maxlength="12" placeholder="เช่น ☂️" style="width:90px">
         <button class="btn sm sec" data-act="eUpload" data-k="v" data-i="${i}" data-kind="image">${ic('plus')} รูป</button>${v.image && v.image.startsWith('media:') ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="eClear" data-k="v" data-i="${i}" data-f="image">ลบ</a></span>` : ''}</div></div>
-      <div><label>ไฟล์เสียงเจ้าของภาษา</label><div class="row"><button class="btn sm sec" data-act="eUpload" data-k="v" data-i="${i}" data-kind="audio">${ic('plus')} เสียง</button>${v.audioId ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="eClear" data-k="v" data-i="${i}" data-f="audioId">ลบ</a></span>` : '<span class="muted small">ไม่มี = ใช้เสียง zh-CN สังเคราะห์</span>'}</div></div></div></div>`;
-  const srow = (s, i) => `<div class="editor-row" data-kind="s" data-i="${i}"><div class="row between"><b>ประโยคที่ ${i + 1}</b><span class="row">
+      <div><label>ไฟล์เสียงเจ้าของภาษา</label><div class="row"><button class="btn sm sec" data-act="eUpload" data-k="v" data-i="${i}" data-kind="audio">${ic('plus')} เสียง</button>${v.audioId ? `<span class="chip">อัปโหลดแล้ว <a href="#" data-act="eClear" data-k="v" data-i="${i}" data-f="audioId">ลบ</a></span>` : '<span class="muted small">ไม่มี = ใช้เสียง zh-CN สังเคราะห์</span>'}</div></div></div>${aptBar('word')}</div>`;
+  const srow = (s, i) => `<div class="editor-row" data-kind="s" data-i="${i}" data-aptroot><div class="row between"><b>ประโยคที่ ${i + 1}</b><span class="row">
       <button class="btn sm sec" data-act="eMove" data-k="s" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="เลื่อนขึ้น">▲</button><button class="btn sm sec" data-act="eMove" data-k="s" data-i="${i}" data-d="1" ${i === E.sents.length - 1 ? 'disabled' : ''} aria-label="เลื่อนลง">▼</button>
       <button class="btn sm danger" data-act="eDel" data-k="s" data-i="${i}" aria-label="ลบ">${ic('trash')}</button></span></div>
-    <div class="field-row"><div><label>ประโยคภาษาจีน</label><input data-f="hanzi" value="${esc(s.hanzi)}" maxlength="80" class="hanzi"></div>
-      <div><label>Pinyin</label><input data-f="pinyin" data-live="py" value="${esc(s.pinyin)}" maxlength="200"><div class="small pyprev"></div></div>
-      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" value="${esc(s.meaning)}" maxlength="200"></div>
-      <div><label>คะแนนเต็มข้อนี้</label><input data-f="maxScore" type="number" min="1" max="100" value="${esc(s.maxScore || 10)}"></div></div></div>`;
+    <div class="field-row"><div><label>ประโยคภาษาจีน</label><input data-f="hanzi" data-apt-in="src" value="${esc(s.hanzi)}" maxlength="80" class="hanzi"></div>
+      <div><label>Pinyin</label><input data-f="pinyin" data-apt-in="py" data-live="py" value="${esc(s.pinyin)}" maxlength="200"><div class="small pyprev"></div></div>
+      <div><label>ความหมายภาษาไทย</label><input data-f="meaning" data-apt-in="th" value="${esc(s.meaning)}" maxlength="200"></div>
+      <div><label>คะแนนเต็มข้อนี้</label><input data-f="maxScore" type="number" min="1" max="100" value="${esc(s.maxScore || 10)}"></div></div>${aptBar('sent')}</div>`;
   el.innerHTML = `<div class="row"><button class="btn sec sm" data-act="back">${ic('left')} กลับ</button></div>
     <div class="section-title"><h2>${E.id ? 'แก้ไขบทเรียน' : 'เพิ่มบทเรียนใหม่'}</h2></div>
     <div class="card"><div class="field-row">
@@ -2637,6 +2650,7 @@ function drawEditor() {
     <div class="section-title"><h3>คำศัพท์ (${E.vocab.length})</h3><div class="grow"></div><button class="btn sm" data-act="eAdd" data-k="v">${ic('plus')} เพิ่มคำศัพท์</button></div>
     <div id="eVocab">${E.vocab.map(vrow).join('')}</div>
     <div class="section-title"><h3>ประโยคตัวอย่าง / แบบฝึกหัดอ่านประโยค (${E.sents.length})</h3><div class="grow"></div><button class="btn sm" data-act="eAdd" data-k="s">${ic('plus')} เพิ่มประโยค</button></div>
+    ${aptBulkHtml('lesson')}
     <div id="eSents">${E.sents.map(srow).join('') || '<p class="muted small">ยังไม่มีประโยค</p>'}</div>
     <div class="notice info small mt">แบบฝึกหัดที่ 1 ใช้คำศัพท์ทั้งหมด · แบบฝึกหัดที่ 2 ใช้ประโยคทั้งหมด · แบบฝึกหัดที่ 3 สุ่มจากทั้งสองส่วน (จำนวนข้อตั้งได้ในชีต Settings) · พินอินต้องมีจำนวนพยางค์เท่ากับจำนวนตัวอักษรจีน เพื่อให้ระบบตรวจวรรณยุกต์ได้</div>
     <div class="row mt" style="justify-content:flex-end"><button class="btn sec" data-act="back">ยกเลิก</button><button class="btn lg" data-act="eSave">${ic('check')} บันทึกบทเรียน</button></div>`;
@@ -3678,6 +3692,466 @@ async function gFillPinyin(items) {
     it.sel = !gNeeds(it);
   });
 }
+
+/* ========================= @52 APT: ผู้ช่วยสร้างพินอินและคำแปลไทยอัตโนมัติ (ฝั่งครู) =========================
+   ช่วย "ร่าง" เท่านั้น: ผลอยู่ในช่องฉบับร่างแยกจากข้อมูลจริง ไม่บันทึกเอง ไม่ทับค่าเดิมเอง — ครูตรวจ/แก้ แล้วกด "ใช้ข้อมูลนี้ในฟอร์ม"
+   และกดบันทึกที่ฟอร์มเดิมเอง · พินอิน = pinyin-pro ในเบราว์เซอร์ (ฟรี) · คำแปล = Google Translate ในตัว Apps Script (ฟรี)
+   หรือ AI (เฉพาะเมื่อมีคีย์อยู่แล้ว และครูติ๊กเลือกเองทุกครั้ง) */
+/*APT-PURE-BEGIN*/
+const APT_ZH = /[\u3400-\u9fff]/;
+const aptHan = s => String(s || '').replace(/[^\u3400-\u9fff]/g, '');
+const APT_PUNCT = { '，': ',', '。': '.', '！': '!', '？': '?', '；': ';', '：': ':', '、': ',', '“': '"', '”': '"', '‘': "'", '’': "'", '（': '(', '）': ')', '《': '', '》': '', '【': '[', '】': ']', '～': '~', '「': '"', '」': '"' };
+const APT_RISKY = '得着觉行长重还为数教乐发调少间假将处空传便省量相种朝只背差倒';   // อ่านได้หลายเสียงและตัดสินจากบริบท: ให้ครูตรวจทุกครั้งที่พบ
+const APT_COMMON = '了的地都好中会没给';                                              // เสียงปกติพบบ่อยมาก: เตือนเฉพาะเมื่อระบบเลือกเสียงที่ไม่ใช่เสียงหลัก
+const APT_T3 = /[ǎěǐǒǔǚ]/;
+const aptCount = py => (String(py || '').normalize('NFC').match(PY_RE) || []).length;
+/* จัดกลุ่มพยางค์เป็น "คำ" ตามหลักเว้นวรรคพินอิน (ประมาณการ): Intl.Segmenter ให้ท่อนคำที่ยาวเกิน (เช่น 我想去 / 很好 / 一起去)
+   จึงแยกคำหน้าที่ (สรรพนาม/กริยาช่วย/ลักษณะนาม/คำลงท้าย) ออกจากกัน และคงคำที่ต้องเขียนติดกันไว้ตามรายการ APT_EXC */
+const APT_SINGLE = '我你他她它很不也都就还没把被和对给让从到为比跟向往想要会能有在是这那哪';
+const APT_TRAIL = '的了吗吧呢啊';
+const APT_MEAS = '个本只条张件位岁块元天年月号分杯次口';
+const APT_EXC = new Set(('我们 你们 他们 她们 它们 咱们 为什么 为了 没有 还是 不过 不错 不但 不管 不然 不用 不同 不仅 对不起 对面 对话 对于 能够 会议 会话 想法 想象 要求 要是 到处 到底 比较 比赛 比如 从来 从小 从前 就是 也许 有些 有时 有点 有名 有用 有趣 一起 一些 一点 一下 一边 一直 一定 一样 一般 一共 一会儿 起来 出来 下来 上来 回来 过来 回去 过去 下去 上去 进去 出去 进来 这里 这儿 这样 这些 这么 这个 那里 那儿 那样 那些 那么 那个 哪里 哪儿 哪个 哪些').split(' '));
+function aptGroup(s) {
+  const a = [...s];
+  if (a.length < 2 || APT_EXC.has(s)) return [s];
+  const out = []; let i = 0;
+  while (i < a.length) {
+    let took = 0;
+    for (let n = Math.min(4, a.length - i); n >= 2; n--) if (APT_EXC.has(a.slice(i, i + n).join(''))) { took = n; break; }
+    if (took) { out.push(a.slice(i, i + took).join('')); i += took; continue; }
+    if (APT_SINGLE.includes(a[i]) || ('一二三四五六七八九十两几半'.includes(a[i]) && a[i + 1] && APT_MEAS.includes(a[i + 1]))) { out.push(a[i]); i++; continue; }
+    let j = i + 1; while (j < a.length && !APT_TRAIL.includes(a[j])) j++;
+    const run = a.slice(i, j);
+    if (run.length >= 3 && '去来'.includes(run[run.length - 1])) { out.push(run.slice(0, -1).join('')); out.push(run[run.length - 1]); } else out.push(run.join(''));
+    i = j;
+  }
+  return out;
+}
+/** พินอินรายตัวอักษร (อ่านตามบริบทของทั้งประโยคด้วย pinyin-pro) */
+function aptItems(src, lib) {
+  const chars = [...src];
+  let items = null;
+  try { items = lib.pinyin(src, { type: 'all' }); } catch (e) { items = null; }
+  if (!Array.isArray(items) || items.length !== chars.length) {
+    items = chars.map(c => APT_ZH.test(c) ? { isZh: true, result: String((lib.pinyin(c, { type: 'array' }) || [])[0] || '') } : { isZh: false, result: c });
+    items.fallback = true;
+  }
+  return { chars, items };
+}
+/**
+ * สร้างพินอินตามหลัก Hanyu Pinyin (มีเครื่องหมายวรรณยุกต์) mode 'word' = คำศัพท์ (แยกพยางค์ด้วยช่องว่าง เหมือนข้อมูลคำศัพท์เดิม เช่น yǔ sǎn)
+ * mode 'sent' = ประโยค (จัดกลุ่มเป็นคำด้วย Intl.Segmenter เช่น Jīntiān de tiānqì hěn hǎo, wǒmen ... ตัวแรกของประโยคเป็นตัวพิมพ์ใหญ่)
+ * 不/一 เปลี่ยนเสียงตามบริบทโดย pinyin-pro (bú shì, yí gè, yì qǐ, yī=ตัวเลข) · เสียงสามต่อเนื่อง "เขียนตามเดิม" ตามหลักตำรา (nǐ hǎo) และแจ้งเตือนให้ครูทราบ
+ * -> { pinyin, notes:[{lv,text}], syllables, han }
+ */
+function aptFormat(text, lib, mode, style) {
+  const src = String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const { chars, items } = aptItems(src, lib);
+  const syl = chars.map((c, i) => items[i].isZh ? String(items[i].result || items[i].pinyin || '') : '');
+  const notes = [];
+  if (items.fallback) notes.push({ lv: 'info', text: 'ใช้โหมดสำรองของไลบรารี (อ่านทีละตัวอักษร ไม่ดูบริบท) — โปรดตรวจเสียงที่อ่านได้หลายแบบ' });
+  let out = '';
+  if (mode === 'word') out = syl.filter(Boolean).join(' ');
+  else {
+    let groups = null;
+    try {
+      if (style !== 'syl' && typeof Intl !== 'undefined' && Intl.Segmenter) {
+        groups = [];
+        [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(src)].forEach(x => {
+          const sg = x.segment;
+          if ([...sg].every(c => APT_ZH.test(c))) aptGroup(sg).forEach(w => groups.push([...w].length)); else [...sg].forEach(() => groups.push(1));
+        });
+      }
+    } catch (e) { groups = null; }
+    const segOf = []; if (groups) groups.forEach((n, g) => { for (let k = 0; k < n; k++) segOf.push(g); }); else chars.forEach((c, i) => segOf.push(i));
+    const toks = []; let run = null, lat = '', quote = false;
+    const flushRun = () => { if (run) { toks.push({ k: 'w', s: run.s.join('') }); run = null; } };
+    const flushLat = () => { if (lat) { toks.push({ k: 'w', s: lat }); lat = ''; } };
+    chars.forEach((c, i) => {
+      if (syl[i]) {
+        flushLat();
+        const s = syl[i], piece = (run && run.s.length && c !== '儿' && /^[aoeāáǎàōóǒòēéěè]/i.test(s) ? "'" : '') + s;
+        if (run && run.seg === segOf[i]) run.s.push(piece); else { flushRun(); run = { seg: segOf[i], s: [s] }; }
+      } else if (/\s/.test(c)) { flushRun(); flushLat(); }
+      else if (/[A-Za-z0-9]/.test(c)) { flushRun(); lat += c; }
+      else {
+        flushRun(); flushLat();
+        const m = Object.prototype.hasOwnProperty.call(APT_PUNCT, c) ? APT_PUNCT[c] : c;
+        if (!m) return;
+        if (m === '(' || m === '[') toks.push({ k: 'open', s: m });
+        else if (m === '"') { toks.push({ k: quote ? 'close' : 'open', s: m }); quote = !quote; }
+        else if (m === '—' || m === '~') toks.push({ k: 'w', s: m });
+        else toks.push({ k: 'close', s: m });
+      }
+    });
+    flushRun(); flushLat();
+    let space = false;
+    toks.forEach(t => {
+      if (t.k === 'w') { out += (space && out ? ' ' : '') + t.s; space = true; }
+      else if (t.k === 'open') { out += (space && out ? ' ' : '') + t.s; space = false; }
+      else { out += t.s; space = true; }
+    });
+    out = out.replace(/(^|[.!?…]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  }
+  // บันทึกช่วยครู: เปลี่ยนเสียง 不/一
+  const sandhi = [];
+  chars.forEach((c, i) => {
+    if (!syl[i]) return;
+    if ((c === '不' && syl[i] !== 'bù') || (c === '一' && syl[i] !== 'yī')) sandhi.push(c + (syl[i + 1] ? chars[i + 1] : '') + ' → ' + syl[i] + (syl[i + 1] ? ' ' + syl[i + 1] : ''));
+  });
+  if (sandhi.length) notes.push({ lv: 'info', text: 'เปลี่ยนเสียง 不/一 ตามหลักภาษาจีนแล้ว: ' + [...new Set(sandhi)].slice(0, 4).join(', ') });
+  // เสียงสามต่อเนื่อง: ตำราเขียนพินอินตามเดิม แต่ออกเสียงตัวแรกเป็นเสียงสอง
+  const t3 = [];
+  for (let i = 0; i + 1 < chars.length; i++) if (syl[i] && syl[i + 1] && APT_T3.test(syl[i]) && APT_T3.test(syl[i + 1])) t3.push(chars[i] + chars[i + 1] + ' (' + syl[i] + ' ' + syl[i + 1] + ')');
+  if (t3.length) notes.push({ lv: 'info', text: 'เสียงสามต่อเนื่อง: ' + [...new Set(t3)].slice(0, 3).join(', ') + ' — เขียนพินอินตามเดิมตามหลักตำรา แต่ออกเสียงตัวแรกเป็นเสียงสอง' });
+  // ตัวอักษรที่อ่านได้หลายเสียง
+  const poly = [], seen = {};
+  chars.forEach((c, i) => {
+    if (!syl[i] || seen[c]) return;
+    const risky = APT_RISKY.includes(c), common = APT_COMMON.includes(c), single = aptHan(src).length === 1;
+    if (!risky && !common && !single) return;
+    let rd = []; try { rd = lib.pinyin(c, { multiple: true, type: 'array' }) || []; } catch (e) { rd = []; }
+    rd = Array.isArray(rd) ? rd.map(String).join(' ').split(/\s+/).filter(Boolean) : String(rd).split(/\s+/).filter(Boolean);
+    if (rd.length < 2) return;
+    seen[c] = 1;
+    const others = rd.filter(r => r !== syl[i]).join(' / ');
+    if (single || risky) poly.push({ lv: 'info', t: c + ' → ' + syl[i] + ' (อีกเสียง: ' + others + ')' });
+    else if (syl[i] !== rd[0]) poly.push({ lv: 'warn', t: c + ' → ' + syl[i] + ' (เสียงที่พบบ่อยกว่า: ' + rd[0] + ')' });
+  });
+  const pw = poly.filter(x => x.lv === 'warn'), pi = poly.filter(x => x.lv === 'info');
+  if (pw.length) notes.push({ lv: 'warn', text: 'ระบบเลือกเสียงที่ไม่ใช่เสียงหลักจากบริบท โปรดตรวจ: ' + pw.map(x => x.t).join(', ') });
+  if (pi.length) notes.push({ lv: 'info', text: 'ตัวอักษรที่อ่านได้หลายเสียง (ระบบเลือกตามบริบท ควรตรวจและกดฟัง): ' + pi.map(x => x.t).join(', ') });
+  const han = aptHan(src).length, n = aptCount(out);
+  if (/[A-Za-z]/.test(src)) notes.push({ lv: 'info', text: 'ข้อความมีตัวอักษรละติน — ระบบตรวจจำนวนพยางค์พินอินตามตัวอักษรจีนไม่ได้ ตรวจเองก่อนบันทึก' });
+  else if (han && n !== han) notes.push({ lv: 'warn', text: `จำนวนพยางค์พินอิน (${n}) ไม่ตรงกับตัวอักษรจีน (${han}) — ตรวจก่อนบันทึก (ระบบต้องการให้เท่ากัน)` });
+  return { pinyin: out, notes, syllables: n, han };
+}
+/** แยกข้อความที่วางหลายบรรทัด/หลายประโยค -> [{label (ชื่อผู้พูด), text}] */
+function aptSplit(text, maxLen) {
+  const lim = maxLen || 80, rows = [];
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(raw => {
+    let line = raw.replace(/^\s*(?:\d{1,2}[.)、．]|[•*-])\s*/, '').trim();
+    if (!APT_ZH.test(line)) return;
+    let label = '';
+    const m = line.match(/^([A-Za-z\u0E00-\u0E7F]{1,10}|[\u3400-\u9fff]{1,4})\s*[:：]\s*(.+)$/);
+    if (m && APT_ZH.test(m[2])) { label = m[1]; line = m[2]; }
+    const parts = line.match(/[^。！？!?…；;]+(?:[。！？!?…；;]+["”’」』）)]*)?/g) || [line];
+    parts.forEach((p, k) => {
+      p = p.trim(); if (!APT_ZH.test(p)) return;
+      const chunks = [];
+      if (p.length > lim) {
+        let cur = '';
+        (p.match(/[^，,、]+[，,、]?/g) || [p]).forEach(c => { if (cur && (cur + c).length > lim) { chunks.push(cur); cur = c; } else cur += c; });
+        if (cur) chunks.push(cur);
+      } else chunks.push(p);
+      chunks.forEach((c, j) => { if (APT_ZH.test(c)) rows.push({ label: k === 0 && j === 0 ? label : '', text: c.trim() }); });
+    });
+  });
+  return rows;
+}
+/** เลือกพินอินจาก AI ถ้าจำนวนพยางค์ตรงกับตัวอักษร และเทียบกับของไลบรารี */
+function aptPickPinyin(local, ai, n) {
+  const a = String(ai || '').trim();
+  if (!a) return { py: local, notes: [] };
+  if (aptCount(a) !== n) return { py: local, notes: [{ lv: 'info', text: 'พินอินจาก AI มีจำนวนพยางค์ไม่ตรงกับตัวอักษร จึงใช้พินอินจากไลบรารีแทน' }] };
+  const norm = s => String(s).normalize('NFC').toLowerCase().replace(/[^\p{L}]/gu, '');
+  const notes = [{ lv: 'info', text: 'พินอินนี้มาจาก AI (จำนวนพยางค์ตรงกับตัวอักษรแล้ว)' }];
+  if (local && norm(local) !== norm(a)) notes.push({ lv: 'warn', text: 'พินอินจาก AI ต่างจากไลบรารี pinyin-pro: ' + local + ' — โปรดตรวจเสียงที่ต่างกัน' });
+  return { py: a, notes };
+}
+/*APT-PURE-END*/
+
+const APT = { auto: store.get('apt_auto') !== '0', st: null, cache: new Map() };
+const APT_FROM = { lesson: 'คำแปลเดิมในบทเรียน', translate: 'Google Translate (ฟรี)', cache: 'Google Translate (ฟรี)', ai: 'AI' };
+let _aptStP = null;
+function aptEnsureStatus() {
+  if (APT.st || _aptStP) return;
+  _aptStP = callA('getAiStatus', [], { silent: true, quiet: true }).then(st => {
+    APT.st = st.apt || { ai: !!st.ai };
+    $$('.aptai').forEach(x => x.classList.toggle('hidden', !APT.st.ai));
+  }).catch(() => { }).finally(() => { _aptStP = null; });
+}
+const aptNotesHtml = notes => (notes || []).map(n => `<div class="aptn ${n.lv}">${n.lv === 'warn' ? '⚠️' : 'ℹ️'} ${esc(n.text)}</div>`).join('');
+/** แถบผู้ช่วยใต้ช่อง 汉字 / พินอิน / คำแปล: ผู้ใช้งานต้องมี data-aptroot ที่คลุมช่อง และ data-apt-in="src|py|th" ที่ช่องทั้งสาม */
+function aptBar(kind) {
+  aptEnsureStatus();
+  return `<div class="aptbar" data-apt-kind="${kind === 'word' ? 'word' : 'sent'}">
+    <div class="aptctl"><button type="button" class="btn sm" data-act="aptGen">✨ สร้างพินอินและคำแปลอัตโนมัติ</button>
+      <label class="gchk small"><input type="checkbox" data-apt-auto ${APT.auto ? 'checked' : ''}> สร้างเองหลังพิมพ์เสร็จ</label>
+      <label class="gchk small aptai ${APT.st && APT.st.ai ? '' : 'hidden'}"><input type="checkbox" data-apt-useai> ใช้ AI ช่วยแปล (มีค่าใช้จ่ายตามคีย์ AI)</label>
+      <span class="aptst small muted" role="status" aria-live="polite"></span></div>
+    <div class="aptdraft hidden">
+      <div class="small muted"><b>ฉบับร่างอัตโนมัติ</b> — ยังไม่ได้ใส่ในฟอร์มและยังไม่ได้บันทึก ตรวจและแก้ไขได้ในช่องด้านล่าง</div>
+      <div class="aptcols"><div><label>1) ข้อความภาษาจีน</label><div class="apthz hanzi"></div></div>
+        <div><label>2) พินอิน (แก้ไขได้)</label><input data-apt-d="py" maxlength="300" autocomplete="off"><div class="small pyprev"></div></div>
+        <div><label>3) คำแปลภาษาไทย (แก้ไขได้)</label><input data-apt-d="th" maxlength="300" autocomplete="off"><div class="small muted aptfrom"></div></div></div>
+      <div class="aptnotes small"></div>
+      <div class="row mt"><label class="gchk small"><input type="checkbox" data-apt-use="py"> ใช้พินอิน <span class="aptkeep muted" data-keep="py"></span></label>
+        <label class="gchk small"><input type="checkbox" data-apt-use="th"> ใช้คำแปล <span class="aptkeep muted" data-keep="th"></span></label>
+        <button type="button" class="btn sm" data-act="aptApply">ใช้ข้อมูลนี้ในฟอร์ม</button>
+        <button type="button" class="btn sm sec" data-act="aptRegen">↻ สร้างใหม่</button>
+        <button type="button" class="btn sm sec" data-act="aptClear">ล้างฉบับร่าง</button></div>
+      <div class="small muted">หลังกด “ใช้ข้อมูลนี้ในฟอร์ม” ข้อมูลจะอยู่ในช่องของฟอร์มเท่านั้น — ตรวจอีกครั้งแล้วกดปุ่มบันทึกของฟอร์มนี้ จึงจะบันทึกจริง</div>
+    </div></div>`;
+}
+const aptRoot = el => el.closest('[data-aptroot]');
+const aptIn = (root, k) => $(`[data-apt-in=${k}]`, root);
+function aptSet(bar, msg, cls) { const s = $('.aptst', bar); if (s) { s.textContent = msg || ''; s.className = 'aptst small ' + (cls || 'muted'); } }
+function aptMode(bar) {
+  const root = aptRoot(bar), sel = root && $('#lcKind', root);
+  return sel ? (sel.value === 'vocab' ? 'word' : 'sent') : (bar.dataset.aptKind === 'word' ? 'word' : 'sent');
+}
+function aptPrev(bar) {
+  const inp = $('[data-apt-d=py]', bar), prev = $('.pyprev', bar), d = bar._apt;
+  if (!inp || !prev) return;
+  if (!inp.value) { prev.innerHTML = ''; return; }
+  const hz = d ? aptHan(d.text).length : 0, n = aptCount(inp.value), bad = hz && n !== hz && !(d && d.text.includes('儿') && hz - n === 1);
+  prev.innerHTML = pyHtml(inp.value) + ` <span class="${bad ? 'err' : 'muted'}">(${n} พยางค์ / ${hz} ตัวอักษร)</span>`;
+}
+async function aptTr(text, useAi, fresh) {
+  const key = (useAi ? 'ai|' : 'free|') + text;
+  if (!fresh && APT.cache.has(key)) return APT.cache.get(key);
+  const r = await callA('aptTranslate', [{ texts: [text], useAi: !!useAi, fresh: !!fresh }], { silent: true, quiet: true });
+  if (r.status) APT.st = r.status;
+  const it = (r.items || [])[0] || {};
+  const v = { thai: it.thai || '', pinyin: it.pinyin || '', note: it.note || '', from: it.from || '', error: r.error || '' };
+  if (v.thai) { if (APT.cache.size > 200) APT.cache.delete(APT.cache.keys().next().value); APT.cache.set(key, v); }
+  return v;
+}
+function aptShowDraft(bar, d) {
+  const root = aptRoot(bar);
+  $('.aptdraft', bar).classList.remove('hidden');
+  const det = bar.closest('details'); if (det) det.open = true;
+  $('.apthz', bar).textContent = d.text;
+  $('[data-apt-d=py]', bar).value = d.pinyin || ''; $('[data-apt-d=th]', bar).value = d.thai || '';
+  $('.aptfrom', bar).textContent = d.thai && d.from ? 'ที่มา: ' + (APT_FROM[d.from] || d.from) : '';
+  $('.aptnotes', bar).innerHTML = aptNotesHtml(d.notes);
+  aptPrev(bar);
+  [['py', 'pinyin'], ['th', 'thai']].forEach(([k, f]) => {
+    const t = aptIn(root, k), cb = $(`[data-apt-use=${k}]`, bar), keep = $(`[data-keep=${k}]`, bar), has = !!(t && t.value.trim());
+    cb.checked = !!d[f] && !has; keep.textContent = has ? '(ช่องในฟอร์มมีข้อมูลเดิมอยู่ จึงไม่ได้ติ๊กไว้ให้)' : '';
+  });
+}
+async function aptRun(bar, o = {}) {
+  const root = aptRoot(bar); if (!root) return;
+  const src = aptIn(root, 'src'), text = String(src && src.value || '').trim();
+  if (!APT_ZH.test(text)) { if (!o.auto) toast('พิมพ์หรือวางข้อความภาษาจีนก่อน', 'warn'); aptSet(bar, '', ''); return; }
+  if (text.length > 300) { aptSet(bar, 'ข้อความยาวเกิน 300 ตัวอักษร — ใช้ “ผู้ช่วยหลายประโยค” แทน', 'err'); return; }
+  const mode = aptMode(bar), cbAi = $('[data-apt-useai]', bar), useAi = !o.auto && !!(cbAi && cbAi.checked) && !!(APT.st && APT.st.ai);
+  const my = bar._seq = (bar._seq || 0) + 1, btn = $('[data-act=aptGen]', bar);
+  aptSet(bar, 'กำลังสร้างข้อมูล...', 'muted'); if (btn) btn.disabled = true;
+  const d = { text, mode, pinyin: '', thai: '', notes: [], from: '' };
+  try {
+    try { const lib = await loadPinyinLib(), f = aptFormat(text, lib, mode); d.pinyin = f.pinyin; d.notes = f.notes; }
+    catch (e) { d.notes.push({ lv: 'warn', text: 'สร้างพินอินอัตโนมัติไม่ได้ (โหลดไลบรารีไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต) กรุณากรอกพินอินเอง' }); }
+    let err = '';
+    try {
+      const t = await aptTr(text, useAi, !!o.fresh);
+      d.thai = t.thai; d.from = t.from;
+      if (t.note) d.notes.push({ lv: 'info', text: t.note });
+      if (useAi && t.pinyin) { const pk = aptPickPinyin(d.pinyin, t.pinyin, aptHan(text).length); d.pinyin = pk.py; d.notes.push(...pk.notes); }
+      if (!t.thai) err = t.error || 'แปลอัตโนมัติไม่ได้ผล — พิมพ์คำแปลเอง';
+    } catch (e) { err = e.message || 'แปลอัตโนมัติไม่สำเร็จ'; }
+    if (bar._seq !== my) return;
+    if (src.value.trim() !== text) { aptSet(bar, 'ข้อความเปลี่ยนไปแล้ว — กดสร้างอีกครั้ง', 'muted'); return; }
+    bar._apt = d; bar._ok = false; aptShowDraft(bar, d);
+    aptSet(bar, err ? 'สร้างพินอินแล้ว · ' + err : 'สร้างสำเร็จ — ตรวจและแก้ไขก่อนนำไปใช้', err ? 'err' : 'ok');
+  } finally { if (btn) btn.disabled = false; }
+}
+ACTIONS.aptGen = el => { const bar = el.closest('.aptbar'); if (bar) return aptRun(bar, {}); };
+ACTIONS.aptRegen = el => { const bar = el.closest('.aptbar'); if (bar) return aptRun(bar, { fresh: true }); };
+ACTIONS.aptClear = el => {
+  const bar = el.closest('.aptbar'); if (!bar) return;
+  bar._apt = null; bar._ok = false; bar._seq = (bar._seq || 0) + 1;
+  $('.aptdraft', bar).classList.add('hidden'); $$('[data-apt-d]', bar).forEach(i => { i.value = ''; }); aptSet(bar, '', '');
+};
+ACTIONS.aptApply = el => {
+  const bar = el.closest('.aptbar'), root = bar && aptRoot(bar); if (!root) return;
+  const parts = [['py', 'พินอิน'], ['th', 'คำแปล']].filter(([k]) => $(`[data-apt-use=${k}]`, bar).checked);
+  if (!parts.length) { toast('ติ๊กเลือกอย่างน้อย 1 รายการที่จะใช้', 'warn'); return; }
+  const src = aptIn(root, 'src');
+  if (!bar._apt || String(src.value || '').trim() !== bar._apt.text) { toast('ข้อความจีนเปลี่ยนไปหลังสร้างฉบับร่าง — กด “สร้างใหม่” ก่อน', 'warn'); return; }
+  const jobs = [];
+  for (const [k, label] of parts) {
+    const t = aptIn(root, k), v = $(`[data-apt-d=${k}]`, bar).value.trim();
+    if (!t || !v) continue;
+    const max = +t.maxLength;
+    if (max > 0 && v.length > max) { toast(`${label}ยาวเกินช่อง (${v.length}/${max} ตัวอักษร) — แก้ให้สั้นลงในช่องฉบับร่างก่อน`, 'warn', 6000); return; }
+    jobs.push({ t, v, label, replace: !!t.value.trim() && t.value.trim() !== v });
+  }
+  if (!jobs.length) { toast('ฉบับร่างยังไม่มีข้อมูลที่จะใช้', 'warn'); return; }
+  const rep = jobs.filter(j => j.replace);
+  if (rep.length && !bar._ok) {   // ยืนยันสองขั้นในหน้าเดิม (ไม่เปิดหน้าต่างซ้อน เพราะบางฟอร์มอยู่ในหน้าต่างป๊อปอัป)
+    bar._ok = true; el.textContent = 'ยืนยัน: แทนที่ข้อมูลเดิม';
+    aptSet(bar, `ช่อง${rep.map(j => j.label).join(' และ ')}มีข้อมูลเดิมอยู่ — กดปุ่มอีกครั้งเพื่อแทนที่ (ยังไม่บันทึกจนกว่าจะกดบันทึกของฟอร์ม)`, 'err');
+    return;
+  }
+  jobs.forEach(j => { j.t.value = j.v; j.t.dispatchEvent(new Event('input', { bubbles: true })); });
+  bar._ok = false; el.textContent = 'ใช้ข้อมูลนี้ในฟอร์ม';
+  aptSet(bar, 'ใส่ในฟอร์มแล้ว — ตรวจอีกครั้งแล้วกดบันทึกของฟอร์มนี้', 'ok');
+  toast('ใส่ข้อมูลในฟอร์มแล้ว (ยังไม่บันทึก) — ตรวจอีกครั้งแล้วกดบันทึก', 'ok', 4500);
+};
+function aptSchedule(src) {
+  const root = aptRoot(src), bar = root && $('.aptbar', root); if (!bar) return;
+  clearTimeout(bar._timer);
+  if (!APT.auto) return;
+  const text = src.value.trim();
+  if (!APT_ZH.test(text) || text.length > 300) return;
+  const py = aptIn(root, 'py'), th = aptIn(root, 'th');
+  if (py && th && py.value.trim() && th.value.trim()) return;   // มีพินอินและคำแปลครบแล้ว: ไม่เรียกซ้ำ ไม่ทับ
+  if (bar._apt && bar._apt.text === text) return;
+  bar._timer = setTimeout(() => aptRun(bar, { auto: true }), 1300);   // debounce: รอให้พิมพ์เสร็จก่อน
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.matches) return;
+  if (t.matches('[data-apt-in=src]')) aptSchedule(t);
+  else if (t.matches('[data-apt-d]')) { const bar = t.closest('.aptbar'); if (bar) { bar._ok = false; if (t.dataset.aptD === 'py') aptPrev(bar); } }
+  else if (t.matches('[data-b]')) aptBulkEdit(t);
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.matches || !t.matches('[data-apt-auto]')) return;
+  APT.auto = t.checked; store.set('apt_auto', APT.auto ? '1' : '0');
+  $$('[data-apt-auto]').forEach(x => { x.checked = APT.auto; });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-apt-d],[data-b]')) e.preventDefault(); });   // กัน Enter ส่งฟอร์มบันทึกโดยไม่ตั้งใจ
+
+/* ----- ผู้ช่วยหลายประโยค: วางบทสนทนา/บทอ่านทั้งตอน -> ตารางฉบับร่าง -> เลือกเฉพาะแถวที่ต้องการ ----- */
+const APT_BULK_MAX = 40;
+function aptBulkHtml(ctx) {
+  aptEnsureStatus();
+  return `<details class="aptbulk mt" data-apt-ctx="${ctx}"><summary><b>✨ ผู้ช่วยหลายประโยค (วางบทสนทนา/บทอ่านทั้งตอน)</b> <span class="muted small">สร้างพินอินและคำแปลทีละประโยค</span></summary>
+    <div class="aptbox"><label>วางข้อความภาษาจีน (บรรทัดละประโยค หรือวางเป็นย่อหน้า ระบบแยกประโยคให้ · ขึ้นต้น “A：” “B：” ได้) สูงสุด ${APT_BULK_MAX} ประโยคต่อครั้ง</label>
+      <textarea data-apt-bulk-src rows="5" maxlength="4000" class="hanzi" placeholder="A：你好！我叫小明。&#10;B：你好，我叫小红。很高兴认识你。"></textarea>
+      <div class="row mt"><button type="button" class="btn sm" data-act="aptBulkGen">✨ สร้างพินอินและคำแปลทั้งหมด</button>
+        <label class="gchk small aptai ${APT.st && APT.st.ai ? '' : 'hidden'}"><input type="checkbox" data-apt-useai> ใช้ AI ช่วยแปล (มีค่าใช้จ่ายตามคีย์ AI)</label>
+        <span class="aptst small muted" role="status" aria-live="polite"></span></div>
+      <div class="aptbout"></div></div></details>`;
+}
+function aptRowWarn(ctx, r) {
+  if (!APT_ZH.test(r.hz)) return 'ไม่มีตัวอักษรจีน';
+  if (ctx !== 'lesson') return '';
+  const han = aptHan(r.hz).length, n = aptCount(r.py);
+  if (r.hz.trim().length > 80) return 'ประโยคยาวเกิน 80 ตัวอักษร — แยกเป็นหลายประโยค';
+  if (!r.py.trim()) return 'ยังไม่มีพินอิน';
+  if (n !== han && !(r.hz.includes('儿') && han - n === 1)) return `จำนวนพยางค์พินอิน (${n}) ไม่ตรงกับตัวอักษรจีน (${han})`;
+  if (r.py.trim().length > 200) return 'พินอินยาวเกิน 200 ตัวอักษร — แยกเป็นหลายประโยค';
+  if (!r.th.trim()) return 'ยังไม่มีคำแปลไทย (บทเรียนต้องมีคำแปล) — พิมพ์เอง';
+  if (r.th.trim().length > 200) return 'คำแปลยาวเกิน 200 ตัวอักษร';
+  return '';
+}
+function aptBulkDraw(box) {
+  const rows = box._rows || [], ctx = box.dataset.aptCtx, out = $('.aptbout', box);
+  if (!rows.length) { out.innerHTML = ''; return; }
+  const nsel = rows.filter(r => r.sel && !r.warn).length;
+  out.innerHTML = `<div class="aptrows">${rows.map((r, i) => `<div class="aptrw ${r.warn ? 'bad' : ''}" data-i="${i}">
+      <label class="gchk"><input type="checkbox" data-b="sel" ${r.sel && !r.warn ? 'checked' : ''} ${r.warn ? 'disabled' : ''} aria-label="เลือกประโยคที่ ${i + 1}"></label>
+      <div class="aptrwc"><div class="small muted">ประโยคที่ ${i + 1}${r.label ? ` · ผู้พูด <b>${esc(r.label)}</b>` : ''}${r.from ? ' · แปลโดย ' + esc(APT_FROM[r.from] || r.from) : ''}</div>
+        <div class="aptcols"><div><label>中文</label><input data-b="hz" class="hanzi" maxlength="120" value="${esc(r.hz)}"></div>
+          <div><label>พินอิน</label><input data-b="py" maxlength="300" value="${esc(r.py)}"></div>
+          <div><label>คำแปลไทย</label><input data-b="th" maxlength="300" value="${esc(r.th)}"></div></div>
+        <div class="aptw small">${esc(r.warn)}</div><div class="aptnotes small">${aptNotesHtml((r.notes || []).slice(0, 3))}</div></div>
+      <button type="button" class="btn sm sec" data-act="aptBulkRow" data-i="${i}" title="สร้างประโยคนี้ใหม่" aria-label="สร้างประโยคที่ ${i + 1} ใหม่">↻</button></div>`).join('')}</div>
+    <div class="row mt"><button type="button" class="btn" data-act="aptBulkUse" ${nsel ? '' : 'disabled'}>${ctx === 'lesson' ? `เพิ่มประโยคที่เลือก (${nsel}) เข้าบทเรียน` : `ใส่ข้อความที่เลือก (${nsel}) ต่อท้ายช่องเนื้อหา`}</button>
+      <button type="button" class="btn sm sec" data-act="aptBulkRegen">↻ สร้างใหม่ทั้งหมด</button><button type="button" class="btn sm sec" data-act="aptBulkClear">ล้างข้อมูล</button></div>
+    <div class="small muted">${ctx === 'lesson' ? 'ประโยคที่เลือกจะถูกเพิ่ม “ต่อท้าย” รายการประโยคเดิม (ไม่ทับของเดิม ข้ามประโยคที่ซ้ำ) และยังไม่บันทึกจนกว่าจะกด “บันทึกบทเรียน”' : 'ข้อความจะถูกเพิ่ม “ต่อท้าย” ช่องเนื้อหาเดิม (ไม่ทับของเดิม) และยังไม่บันทึกจนกว่าจะกดบันทึกของฟอร์ม'}</div>`;
+}
+function aptBulkEdit(t) {
+  const rw = t.closest('.aptrw'), box = t.closest('.aptbulk'); if (!rw || !box || !box._rows) return;
+  const r = box._rows[+rw.dataset.i], k = t.dataset.b; if (!r) return;
+  if (k === 'sel') r.sel = t.checked; else r[k] = t.value;
+  r.warn = aptRowWarn(box.dataset.aptCtx, r);
+  if (k !== 'sel') {
+    rw.classList.toggle('bad', !!r.warn); $('.aptw', rw).textContent = r.warn;
+    const cb = $('[data-b=sel]', rw); cb.disabled = !!r.warn; if (r.warn) cb.checked = false; else if (r.sel) cb.checked = true;
+  }
+  const n = box._rows.filter(x => x.sel && !x.warn).length, b = $('[data-act=aptBulkUse]', box);
+  if (b) { b.disabled = !n; b.textContent = box.dataset.aptCtx === 'lesson' ? `เพิ่มประโยคที่เลือก (${n}) เข้าบทเรียน` : `ใส่ข้อความที่เลือก (${n}) ต่อท้ายช่องเนื้อหา`; }
+}
+/** เติมพินอิน (ในเบราว์เซอร์) + คำแปล (เซิร์ฟเวอร์ ทีละไม่เกิน 30 ข้อความ) ให้แถวฉบับร่าง */
+async function aptBulkFill(box, base, fresh) {
+  const ctx = box.dataset.aptCtx, st = $('.aptst', box), cb = $('[data-apt-useai]', box);
+  const useAi = !!(cb && cb.checked) && !!(APT.st && APT.st.ai);
+  const rows = base.map(b => ({ sel: true, label: b.label || '', hz: b.hz, py: '', th: '', from: '', notes: [], warn: '' }));
+  let lib = null;
+  try { lib = await loadPinyinLib(); } catch (e) { lib = null; }
+  rows.forEach(r => {
+    if (!lib) { r.notes.push({ lv: 'warn', text: 'สร้างพินอินอัตโนมัติไม่ได้ (โหลดไลบรารีไม่สำเร็จ) — กรอกเอง' }); return; }
+    try { const f = aptFormat(r.hz, lib, 'sent'); r.py = f.pinyin; r.notes = f.notes; } catch (e) { r.notes.push({ lv: 'warn', text: 'สร้างพินอินไม่สำเร็จ — กรอกเอง' }); }
+  });
+  let err = '';
+  for (let i = 0; i < rows.length && !err; i += 30) {
+    const part = rows.slice(i, i + 30);
+    st.textContent = `กำลังแปล ${Math.min(i + 30, rows.length)} / ${rows.length} ประโยค...`; st.className = 'aptst small muted';
+    try {
+      const r = await callA('aptTranslate', [{ texts: part.map(x => x.hz), useAi, fresh: !!fresh }], { silent: true, quiet: true });
+      if (r.status) APT.st = r.status;
+      (r.items || []).forEach((it, j) => {
+        const row = part[j]; if (!row) return;
+        row.th = it.thai || ''; row.from = it.from || '';
+        if (it.note) row.notes.push({ lv: 'info', text: it.note });
+        if (useAi && it.pinyin) { const pk = aptPickPinyin(row.py, it.pinyin, aptHan(row.hz).length); row.py = pk.py; row.notes.push(...pk.notes); }
+      });
+      if (r.error) err = r.error;
+    } catch (e) { err = e.message || 'แปลอัตโนมัติไม่สำเร็จ'; }
+  }
+  rows.forEach(r => { r.warn = aptRowWarn(ctx, r); r.sel = !r.warn; });
+  box._rows = rows; aptBulkDraw(box);
+  const nth = rows.filter(r => r.th).length;
+  st.textContent = err ? `สร้างพินอินแล้ว · แปลได้ ${nth}/${rows.length} ประโยค — ${err}` : `สร้างเสร็จ ${rows.length} ประโยค — ตรวจและแก้ไขก่อนนำไปใช้`;
+  st.className = 'aptst small ' + (err ? 'err' : 'ok');
+}
+async function aptBulkRun(box, fresh) {
+  if (box._busy) return;
+  const ctx = box.dataset.aptCtx;
+  let base;
+  if (fresh && box._rows && box._rows.length) base = box._rows.map(r => ({ label: r.label, hz: r.hz.trim() })).filter(r => APT_ZH.test(r.hz));
+  else {
+    const parts = aptSplit($('[data-apt-bulk-src]', box).value, ctx === 'lesson' ? 50 : 80);
+    if (!parts.length) { toast('วางข้อความภาษาจีนก่อน', 'warn'); return; }
+    if (parts.length > APT_BULK_MAX) toast(`ประมวลผลครั้งละ ${APT_BULK_MAX} ประโยค — ส่วนที่เหลือวางแล้วสร้างอีกครั้ง`, 'warn', 5000);
+    base = parts.slice(0, APT_BULK_MAX).map(p => ({ label: p.label, hz: p.text }));
+  }
+  if (!base.length) return;
+  box._busy = true; $$('.aptbox button', box).forEach(b => { b.disabled = true; });
+  try { await aptBulkFill(box, base, fresh); } finally { box._busy = false; $$('.aptbox button', box).forEach(b => { if (b.dataset.act !== 'aptBulkUse') b.disabled = false; }); aptBulkDraw(box); }
+}
+ACTIONS.aptBulkGen = el => { const box = el.closest('.aptbulk'); if (box) return aptBulkRun(box, false); };
+ACTIONS.aptBulkRegen = el => { const box = el.closest('.aptbulk'); if (box) return aptBulkRun(box, true); };
+ACTIONS.aptBulkClear = el => { const box = el.closest('.aptbulk'); if (!box) return; box._rows = []; aptBulkDraw(box); const st = $('.aptst', box); st.textContent = ''; };
+ACTIONS.aptBulkRow = async el => {
+  const box = el.closest('.aptbulk'), i = +el.dataset.i, r = box && box._rows && box._rows[i]; if (!r || box._busy) return;
+  if (!APT_ZH.test(r.hz)) { toast('ไม่มีตัวอักษรจีนในแถวนี้', 'warn'); return; }
+  el.disabled = true;
+  try {
+    const lib = await loadPinyinLib(), f = aptFormat(r.hz.trim(), lib, 'sent'); r.py = f.pinyin; r.notes = f.notes;
+    const t = await aptTr(r.hz.trim(), false, true); r.th = t.thai || r.th; r.from = t.from || r.from;
+    if (!t.thai) toast(t.error || 'แปลอัตโนมัติไม่ได้ผล — พิมพ์เอง', 'warn');
+  } catch (e) { toast(e.message || 'สร้างไม่สำเร็จ', 'err'); }
+  r.warn = aptRowWarn(box.dataset.aptCtx, r); r.sel = !r.warn; aptBulkDraw(box);
+};
+ACTIONS.aptBulkUse = el => {
+  const box = el.closest('.aptbulk'), ctx = box && box.dataset.aptCtx, rows = (box && box._rows || []).filter(r => r.sel && !r.warn);
+  if (!rows.length) { toast('ติ๊กเลือกประโยคที่จะใช้ก่อน', 'warn'); return; }
+  if (ctx === 'lesson') {
+    syncEditor();
+    const have = new Set(E.sents.map(s => aptHan(s.hanzi))); let add = 0, dup = 0, full = 0;
+    rows.forEach(r => {
+      const k = aptHan(r.hz);
+      if (have.has(k)) { dup++; return; }
+      if (E.sents.length >= 80) { full++; return; }
+      have.add(k); E.sents.push({ hanzi: r.hz.trim(), pinyin: r.py.trim(), meaning: r.th.trim(), maxScore: 10 }); add++;
+    });
+    drawEditor();
+    toast(`เพิ่ม ${add} ประโยคเข้ารายการแล้ว (ยังไม่บันทึกบทเรียน)${dup ? ` · ข้ามประโยคที่ซ้ำ ${dup}` : ''}${full ? ` · เต็ม 80 ประโยค ไม่ได้เพิ่ม ${full}` : ''}`, add && !full ? 'ok' : 'warn', 6000);
+  } else {
+    const body = $('#lcBody'); if (!body) return;
+    const add = rows.map(r => `${r.label ? r.label + ': ' : ''}${r.hz.trim()}\n${r.py.trim()}\n${r.th.trim()}`.replace(/\n+$/, '')).join('\n\n');
+    const next = (body.value.trim() ? body.value.replace(/\s+$/, '') + '\n\n' : '') + add + '\n';
+    if (body.maxLength > 0 && next.length > body.maxLength) { toast(`เนื้อหายาวเกินกำหนด (${next.length}/${body.maxLength} ตัวอักษร) — เลือกน้อยลงหรือแยกเป็นหลายรายการ`, 'warn', 6000); return; }
+    body.value = next; body.dispatchEvent(new Event('input', { bubbles: true }));
+    toast(`ต่อท้ายช่องเนื้อหาแล้ว ${rows.length} ประโยค (ยังไม่บันทึก) — ตรวจแล้วกดบันทึก`, 'ok', 5000);
+  }
+};
 
 VIEWS['t-vocabgen'] = async (el, p, live) => {
   const [d, st] = await Promise.all([callA('getVocabulary', [p.id]), callA('getAiStatus')]);
@@ -5911,15 +6385,16 @@ ACTIONS.lcEdit = el => { const b = LCT.byId[el.dataset.id]; if (b) lcForm(b); };
 function lcForm(b) {
   const d = LCT.data;
   openModal(`<h3>${b ? 'แก้ไขเนื้อหาบทเรียน' : '+ เพิ่มเนื้อหาบทเรียน'}</h3>
-    <form data-submit="lcSave" autocomplete="off" novalidate>
+    <form data-submit="lcSave" autocomplete="off" novalidate data-aptroot>
       <input type="hidden" name="contentId" value="${esc(b ? b.contentId : '')}"><input type="hidden" name="lessonId" value="${esc(LCT.lessonId)}"><input type="hidden" name="imageRef" id="lcImgRef" value="${esc(b ? b.imageRef : '')}">
       <div class="field-row"><div><label for="lcKind">ประเภทเนื้อหา</label><select id="lcKind" name="kind">${d.kinds.map(k => `<option value="${k.key}" ${b && b.kind === k.key ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>
         <div><label for="lcStatus">สถานะ</label><select id="lcStatus" name="status"><option value="draft" ${!b || b.status !== 'published' ? 'selected' : ''}>ฉบับร่าง (นักเรียนไม่เห็น)</option><option value="published" ${b && b.status === 'published' ? 'selected' : ''}>เผยแพร่</option></select></div>
         <div><label for="lcOrder">ลำดับ</label><input id="lcOrder" name="order" type="number" min="1" max="9999" step="1" value="${b ? esc(b.order) : ''}" placeholder="ต่อท้ายอัตโนมัติ"></div></div>
       <label for="lcTitle" class="mt">หัวข้อ</label><input id="lcTitle" name="title" maxlength="150" value="${esc(b ? b.title : '')}" placeholder="เช่น บทสนทนาที่ 1 / คำศัพท์เรื่องสภาพอากาศ">
-      <div class="field-row mt"><div><label for="lcHanzi">ภาษาจีน (汉字)</label><input id="lcHanzi" name="hanzi" class="hanzi" maxlength="200" value="${esc(b ? b.hanzi : '')}" placeholder="今天天气很好。"></div>
-        <div><label for="lcPinyin">พินอิน (Pinyin)</label><input id="lcPinyin" name="pinyin" maxlength="300" value="${esc(b ? b.pinyin : '')}" placeholder="jīntiān tiānqì hěn hǎo."></div>
-        <div><label for="lcThai">ความหมายภาษาไทย</label><input id="lcThai" name="thai" maxlength="300" value="${esc(b ? b.thai : '')}" placeholder="วันนี้อากาศดีมาก"></div></div>
+      <div class="field-row mt"><div><label for="lcHanzi">ภาษาจีน (汉字)</label><input id="lcHanzi" name="hanzi" data-apt-in="src" class="hanzi" maxlength="200" value="${esc(b ? b.hanzi : '')}" placeholder="今天天气很好。"></div>
+        <div><label for="lcPinyin">พินอิน (Pinyin)</label><input id="lcPinyin" name="pinyin" data-apt-in="py" maxlength="300" value="${esc(b ? b.pinyin : '')}" placeholder="jīntiān tiānqì hěn hǎo."></div>
+        <div><label for="lcThai">ความหมายภาษาไทย</label><input id="lcThai" name="thai" data-apt-in="th" maxlength="300" value="${esc(b ? b.thai : '')}" placeholder="วันนี้อากาศดีมาก"></div></div>
+      ${aptBar('sent')}
       <label class="lcpraclbl mt"><input type="checkbox" id="lcPractice" name="practice" value="1" ${b && b.practice ? 'checked' : ''}> <b>ให้นักเรียนฝึกอ่านออกเสียงข้อความนี้</b> <span class="muted small">(ต้องกรอกภาษาจีน · นักเรียนฟังเสียงตัวอย่าง บันทึกเสียง และตรวจรายตัวอักษรได้ในหน้าเนื้อหาบทเรียน · ไม่สร้างแบบฝึกหัดในเมนูแบบฝึกหัด)</span></label>
       <label for="lcBody" class="mt">เนื้อหา / คำอธิบาย <span class="muted small">(พิมพ์ได้ทั้งจีน ไทย อังกฤษ · ขึ้นบรรทัดใหม่และย่อหน้าตามที่พิมพ์)</span></label>
       <div class="row lcfmt" role="toolbar" aria-label="จัดรูปแบบข้อความ"><button type="button" class="btn sm sec" data-act="lcFmt" data-f="b" title="ตัวหนา"><b>B</b></button><button type="button" class="btn sm sec" data-act="lcFmt" data-f="u" title="ขีดเส้นใต้"><u>U</u></button>
@@ -5927,6 +6402,7 @@ function lcForm(b) {
         ${Object.keys(LC_COLORS).map(c => `<button type="button" class="btn sm sec lcsw ${LC_COLORS[c]}" data-act="lcFmt" data-f="${c}" title="สี ${c}" aria-label="สี ${c}">A</button>`).join('')}</div>
       <textarea id="lcBody" name="body" rows="9" maxlength="${d.maxBody}" class="hanzi" placeholder="ตัวอย่าง:&#10;# หัวข้อ&#10;**ตัวหนา** และ [red]ตัวอักษรสีแดง[/red]&#10;- รายการที่ 1&#10;- รายการที่ 2&#10;&#10;บทสนทนา (ประเภทบทสนทนา):&#10;A: 你好！&#10;B: 你好，我叫小明。">${esc(b ? b.body : '')}</textarea>
       <div class="small muted"><span id="lcCnt">0</span> / ${d.maxBody.toLocaleString()} ตัวอักษร</div>
+      ${aptBulkHtml('body')}
       <div class="mt"><b>รูปภาพประกอบ</b> <span class="muted small">(ไม่บังคับ)</span><div id="lcImgBox" class="mt"></div></div>
       <details class="mt" open><summary><b>ตัวอย่างที่นักเรียนจะเห็น</b></summary><div id="lcPrev" class="lcrich lcprev"></div></details>
       <div class="row mt" style="justify-content:flex-end"><button type="button" class="btn sec" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn">${ic('check')} บันทึก</button></div>
@@ -7003,16 +7479,17 @@ function txQHtml(q, i) {
         <button type="button" class="btn sm danger" data-act="txPairDel" data-i="${i}" data-k="${k}" aria-label="ลบคู่นี้">${ic('trash')}</button></div>`).join('')}
       <div class="row mt"><button type="button" class="btn sm sec" data-act="txPairAdd" data-i="${i}" ${q.options.length >= 8 ? 'disabled' : ''}>${ic('plus')} เพิ่มคู่</button>
         <select data-f="pull" aria-label="ดึงคู่จากบทเรียน"><option value="">ดึงคู่จากบทเรียน...</option><option value="hz-py">คำศัพท์จีน ↔ พินอิน</option><option value="hz-th">คำศัพท์จีน ↔ ความหมายไทย</option><option value="img-hz">ภาพ ↔ คำศัพท์จีน</option><option value="s-th">ประโยค ↔ ความหมาย</option></select></div>`;
-  return `<div class="txq" data-i="${i}">
+  return `<div class="txq" data-i="${i}" data-aptroot>
     ${listen ? txListenHead(q) : ''}
-    <label>${t === 'match' ? 'คำสั่ง (เว้นว่างได้)' : t === 'tf' ? 'ข้อความให้นักเรียนตัดสินว่าถูกหรือผิด' : t === 'fill' ? 'โจทย์ (ใช้ ____ แทนช่องว่าง)' : 'คำถาม'}</label><textarea data-f="text" maxlength="300" class="hanzi">${esc(q.text)}</textarea>
+    <label>${t === 'match' ? 'คำสั่ง (เว้นว่างได้)' : t === 'tf' ? 'ข้อความให้นักเรียนตัดสินว่าถูกหรือผิด' : t === 'fill' ? 'โจทย์ (ใช้ ____ แทนช่องว่าง)' : 'คำถาม'}</label><textarea data-f="text" ${t === 'match' ? '' : 'data-apt-in="src"'} maxlength="300" class="hanzi">${esc(q.text)}</textarea>
     ${t === 'fill' ? '<div class="row"><button type="button" class="btn sm sec" data-act="txBlankMark">แทรกช่องว่าง ____ ตรงตำแหน่งเคอร์เซอร์</button></div>' : ''}
     ${t === 'tf' ? `<label>บทอ่านหรือเนื้อหาอ้างอิง (ไม่บังคับ)</label><textarea data-f="passage" maxlength="800" class="hanzi">${esc(q.passage)}</textarea><div class="row mt"><button type="button" class="btn sm sec" data-act="txPassage" data-i="${i}">${ic('book')} ดึงประโยคของบทเรียนมาเป็นบทอ่าน</button></div>` : ''}
     ${body}
     <label>คำชี้แจงของข้อนี้ (ไม่บังคับ นักเรียนเห็นเหนือโจทย์)</label><textarea data-f="instruction" rows="2" maxlength="500">${esc(q.instruction || '')}</textarea>
     <details class="mt" ${q.pinyin || q.thai || q.image || q.audioId || (t !== 'tf' && q.passage) ? 'open' : ''}><summary>พินอิน คำแปลไทย รูปภาพ เสียง${t !== 'tf' ? ' บทอ่าน' : ''}</summary>
-      <div class="field-row"><div><label>พินอินของโจทย์</label><input data-f="pinyin" value="${esc(q.pinyin)}" maxlength="300"></div>
-      <div><label>ภาษาไทยของโจทย์</label><input data-f="thai" value="${esc(q.thai)}" maxlength="300"></div></div>
+      <div class="field-row"><div><label>พินอินของโจทย์</label><input data-f="pinyin" data-apt-in="py" value="${esc(q.pinyin)}" maxlength="300"></div>
+      <div><label>ภาษาไทยของโจทย์</label><input data-f="thai" data-apt-in="th" value="${esc(q.thai)}" maxlength="300"></div></div>
+      ${t === 'match' ? '' : aptBar('sent')}
       ${t !== 'tf' ? `<label>บทอ่านประกอบ</label><textarea data-f="passage" maxlength="800" class="hanzi">${esc(q.passage)}</textarea>` : ''}
       <div class="field-row"><div><label>รูปภาพ (อัปโหลด อีโมจิ หรือลิงก์ https)</label><div class="row">${/^media:/.test(q.image) ? `<span class="chip">อัปโหลดแล้ว</span><input type="hidden" data-f="image" value="${esc(q.image)}">` : `<input data-f="image" value="${esc(q.image)}" maxlength="300" placeholder="เช่น ☂️">`}
         <button type="button" class="btn sm sec" data-act="txUp" data-i="${i}" data-kind="image">${ic('plus')} รูป</button>${q.image ? `<button type="button" class="btn sm sec" data-act="txClear" data-i="${i}" data-f="image">ลบรูป</button>` : ''}</div></div>
@@ -9035,15 +9512,16 @@ function txAutoSegment(sentence) {
 }
 function txOrderHtml(q, i) {
   const words = txSplitWords(q.words);
-  return `<div class="txq" data-i="${i}">
-    <label>ประโยคภาษาจีนที่ถูกต้อง</label><input data-f="sentence" maxlength="200" class="hanzi" value="${esc(q.sentence)}" placeholder="我每天早上七点去学校。">
+  return `<div class="txq" data-i="${i}" data-aptroot>
+    <label>ประโยคภาษาจีนที่ถูกต้อง</label><input data-f="sentence" data-apt-in="src" maxlength="200" class="hanzi" value="${esc(q.sentence)}" placeholder="我每天早上七点去学校。">
     <div class="row mt"><button type="button" class="btn sm sec" data-act="txSeg" data-i="${i}">✂️ แยกคำอัตโนมัติ</button>
       <select data-f="pullS" aria-label="ดึงประโยคจากบทเรียน"><option value="">ดึงประโยคจากบทเรียน...</option></select></div>
     <label class="mt">คำ/กลุ่มคำ เรียงตามลำดับที่ถูก (คั่นด้วย / แก้ไขได้)</label><input data-f="words" class="hanzi" value="${esc(q.words)}" placeholder="我 / 每天 / 早上 / 七点 / 去 / 学校">
     ${words.length ? `<div class="txseg">${words.map(w => `<span class="hanzi">${esc(w)}</span>`).join('')}</div>` : ''}
     <label class="mt">ลำดับอื่นที่ยอมรับว่าถูกด้วย (ไม่บังคับ · บรรทัดละ 1 แบบ คั่นคำด้วย / และใช้คำชุดเดียวกัน)</label><textarea data-f="alts" class="hanzi" placeholder="每天 / 我 / 早上 / 七点 / 去 / 学校">${esc(q.alts)}</textarea>
-    <div class="field-row"><div><label>พินอิน</label><input data-f="pinyin" value="${esc(q.pinyin)}" maxlength="300" placeholder="Wǒ měitiān zǎoshang qī diǎn qù xuéxiào."></div>
-      <div><label>คำแปลภาษาไทย</label><input data-f="thai" value="${esc(q.thai)}" maxlength="300" placeholder="ฉันไปโรงเรียนตอนเจ็ดโมงเช้าทุกวัน"></div></div>
+    <div class="field-row"><div><label>พินอิน</label><input data-f="pinyin" data-apt-in="py" value="${esc(q.pinyin)}" maxlength="300" placeholder="Wǒ měitiān zǎoshang qī diǎn qù xuéxiào."></div>
+      <div><label>คำแปลภาษาไทย</label><input data-f="thai" data-apt-in="th" value="${esc(q.thai)}" maxlength="300" placeholder="ฉันไปโรงเรียนตอนเจ็ดโมงเช้าทุกวัน"></div></div>
+    ${aptBar('sent')}
     <label>คำใบ้ (ไม่บังคับ นักเรียนเห็นระหว่างทำ)</label><input data-f="hint" value="${esc(q.hint)}" maxlength="300">
     <div class="field-row"><div><label>คะแนนของข้อนี้</label><input data-f="points" type="number" min="0.5" max="100" step="0.5" value="${esc(q.points)}"></div>
       <div><label>คำอธิบายเฉลย</label><input data-f="explanation" value="${esc(q.explanation)}" maxlength="300"></div></div>
